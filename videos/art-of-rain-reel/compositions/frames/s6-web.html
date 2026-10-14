@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+  </head>
+  <body>
+    <template id="s6-web-template">
+      <style>
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-latin-400-normal.woff2") format("woff2");
+          font-weight: 400;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2");
+          font-weight: 800;
+        }
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        #s6-stage {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          background: #24232a;
+          color: #f6f5fb;
+          font-family: "Plus Jakarta Sans", sans-serif;
+        }
+        #s6-stage .dots {
+          position: absolute;
+          inset: -40px;
+          background-image: radial-gradient(circle, rgba(246, 245, 251, 0.55) 1.6px, rgba(246, 245, 251, 0) 2.3px);
+          background-size: 28px 28px;
+          opacity: 0.16;
+        }
+        #s6-glow {
+          position: absolute;
+          left: 260px;
+          top: 120px;
+          width: 1400px;
+          height: 1400px;
+          border-radius: 50%;
+          background: radial-gradient(circle, rgba(79, 132, 186, 0.4) 0%, rgba(79, 132, 186, 0) 58%);
+        }
+        #s6-head {
+          position: absolute;
+          left: 120px;
+          top: 96px;
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+        }
+        #s6-head .kicker {
+          font-family: "Space Mono", monospace;
+          font-size: 24px;
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+          color: #a2b3ff;
+          opacity: 0;
+        }
+        #s6-head h1 {
+          font-weight: 800;
+          font-size: 100px;
+          line-height: 0.95;
+          letter-spacing: -0.045em;
+          white-space: nowrap;
+          opacity: 0;
+        }
+        #s6-head h1 i {
+          font-style: normal;
+          color: #a2b3ff;
+        }
+        #s6-stage .site {
+          position: absolute;
+          top: 385px;
+          width: 560px;
+        }
+        #s6-stage .frame {
+          position: relative;
+          width: 560px;
+          height: 424px;
+          border-radius: 16px;
+          overflow: hidden;
+          background: #16151b;
+          border: 2px solid #3a3944;
+          opacity: 0;
+        }
+        #s6-stage .chrome {
+          height: 44px;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 0 16px;
+          background: #2e2d36;
+        }
+        #s6-stage .chrome i {
+          display: block;
+          width: 11px;
+          height: 11px;
+          border-radius: 50%;
+          background: #5d5c69;
+        }
+        #s6-stage .chrome span {
+          margin-left: 14px;
+          padding: 5px 16px;
+          border-radius: 999px;
+          background: #1f1e26;
+          font-family: "Space Mono", monospace;
+          font-size: 16px;
+          color: #c9c8d6;
+        }
+        #s6-stage .viewport {
+          position: relative;
+          height: 378px;
+          overflow: hidden;
+        }
+        #s6-stage .viewport img {
+          display: block;
+          width: 100%;
+          will-change: transform;
+        }
+        #s6-stage .meta {
+          margin-top: 26px;
+          opacity: 0;
+        }
+        #s6-stage .meta strong {
+          display: block;
+          font-weight: 800;
+          font-size: 32px;
+          letter-spacing: -0.02em;
+        }
+        #s6-stage .meta em {
+          display: block;
+          margin-top: 6px;
+          font-style: normal;
+          font-family: "Space Mono", monospace;
+          font-size: 22px;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: #a2b3ff;
+        }
+      </style>
+      <div data-hf-id="hf-ip4d" id="root" data-composition-id="s6-web" data-width="1920" data-height="1080" data-duration="3.65">
+        <div data-hf-id="hf-lmez" id="s6-stage">
+          <div data-hf-id="hf-l03p" class="dots" data-layout-allow-overflow=""></div>
+          <div data-hf-id="hf-uu3v" id="s6-glow" data-layout-allow-overflow=""></div>
+          <div data-hf-id="hf-zzj9" id="s6-head">
+            <div data-hf-id="hf-su4s" class="kicker" id="s6-kicker">06 — UI / UX design</div>
+            <h1 data-hf-id="hf-33ho" id="s6-title">Shipped, on the web<i data-hf-id="hf-74k6">.</i></h1>
+          </div>
+          <div data-hf-id="hf-qhf9" class="site" id="s6-site-0" style="left: 100px">
+            <div data-hf-id="hf-ou4h" class="frame" id="s6-frame-0">
+              <div data-hf-id="hf-6ex2" class="chrome"><i data-hf-id="hf-wt6k"></i><i data-hf-id="hf-zeb8"></i><i data-hf-id="hf-y7e5"></i><span data-hf-id="hf-rdqy">MathPulse AI</span></div>
+              <div data-hf-id="hf-rhem" class="viewport"><img data-hf-id="hf-95eu" id="s6-shot-0" src="assets/img/web-mathpulse.webp" alt="MathPulse AI login page" style="height: 100%; object-fit: cover"></div>
+            </div>
+            <div data-hf-id="hf-g49b" class="meta" id="s6-meta-0"><strong data-hf-id="hf-04d9">MathPulse AI</strong><em data-hf-id="hf-yjrr">Design lead · front-end</em></div>
+          </div>
+          <div data-hf-id="hf-nj03" class="site" id="s6-site-1" style="left: 680px">
+            <div data-hf-id="hf-o2go" class="frame" id="s6-frame-1">
+              <div data-hf-id="hf-ujgq" class="chrome"><i data-hf-id="hf-ylp6"></i><i data-hf-id="hf-0l8b"></i><i data-hf-id="hf-0zjc"></i><span data-hf-id="hf-45y9">cinesense-dusky.vercel.app</span></div>
+              <div data-hf-id="hf-2n5u" class="viewport"><img data-hf-id="hf-qkn2" id="s6-shot-1" src="assets/img/web-cinesense.webp" alt="CineSense movie discovery site"></div>
+            </div>
+            <div data-hf-id="hf-c65a" class="meta" id="s6-meta-1"><strong data-hf-id="hf-r40z">CineSense</strong><em data-hf-id="hf-ldb7">UI/UX design</em></div>
+          </div>
+          <div data-hf-id="hf-sltl" class="site" id="s6-site-2" style="left: 1260px">
+            <div data-hf-id="hf-yxyb" class="frame" id="s6-frame-2">
+              <div data-hf-id="hf-uxrr" class="chrome"><i data-hf-id="hf-zsm9"></i><i data-hf-id="hf-06xa"></i><i data-hf-id="hf-26gf"></i><span data-hf-id="hf-cxkx">crafted-by-print-habit.vercel.app</span></div>
+              <div data-hf-id="hf-31gv" class="viewport"><img data-hf-id="hf-7xxi" id="s6-shot-2" src="assets/img/web-printhabit.webp" alt="Crafted by Print Habit storefront"></div>
+            </div>
+            <div data-hf-id="hf-8819" class="meta" id="s6-meta-2"><strong data-hf-id="hf-u59v">Crafted by Print Habit</strong><em data-hf-id="hf-yci9">UI/UX · front-end</em></div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+
+          // Ripple iris from bottom-center (matches rain-fx at t=28.8).
+          tl.fromTo("#s6-stage", { clipPath: "circle(0px at 960px 800px)" }, { clipPath: "circle(1290px at 960px 800px)", duration: 0.5, ease: "power3.out" }, 0);
+
+          tl.fromTo("#s6-kicker", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.45, ease: "expo.out" }, 0.1);
+          tl.fromTo("#s6-title", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 0.18);
+
+          // Three frames land on the beat with static tilts (3d-page-scroll); shadows follow the tilt.
+          const TILT = [
+            { ry: 14, rx: 3, shadow: "-30px 40px 80px rgba(8, 6, 18, 0.6)" },
+            { ry: 0, rx: 4, shadow: "0 40px 80px rgba(8, 6, 18, 0.6)" },
+            { ry: -14, rx: 3, shadow: "30px 40px 80px rgba(8, 6, 18, 0.6)" },
+          ];
+          const LAND = [0.2, 0.6, 1.0];
+          TILT.forEach((p, i) => {
+            const frame = document.getElementById(`s6-frame-${i}`);
+            frame.style.boxShadow = p.shadow;
+            tl.fromTo(
+              frame,
+              { opacity: 0, y: 160, scale: 0.88, transformPerspective: 1400, rotationY: p.ry * 1.8, rotationX: p.rx },
+              { opacity: 1, y: 0, scale: 1, transformPerspective: 1400, rotationY: p.ry, rotationX: p.rx, duration: 0.5, ease: "power3.out" },
+              LAND[i] - 0.15,
+            );
+            tl.fromTo(`#s6-meta-${i}`, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, LAND[i] + 0.15);
+          });
+
+          // The long pages scroll; one ease for every scroll in the scene.
+          tl.fromTo("#s6-shot-1", { y: 0 }, { y: -327, duration: 1.6, ease: "power3.out" }, 1.0);
+          tl.fromTo("#s6-shot-2", { y: 0 }, { y: -640, duration: 1.8, ease: "power3.out" }, 1.2);
+          tl.fromTo("#s6-shot-0", { scale: 1 }, { scale: 1.05, duration: 3.2, ease: "sine.out" }, 0.3);
+
+          window.__timelines["s6-web"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+  </head>
+  <body>
+    <template id="s0-intro-template">
+      <style>
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-latin-400-normal.woff2") format("woff2");
+          font-weight: 400;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2");
+          font-weight: 800;
+        }
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        #s0-stage {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          background: #24232a;
+          color: #f6f5fb;
+          font-family: "Plus Jakarta Sans", sans-serif;
+        }
+        #s0-stage .dots {
+          position: absolute;
+          inset: -40px;
+          background-image: radial-gradient(circle, rgba(246, 245, 251, 0.55) 1.6px, rgba(246, 245, 251, 0) 2.3px);
+          background-size: 28px 28px;
+          opacity: 0.2;
+        }
+        #s0-glow {
+          position: absolute;
+          left: 260px;
+          top: -200px;
+          width: 1400px;
+          height: 1400px;
+          border-radius: 50%;
+          background: radial-gradient(circle, rgba(162, 179, 255, 0.34) 0%, rgba(162, 179, 255, 0) 62%);
+        }
+        #s0-ghost {
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 150px;
+          text-align: center;
+          font-weight: 800;
+          font-size: 640px;
+          line-height: 0.8;
+          letter-spacing: -0.06em;
+          color: rgba(246, 245, 251, 0.1);
+        }
+        #s0-rain .streak {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 3px;
+          border-radius: 2px;
+          background: linear-gradient(180deg, rgba(200, 210, 255, 0) 0%, rgba(200, 210, 255, 0.7) 100%);
+          opacity: 0.45;
+        }
+        #s0-rings {
+          position: absolute;
+          inset: 0;
+          width: 1920px;
+          height: 1080px;
+        }
+        #s0-rings circle {
+          fill: none;
+        }
+        #s0-stage .drop {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 18px;
+          height: 38px;
+          margin: -38px 0 0 -9px;
+          border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%;
+          background: radial-gradient(circle at 40% 70%, #ffffff 0%, #d9dfff 45%, #a2b3ff 100%);
+          box-shadow: 0 0 20px rgba(162, 179, 255, 0.8);
+          transform-origin: 50% 100%;
+          opacity: 0;
+        }
+        #s0-wordmark-wrap {
+          position: absolute;
+          left: 410px;
+          top: 290px;
+          width: 1100px;
+          height: 304px;
+        }
+        #s0-wordmark {
+          display: block;
+          width: 100%;
+          height: 100%;
+          transform-origin: 50% 100%;
+          opacity: 0;
+          filter: drop-shadow(0 18px 40px rgba(10, 8, 20, 0.6));
+        }
+        #s0-tagline {
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 668px;
+          display: flex;
+          justify-content: center;
+          gap: 48px;
+          font-weight: 800;
+          font-size: 80px;
+          letter-spacing: -0.035em;
+        }
+        #s0-tagline .word {
+          display: inline-block;
+          opacity: 0;
+        }
+        #s0-tagline .word i {
+          font-style: normal;
+          color: #a2b3ff;
+        }
+        #s0-stage .kicker {
+          position: absolute;
+          top: 92px;
+          font-family: "Space Mono", monospace;
+          font-size: 24px;
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+          opacity: 0;
+        }
+        #s0-kicker-l {
+          left: 120px;
+          color: #a2b3ff;
+        }
+        #s0-kicker-r {
+          right: 120px;
+          color: #b4b3c2;
+        }
+        #s0-ghost::before {
+          content: attr(data-word);
+        }
+      </style>
+      <div data-hf-id="hf-6kd7" id="root" data-composition-id="s0-intro" data-width="1920" data-height="1080" data-duration="3.65">
+        <div data-hf-id="hf-9ovx" id="s0-stage">
+          <div data-hf-id="hf-l03p" class="dots" data-layout-allow-overflow=""></div>
+          <div data-hf-id="hf-3s9x" id="s0-glow" data-layout-allow-overflow=""></div>
+          <div data-hf-id="hf-rx06" id="s0-ghost" data-word="RAIN" aria-hidden="true" data-layout-allow-overflow=""></div>
+          <div data-hf-id="hf-9xl4" id="s0-rain" data-layout-allow-overflow=""></div>
+          <svg data-hf-id="hf-av85" id="s0-rings" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" />
+          <div data-hf-id="hf-230t" class="kicker" id="s0-kicker-l">Raineer Rosado</div>
+          <div data-hf-id="hf-cpu2" class="kicker" id="s0-kicker-r">Demo reel — 2026</div>
+          <div data-hf-id="hf-5547" id="s0-wordmark-wrap">
+            <img data-hf-id="hf-97xb" id="s0-wordmark" src="assets/img/wordmark-aor.webp" alt="Art of Rain">
+          </div>
+          <div data-hf-id="hf-bxk9" id="s0-tagline">
+            <span data-hf-id="hf-jhnp" class="word" id="s0-w1">Illustration<i data-hf-id="hf-74k6">.</i></span>
+            <span data-hf-id="hf-avkf" class="word" id="s0-w2">Branding<i data-hf-id="hf-amyi">.</i></span>
+            <span data-hf-id="hf-na0r" class="word" id="s0-w3">UI<i data-hf-id="hf-b19j">.</i></span>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const SVG_NS = "http://www.w3.org/2000/svg";
+          const DUR = 3.65;
+          const stage = document.getElementById("s0-stage");
+          const prand = (n) => {
+            const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+            return x - Math.floor(x);
+          };
+          function springEase({ response = 0.5, dampingFraction = 1 } = {}) {
+            const w = (2 * Math.PI) / response;
+            const z = dampingFraction;
+            const wd = w * Math.sqrt(Math.max(1e-6, 1 - z * z));
+            const pos =
+              z < 1
+                ? (t) => 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + ((z * w) / wd) * Math.sin(wd * t))
+                : (t) => 1 - Math.exp(-w * t) * (1 + w * t);
+            const rate = z * w;
+            const SCAN = 12 / rate;
+            let T = SCAN;
+            for (let i = 4800; i >= 0; i--) {
+              const t = (i / 4800) * SCAN;
+              if (Math.abs(1 - pos(t)) > 0.001) {
+                T = ((i + 1) / 4800) * SCAN;
+                break;
+              }
+            }
+            const xT = pos(T);
+            return { duration: T, ease: (p) => pos(p * T) + p * (1 - xT) };
+          }
+
+          // Ambient rain: streaks fall at constant speed, position is a pure function of time.
+          const rain = document.getElementById("s0-rain");
+          const streaks = [];
+          for (let i = 0; i < 22; i++) {
+            const el = document.createElement("div");
+            el.className = "streak";
+            const len = 90 + prand(i * 3 + 1) * 160;
+            el.style.height = `${len}px`;
+            rain.appendChild(el);
+            streaks.push({ el, len, x: prand(i * 5 + 2) * 2100, speed: 900 + prand(i * 7 + 3) * 700, off: prand(i * 11 + 4) });
+          }
+          const clock = { t: 0 };
+          tl.fromTo(
+            clock,
+            { t: 0 },
+            {
+              t: DUR,
+              duration: DUR,
+              ease: "none",
+              onUpdate: () => {
+                streaks.forEach((s) => {
+                  const span = 1080 + s.len + 100;
+                  const y = ((clock.t * s.speed + s.off * span) % span) - s.len;
+                  const x = s.x - (y + s.len) * 0.18;
+                  s.el.style.transform = `translate(${x}px, ${y}px) rotate(10deg)`;
+                });
+              },
+            },
+            0,
+          );
+
+          // Edge labels arrive first so the frame is never empty.
+          tl.fromTo("#s0-kicker-l", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 0.15);
+          tl.fromTo("#s0-kicker-r", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 0.25);
+          tl.fromTo("#s0-ghost", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.2, ease: "sine.out" }, 0);
+          tl.to("#s0-ghost", { x: -60, duration: DUR, ease: "none" }, 0);
+
+          // Drops: stretch while falling, squash on impact, rings and a splash.
+          function dropAt(t, x, y, ringR, size, seed) {
+            const d = document.createElement("div");
+            d.className = "drop";
+            stage.insertBefore(d, document.getElementById("s0-wordmark-wrap"));
+            tl.fromTo(
+              d,
+              { x: x, y: y - 520, scaleX: 0.7 * size, scaleY: 1.8 * size, opacity: 0 },
+              { x: x, y: y, scaleX: 0.75 * size, scaleY: 1.6 * size, opacity: 1, duration: 0.26, ease: "power2.in" },
+              t - 0.26,
+            );
+            tl.to(d, { scaleX: 2.6 * size, scaleY: 0.25 * size, duration: 0.05, ease: "power2.out" }, t);
+            tl.to(d, { opacity: 0, duration: 0.08 }, t + 0.04);
+            [
+              [0, ringR, 5, "#eef0ff"],
+              [0.08, ringR * 0.6, 3, "#a2b3ff"],
+            ].forEach(([delay, to, width, color]) => {
+              const c = document.createElementNS(SVG_NS, "circle");
+              c.setAttribute("cx", x);
+              c.setAttribute("cy", y);
+              c.setAttribute("r", 0);
+              c.setAttribute("stroke", color);
+              c.setAttribute("stroke-width", width);
+              c.style.opacity = "0";
+              document.getElementById("s0-rings").appendChild(c);
+              tl.set(c, { opacity: 0.9 }, t + delay);
+              tl.fromTo(c, { attr: { r: 2 } }, { attr: { r: to }, duration: 0.7, ease: "power3.out" }, t + delay);
+              tl.to(c, { opacity: 0, duration: 0.45, ease: "power1.in" }, t + delay + 0.25);
+            });
+          }
+          dropAt(0.8, 960, 470, 760, 1, 1);
+          dropAt(1.2, 620, 780, 300, 0.7, 2);
+          dropAt(1.4, 1330, 760, 260, 0.6, 3);
+
+          // Wordmark springs out of the first splash: stretch up, squash on landing, playful settle.
+          const settle = springEase({ response: 0.42, dampingFraction: 0.65 });
+          tl.fromTo(
+            "#s0-wordmark",
+            { y: 160, scaleX: 0.55, scaleY: 1.5, opacity: 0 },
+            { y: -22, scaleX: 0.9, scaleY: 1.14, opacity: 1, duration: 0.16, ease: "power2.out" },
+            1.6,
+          );
+          tl.to("#s0-wordmark", { y: 0, scaleX: 1.1, scaleY: 0.88, duration: 0.08, ease: "power2.in" }, 1.76);
+          tl.to("#s0-wordmark", { scaleX: 1, scaleY: 1, duration: settle.duration, ease: settle.ease }, 1.84);
+          tl.fromTo("#s0-glow", { scale: 0.8, opacity: 0.6 }, { scale: 1.05, opacity: 1, duration: 0.9, ease: "power2.out" }, 1.6);
+
+          // Tagline: one beat array, three distinct entrances.
+          const BEATS = [2.0, 2.4, 2.8];
+          tl.fromTo("#s0-w1", { scale: 1.5, filter: "blur(14px)", opacity: 0 }, { scale: 1, filter: "blur(0px)", opacity: 1, duration: 0.4, ease: "power4.out" }, BEATS[0]);
+          tl.fromTo("#s0-w2", { x: -260, opacity: 0 }, { x: 0, opacity: 1, duration: 0.36, ease: "expo.out" }, BEATS[1]);
+          tl.fromTo("#s0-w3", { y: 90, rotation: 8, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: 0.4, ease: "circ.out" }, BEATS[2]);
+
+          window.__timelines["s0-intro"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

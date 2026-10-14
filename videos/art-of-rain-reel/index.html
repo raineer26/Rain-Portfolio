@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Plus Jakarta Sans";
+        src: url("assets/fonts/plus-jakarta-sans-latin-400-normal.woff2") format("woff2");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "Plus Jakarta Sans";
+        src: url("assets/fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2");
+        font-weight: 800;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #24232a;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #24232a;
+        font-family: "Plus Jakarta Sans", sans-serif;
+      }
+      [data-composition-id="main"] > div[data-composition-src] {
+        position: absolute;
+        inset: 0;
+      }
+      /* Later scenes stack above earlier ones so each can open over the last. */
+      #el-s0 { z-index: 1; }
+      #el-s1 { z-index: 2; }
+      #el-s2 { z-index: 3; }
+      #el-s3 { z-index: 4; }
+      #el-s4 { z-index: 5; }
+      #el-s5 { z-index: 6; }
+      #el-s6 { z-index: 7; }
+      #el-s7 { z-index: 8; }
+      #el-s8 { z-index: 9; }
+      #el-fx { z-index: 50; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-9ds7" id="root" data-composition-id="main" data-start="0" data-duration="41.6" data-width="1920" data-height="1080">
+      <!-- Scenes alternate lanes 1/2 so each 0.45s reveal overlap reads clearly in Studio. -->
+      <div data-hf-id="hf-77g2" id="el-s0" data-composition-id="s0-intro" data-composition-src="compositions/frames/s0-intro.html" data-start="0" data-duration="3.65" data-track-index="1" data-width="1920" data-height="1080"></div>
+      <div data-hf-id="hf-9ebg" id="el-s1" data-composition-id="s1-cards" data-composition-src="compositions/frames/s1-cards.html" data-start="3.2" data-duration="6.85" data-track-index="2" data-width="1920" data-height="1080"></div>
+      <div data-hf-id="hf-ygcf" id="el-s2" data-composition-id="s2-posters" data-composition-src="compositions/frames/s2-posters.html" data-start="9.6" data-duration="5.25" data-track-index="1" data-width="1920" data-height="1080"></div>
+      <div data-hf-id="hf-l6w3" id="el-s3" data-composition-id="s3-friize" data-composition-src="compositions/frames/s3-friize.html" data-start="14.4" data-duration="5.25" data-track-index="2" data-width="1920" data-height="1080"></div>
+      <div data-hf-id="hf-uuww" id="el-s4" data-composition-id="s4-gora" data-composition-src="compositions/frames/s4-gora.html" data-start="19.2" data-duration="5.25" data-track-index="1" data-width="1920" data-height="1080"></div>
+      <div data-hf-id="hf-qjsa" id="el-s5" data-composition-id="s5-pencil" data-composition-src="compositions/frames/s5-pencil.html" data-start="24" data-duration="5.25" data-track-index="2" data-width="1920" data-height="1080"></div>
+      <div data-hf-id="hf-hwy8" id="el-s6" data-composition-id="s6-web" data-composition-src="compositions/frames/s6-web.html" data-start="28.8" data-duration="3.65" data-track-index="1" data-width="1920" data-height="1080"></div>
+      <div data-hf-id="hf-nst9" id="el-s7" data-composition-id="s7-logos" data-composition-src="compositions/frames/s7-logos.html" data-start="32" data-duration="5.25" data-track-index="2" data-width="1920" data-height="1080"></div>
+      <div data-hf-id="hf-y2c9" id="el-s8" data-composition-id="s8-end" data-composition-src="compositions/frames/s8-end.html" data-start="36.8" data-duration="4.8" data-track-index="1" data-width="1920" data-height="1080"></div>
+
+      <!-- Full-length overlay: falling drops, impact rings and rain streaks for every transition. -->
+      <div data-hf-id="hf-cv1t" id="el-fx" data-composition-id="rain-fx" data-composition-src="compositions/rain-fx.html" data-start="0" data-duration="41.6" data-track-index="3" data-width="1920" data-height="1080"></div>
+
+      <audio data-hf-id="hf-iq4d" id="music" src="assets/audio/music.wav" data-start="0" data-duration="41.6" data-track-index="10" data-volume="0.78"></audio>
+      <audio data-hf-id="hf-lcgv" id="sfx" src="assets/audio/sfx.wav" data-start="0" data-duration="41.6" data-track-index="11" data-volume="0.6"></audio>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

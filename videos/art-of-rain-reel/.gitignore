@@ -1,0 +1,12 @@
+# HyperFrames working state, snapshots, checks and Studio caches
+.hyperframes/
+.thumbnails/
+.waveform-cache/
+# Raw website captures (screenshots are staged into assets/img/)
+capture/
+# Renders
+renders/
+*.mp4
+*.mov
+# Generated audio — rebuild with: node scripts/make-audio.mjs
+assets/audio/*.wav

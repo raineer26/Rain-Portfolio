@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+  </head>
+  <body>
+    <template id="s5-pencil-template">
+      <style>
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-latin-400-normal.woff2") format("woff2");
+          font-weight: 400;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2");
+          font-weight: 800;
+        }
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        #s5-stage {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          background: #24232a;
+          color: #f6f5fb;
+          font-family: "Plus Jakarta Sans", sans-serif;
+        }
+        #s5-stage .dots {
+          position: absolute;
+          inset: -40px;
+          background-image: radial-gradient(circle, rgba(246, 245, 251, 0.55) 1.6px, rgba(246, 245, 251, 0) 2.3px);
+          background-size: 28px 28px;
+          opacity: 0.16;
+        }
+        #s5-glow {
+          position: absolute;
+          left: 700px;
+          top: -160px;
+          width: 1300px;
+          height: 1300px;
+          border-radius: 50%;
+          background: radial-gradient(circle, rgba(232, 226, 210, 0.22) 0%, rgba(232, 226, 210, 0) 60%);
+        }
+        #s5-ghost {
+          position: absolute;
+          left: 40px;
+          top: 770px;
+          white-space: nowrap;
+          font-weight: 800;
+          font-size: 330px;
+          line-height: 1;
+          letter-spacing: -0.05em;
+          color: rgba(246, 245, 251, 0.1);
+        }
+        #s5-copy {
+          position: absolute;
+          left: 120px;
+          top: 0;
+          bottom: 0;
+          width: 620px;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 28px;
+        }
+        #s5-copy .kicker {
+          font-family: "Space Mono", monospace;
+          font-size: 24px;
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+          color: #a2b3ff;
+          opacity: 0;
+        }
+        #s5-copy h1 {
+          font-weight: 800;
+          font-size: 132px;
+          line-height: 0.92;
+          letter-spacing: -0.045em;
+        }
+        #s5-copy h1 .w {
+          display: block;
+          opacity: 0;
+        }
+        #s5-copy h1 .w i {
+          font-style: normal;
+          color: #a2b3ff;
+        }
+        #s5-caps {
+          position: relative;
+          height: 40px;
+        }
+        #s5-caps .cap {
+          position: absolute;
+          left: 0;
+          top: 0;
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          white-space: nowrap;
+          font-family: "Space Mono", monospace;
+          font-size: 24px;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          opacity: 0;
+        }
+        #s5-caps .cap b {
+          display: block;
+          width: 36px;
+          height: 4px;
+          background: #a2b3ff;
+        }
+        #s5-book {
+          position: absolute;
+          left: 860px;
+          top: 217px;
+          width: 900px;
+          height: 606px;
+          opacity: 0;
+        }
+        #s5-book .sheet {
+          position: absolute;
+          inset: 0;
+          background: #ece7dc;
+          border-radius: 6px;
+          box-shadow: 0 30px 70px rgba(8, 6, 18, 0.55);
+        }
+        #s5-book .page {
+          position: absolute;
+          inset: 0;
+          border-radius: 6px;
+          overflow: hidden;
+          opacity: 0;
+          transform-origin: 0% 100%;
+        }
+        #s5-book .page img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+        #s5-trip {
+          position: absolute;
+          left: 778px;
+          top: 320px;
+          width: 1064px;
+          height: 480px;
+          display: flex;
+          gap: 36px;
+        }
+        #s5-trip .portrait {
+          position: relative;
+          height: 480px;
+          opacity: 0;
+        }
+        #s5-trip .portrait img {
+          display: block;
+          height: 100%;
+          width: auto;
+          border-radius: 8px;
+          box-shadow: 0 30px 70px rgba(8, 6, 18, 0.6);
+        }
+        #s5-ghost::before {
+          content: attr(data-word);
+        }
+      </style>
+      <div data-hf-id="hf-apnl" id="root" data-composition-id="s5-pencil" data-width="1920" data-height="1080" data-duration="5.25">
+        <div data-hf-id="hf-os90" id="s5-stage">
+          <div data-hf-id="hf-l03p" class="dots" data-layout-allow-overflow=""></div>
+          <div data-hf-id="hf-vvtu" id="s5-glow" data-layout-allow-overflow=""></div>
+          <div data-hf-id="hf-ezat" id="s5-ghost" data-word="GRAPHITE" aria-hidden="true" data-layout-allow-overflow=""></div>
+          <div data-hf-id="hf-p8np" id="s5-copy">
+            <div data-hf-id="hf-hpi4" class="kicker" id="s5-kicker">05 — Storyboards &amp; graphite</div>
+            <h1 data-hf-id="hf-m3fm"><span data-hf-id="hf-zr6y" class="w" id="s5-h1a">Pencil</span><span data-hf-id="hf-b85q" class="w" id="s5-h1b">first<i data-hf-id="hf-74k6">.</i></span></h1>
+            <div data-hf-id="hf-5okh" id="s5-caps">
+              <div data-hf-id="hf-nmy3" class="cap" id="s5-cap-a"><b data-hf-id="hf-xujp"></b>12-page storyboard</div>
+              <div data-hf-id="hf-cqat" class="cap" id="s5-cap-b"><b data-hf-id="hf-ey49"></b>Traditional portraits</div>
+            </div>
+          </div>
+          <div data-hf-id="hf-drwl" id="s5-book">
+            <div data-hf-id="hf-9kc8" class="sheet" style="transform: rotate(-2.5deg) translate(-10px, 8px)"></div>
+            <div data-hf-id="hf-7hjx" class="sheet" style="transform: rotate(1.6deg) translate(8px, 4px)"></div>
+            <div data-hf-id="hf-cr6h" class="sheet"></div>
+          </div>
+          <div data-hf-id="hf-d4tf" id="s5-trip">
+            <div data-hf-id="hf-k4x4" class="portrait" id="s5-t0"><img data-hf-id="hf-543c" src="assets/img/trad-1.webp" alt="Graphite portrait"></div>
+            <div data-hf-id="hf-kwkx" class="portrait" id="s5-t1"><img data-hf-id="hf-u936" src="assets/img/trad-3.webp" alt="Graphite portrait"></div>
+            <div data-hf-id="hf-ouoy" class="portrait" id="s5-t2"><img data-hf-id="hf-6tqs" src="assets/img/trad-5.webp" alt="Graphite portrait"></div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const DUR = 5.25;
+
+          // Rain-streak wipe (rain-fx at t=24.0).
+          tl.fromTo("#s5-stage", { clipPath: "inset(0px 0px 1080px 0px)" }, { clipPath: "inset(0px 0px 0px 0px)", duration: 0.42, ease: "power2.inOut" }, 0);
+
+          tl.fromTo("#s5-kicker", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.45, ease: "expo.out" }, 0.15);
+          tl.set("#s5-h1a", { opacity: 1, y: 80 }, 0.25);
+          tl.to("#s5-h1a", { y: 0, duration: 0.2, ease: "power4.out" }, 0.25);
+          tl.set("#s5-h1b", { opacity: 1, y: 70 }, 0.43);
+          tl.to("#s5-h1b", { y: 0, duration: 0.18, ease: "power4.out" }, 0.43);
+          tl.fromTo("#s5-cap-a", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.6);
+          tl.to("#s5-ghost", { x: -120, duration: DUR, ease: "none" }, 0);
+
+          // Flipbook: pages drop onto the stack in a stepped rhythm (one page per page-flick sound).
+          tl.fromTo("#s5-book", { opacity: 0, y: 60, rotation: 3 }, { opacity: 1, y: 0, rotation: 0, duration: 0.4, ease: "power3.out" }, 0.0);
+          const book = document.getElementById("s5-book");
+          for (let i = 0; i < 12; i++) {
+            const page = document.createElement("div");
+            page.className = "page";
+            page.id = `s5-page-${i}`;
+            const n = String(i + 1).padStart(2, "0");
+            page.innerHTML = `<img src="assets/img/storyboard-${n}.webp" alt="Storyboard page ${i + 1}" />`;
+            book.appendChild(page);
+            const t = 0.15 + i * 0.18;
+            tl.set(page, { opacity: 1 }, t);
+            tl.fromTo(page, { rotation: -3, y: -12 }, { rotation: 0, y: 0, duration: 0.12, ease: "power2.out" }, t);
+          }
+
+          // The stack drops away, the portraits take the stage.
+          tl.to("#s5-book", { y: 220, rotation: -4, opacity: 0, duration: 0.22, ease: "power2.in" }, 2.25);
+          tl.to("#s5-cap-a", { opacity: 0, duration: 0.15, ease: "power2.in" }, 2.3);
+          tl.fromTo("#s5-cap-b", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 2.45);
+          const TILT = [-3, 1.5, -1.5];
+          [2.4, 2.8, 3.2].forEach((t, i) => {
+            tl.set(`#s5-t${i}`, { opacity: 1 }, t);
+            tl.fromTo(`#s5-t${i}`, { y: 140, rotation: TILT[i] * 3 }, { y: 0, rotation: TILT[i], duration: 0.34, ease: "power4.out" }, t);
+          });
+          [0, 1, 2].forEach((i) => {
+            const start = 3.2 + 0.4 + i * 0.1;
+            const period = [2.2, 2.0, 2.5][i];
+            tl.to(`#s5-t${i}`, { y: -3, duration: period / 2, ease: "sine.inOut", yoyo: true, repeat: Math.max(0, Math.floor((DUR - start) / (period / 2)) - 1) }, start);
+          });
+
+          window.__timelines["s5-pencil"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>
