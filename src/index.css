@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Scan all of src/ explicitly: the OJT site builds from ojt/ and would otherwise miss these files. */
+@source "./";
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
 
 @theme inline {
