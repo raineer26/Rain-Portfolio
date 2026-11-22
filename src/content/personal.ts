@@ -9,37 +9,37 @@ export const personalProjects: PersonalProject[] = [
   {
     title: "Folklore game cards",
     kind: "Illustration",
-    image: "/cards/tarsier_CARD.webp",
+    image: "/ojt/projects/folklore-cards.webp",
     blurb: "Card art for a Filipino board game: animals of the islands and spirits of the myths.",
   },
   {
     title: "MathPulse AI",
     kind: "Branding and UI",
-    image: "/logos/LOGO_mathpulse_ai.webp",
+    image: "/ojt/projects/mathpulse.webp",
     blurb: "Design lead on a capstone math tutor: a logo whose pulse line reads as M, A and i.",
   },
   {
     title: "Friize",
     kind: "Packaging",
-    image: "/product_mockup.webp",
+    image: "/ojt/projects/friize.webp",
     blurb: "Four flavor labels and a can lineup for a frozen drink brand.",
   },
   {
     title: "Gora Na Explorer",
     kind: "Game world",
-    image: "/maps/MAP_gora_na_explorer.webp",
+    image: "/ojt/projects/gora-map.webp",
     blurb: "An illustrated board-game map, remixed as pixel art.",
   },
   {
     title: "Poster design",
     kind: "Print",
-    image: "/poster_women.webp",
+    image: "/ojt/projects/poster-women.webp",
     blurb: "Food promos, travel and tribute posters built to stop a scroll.",
   },
   {
     title: "Storyboards and graphite",
     kind: "Traditional",
-    image: "/traditional_3.webp",
+    image: "/ojt/projects/graphite.webp",
     blurb: "A 12-page storyboard and pencil portraits.",
   },
 ];

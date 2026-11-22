@@ -1,0 +1,132 @@
+import { useEffect, useRef, useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { profile } from "@/content/profile";
+import { FLOORS, pauseScroll, scrollToId, useFloor } from "../lib/scroll";
+
+function Badge() {
+  return (
+    <a href="#top" className="flex min-h-11 items-center gap-3 no-underline">
+      <span className="hex block size-10 bg-linear-to-br from-gold-hi to-gold-lo p-0.5">
+        <img src="/ojt/mark.webp" alt="" width={40} height={40} className="hex block size-full bg-paper object-cover" />
+      </span>
+      <span className="leading-tight">
+        <span className="block whitespace-nowrap font-display text-[17px] font-bold tracking-tight text-paper">{profile.name}</span>
+        <span className="eyebrow block text-[10px]">OJT Portfolio</span>
+      </span>
+    </a>
+  );
+}
+
+/** The elevator's floor display: travel arrow, floor number and where you are. */
+export function Readout({ compact = false }: { compact?: boolean }) {
+  const { floor, dir } = useFloor();
+  return (
+    <div
+      className="flex items-center gap-2.5 rounded-md border border-line bg-black/70 px-3 py-1.5 max-[379px]:hidden"
+      // Decorative: the same information is in the floor links.
+      aria-hidden="true"
+    >
+      <span aria-hidden="true" className="led text-xs">
+        {dir === "up" ? "▲" : "▼"}
+      </span>
+      <span aria-hidden="true" className="led min-w-[2ch] text-lg font-semibold leading-none">
+        {floor.n}
+      </span>
+      {!compact && (
+        <span aria-hidden="true" className="hidden font-mono text-[11px] uppercase tracking-[0.14em] text-muted sm:inline">
+          {floor.place}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export default function Header() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  // The dialog locks page scroll while open, so a menu link closes it first and scrolls once it's gone.
+  const pending = useRef<string | null>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    pauseScroll(open);
+  }, [open]);
+
+  const go = (id: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    pending.current = id;
+    setOpen(false);
+  };
+  const afterClose = (e: Event) => {
+    const id = pending.current;
+    if (!id) return;
+    e.preventDefault();
+    pending.current = null;
+    history.replaceState(null, "", `#${id}`);
+    document.getElementById(`${id}-title`)?.focus({ preventScroll: true });
+    // The dialog's scroll lock is released just after this callback runs.
+    window.setTimeout(() => scrollToId(id), 60);
+  };
+
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${scrolled ? "border-b border-hair bg-ink/80 backdrop-blur-md" : "border-b border-transparent"}`}
+    >
+      <div className="mx-auto flex min-h-[68px] max-w-[88rem] items-center justify-between gap-3 px-4 pt-[env(safe-area-inset-top)] md:px-8">
+        <Badge />
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Readout />
+          <a className="btn btn-line hidden md:inline-flex" href={profile.resume.href} download>
+            Resume
+          </a>
+          <Dialog.Root open={open} onOpenChange={setOpen}>
+            <Dialog.Trigger className="btn btn-gold px-4 xl:hidden" aria-label="Open the building directory">
+              Floors
+            </Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/95 backdrop-blur-sm" />
+              <Dialog.Content
+                onCloseAutoFocus={afterClose}
+                className="fixed inset-0 z-50 flex flex-col overflow-y-auto px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]"
+              >
+                <div className="flex items-center justify-between">
+                  <Dialog.Title className="eyebrow">Building directory</Dialog.Title>
+                  <Dialog.Close className="btn btn-line" aria-label="Close the building directory">
+                    Close
+                  </Dialog.Close>
+                </div>
+                <Dialog.Description className="sr-only">Jump to a floor of the OJT portfolio.</Dialog.Description>
+                <ul className="mt-8 grid gap-1">
+                  {FLOORS.slice(1).map((f) => (
+                    <li key={f.id}>
+                      <a
+                        href={`#${f.id}`}
+                        onClick={go(f.id)}
+                        className="group flex min-h-16 items-center gap-4 border-b border-hair py-3 text-paper no-underline"
+                      >
+                        <span className="led grid size-11 shrink-0 place-items-center rounded-full border border-line text-sm">{f.n}</span>
+                        <span className="min-w-0">
+                          <span className="block font-display text-2xl font-bold tracking-tight group-hover:text-gold-hi">{f.title}</span>
+                          <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-dim">{f.place}</span>
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <a className="btn btn-gold mt-8" href={profile.resume.href} download onClick={() => setOpen(false)}>
+                  Download resume (PDF)
+                </a>
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
+      </div>
+    </header>
+  );
+}

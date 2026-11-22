@@ -1,0 +1,191 @@
+// Shared building blocks for the floors: the section shell, its elevator-door heading, scroll-lit text and a split-flap board.
+import { motion, useInView, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { useProgress } from "../lib/motion";
+
+export function Floor({
+  id,
+  className,
+  children,
+}: {
+  id: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className={cn("relative py-24 md:py-32", className)}>
+      <div className="container-x">{children}</div>
+    </section>
+  );
+}
+
+/** A floor's heading, hidden behind brushed-metal elevator doors that part as it scrolls into view. */
+export function FloorHeader({
+  id,
+  n,
+  place,
+  title,
+  accent,
+  intro,
+  doors = true,
+}: {
+  id: string;
+  n: string;
+  place: string;
+  title: string;
+  accent?: string;
+  intro?: ReactNode;
+  /** False right after the elevator ride, which already opened a pair of doors. */
+  doors?: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion() || !doors;
+  const p = useProgress(ref, ["start 0.95", "start 0.4"]);
+  const left = useTransform(p, [0.1, 1], ["0%", "-101%"]);
+  const right = useTransform(p, [0.1, 1], ["0%", "101%"]);
+  const seam = useTransform(p, [0, 0.12], [1, 0]);
+  const numY = useTransform(p, [0, 1], [50, 0]);
+
+  return (
+    <div ref={ref} className="relative mb-14 md:mb-20">
+      <div className="relative overflow-hidden border-y border-line py-10 md:py-14">
+        <motion.span
+          aria-hidden="true"
+          style={reduce ? undefined : { y: numY }}
+          className="pointer-events-none absolute -top-4 right-0 select-none font-display text-[clamp(7rem,20vw,17rem)] font-extrabold leading-none tracking-tighter text-transparent [-webkit-text-stroke:1px_rgb(201_161_74/0.3)]"
+        >
+          {n}
+        </motion.span>
+        <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="eyebrow">
+              Floor {n} · {place}
+            </p>
+            <h2 id={`${id}-title`} tabIndex={-1} className="display mt-4 text-[clamp(2.7rem,6.6vw,5.8rem)] outline-none">
+              {title}
+              {accent && (
+                <>
+                  {" "}
+                  <span className="accent font-normal">{accent}</span>
+                </>
+              )}
+            </h2>
+          </div>
+          {intro && <p className="max-w-sm text-muted md:pb-2">{intro}</p>}
+        </div>
+        {!reduce && (
+          <>
+            <motion.div aria-hidden="true" style={{ x: left }} className="brushed absolute inset-y-0 left-0 w-1/2 border-r border-gold/70">
+              <span className="eyebrow absolute right-5 top-1/2 -translate-y-1/2 text-[10px] text-gold/80">{n}</span>
+            </motion.div>
+            <motion.div aria-hidden="true" style={{ x: right }} className="brushed absolute inset-y-0 right-0 w-1/2 border-l border-gold/70">
+              <span className="eyebrow absolute left-5 top-1/2 -translate-y-1/2 text-[10px] text-gold/80">{place}</span>
+            </motion.div>
+            <motion.span aria-hidden="true" style={{ opacity: seam }} className="absolute inset-y-0 left-1/2 w-px bg-gold-hi" />
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** A small label above a block inside a floor. */
+export function Label({ children, className }: { children: ReactNode; className?: string }) {
+  return <h3 className={cn("eyebrow mb-5", className)}>{children}</h3>;
+}
+
+function Word({ word, i, total, p, accent }: { word: string; i: number; total: number; p: MotionValue<number>; accent: boolean }) {
+  const start = i / total;
+  const opacity = useTransform(p, [start, start + 1 / total], [0.2, 1]);
+  return (
+    <motion.span style={{ opacity }} className={accent ? "text-gold-hi" : undefined}>
+      {word}{" "}
+    </motion.span>
+  );
+}
+
+/** Text that lights up word by word as it scrolls through the screen. */
+export function ScrollWords({ text, accentWords = [], className }: { text: string; accentWords?: string[]; className?: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const reduce = useReducedMotion();
+  const p = useProgress(ref, ["start 0.85", "end 0.45"]);
+  const words = text.split(" ");
+  if (reduce) return <p className={className}>{text}</p>;
+  return (
+    <p ref={ref} className={className}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {words.map((w, i) => (
+          <Word key={i} word={w} i={i} total={words.length} p={p} accent={accentWords.some((a) => w.toLowerCase().includes(a))} />
+        ))}
+      </span>
+    </p>
+  );
+}
+
+const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+/** Split-flap text: letters flicker through the alphabet and settle, the first time it scrolls into view. */
+export function Flap({ text, delay = 0 }: { text: string; delay?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
+  const reduce = useReducedMotion();
+  const [shown, setShown] = useState(text.replace(/[^\s]/g, "·"));
+
+  useEffect(() => {
+    if (!inView) return;
+    if (reduce) {
+      setShown(text);
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now() + delay;
+    const tick = (now: number) => {
+      const elapsed = now - t0;
+      const settled = Math.max(0, Math.floor(elapsed / 28));
+      let next = "";
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        next += i < settled || c === " " ? c : elapsed < 0 ? "·" : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      }
+      setShown(next);
+      if (settled < text.length) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, reduce, text, delay]);
+
+  return (
+    <span ref={ref}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">{shown}</span>
+    </span>
+  );
+}
+
+/** An endless strip of items; pauses on hover and while off-screen. */
+export function Marquee({ items, reverse = false, duration = 45 }: { items: string[]; reverse?: boolean; duration?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref);
+  const row = (hidden: boolean) => (
+    <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
+      {items.map((item, i) => (
+        <li key={i} className="flex items-center whitespace-nowrap font-display text-[clamp(1.6rem,3.4vw,2.8rem)] font-semibold tracking-tight">
+          <span className="px-6">{item}</span>
+          <span aria-hidden="true" className="text-gold">
+            ◆
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <div ref={ref} className="marquee overflow-hidden" data-paused={!inView}>
+      <div className="marquee-track flex w-max" data-reverse={reverse} style={{ ["--dur" as string]: `${duration}s` }}>
+        {row(false)}
+        {row(true)}
+      </div>
+    </div>
+  );
+}

@@ -11,6 +11,10 @@ node_modules
 dist
 dist-ojt
 dist-ssr
+.taste-skill
+# Local design-direction mockups (include company photos; keep out of the repo)
+directions
+vite.directions.config.ts
 *.local
 
 # Editor directories and files

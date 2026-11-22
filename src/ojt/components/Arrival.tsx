@@ -1,0 +1,245 @@
+// Home: the twin towers at night. Scrolling walks the camera up to the entrance; the glass doors fill the screen
+// and slide open onto the lobby. With reduced motion it is a still hero.
+import { motion, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
+import { useRef } from "react";
+import { T } from "@/components/tbd";
+import { profile } from "@/content/profile";
+import { ads, heroLede, internship, roles, webProjects } from "@/content/ojt";
+import Towers, { DOOR_ORIGIN, GROUND } from "./Towers";
+import Skyline from "./Skyline";
+import { useProgress, useViewport } from "../lib/motion";
+
+type Geo = ReturnType<typeof geometry>;
+
+/** Where the towers sit, and how far the camera has to travel to centre the entrance. */
+function geometry(w: number, h: number) {
+  const lg = w >= 1024;
+  const H = lg ? Math.min(0.92 * h, 1.1 * w) : Math.min(0.56 * h, 1.4 * w);
+  const W = 0.6 * H;
+  const cx = lg ? 0.71 * w : 0.5 * w;
+  const groundY = lg ? 0.9 * h : 0.93 * h;
+  const top = groundY - GROUND * H;
+  const doorY = top + DOOR_ORIGIN.y * H;
+  return { lg, H, W, cx, left: cx - W / 2, top, groundY, tx: w / 2 - cx, ty: 0.5 * h - doorY };
+}
+
+const STATS = [
+  { value: String(internship.hours), label: "Hours" },
+  { value: String(webProjects.filter((p) => p.url).length), label: "Websites" },
+  { value: String(ads.length), label: "Ads" },
+  { value: String(roles.length), label: "Roles" },
+];
+
+function Intro({ still = false }: { still?: boolean }) {
+  return (
+    <div className="container-x flex h-full flex-col pt-[104px] lg:justify-center lg:pt-0">
+      <div className="relative max-w-xl lg:max-w-[44%]">
+        {/* On short phones the tower tops rise behind the text; this dusk fade keeps it readable. */}
+        <span
+          aria-hidden="true"
+          className="absolute -inset-x-5 -bottom-12 -top-[104px] -z-10 bg-[linear-gradient(180deg,#06070a_72%,transparent)] lg:hidden"
+        />
+        <p className="eyebrow enter-up">OJT Portfolio · IT Department · 2026</p>
+        <h1 className="display enter-up mt-4 text-[clamp(3.3rem,8.2vw,8.4rem)] [animation-delay:80ms]">
+          Raineer
+          <br />
+          <span className="gold-text">Rosado</span>
+        </h1>
+        <p className="accent enter-up mt-4 text-[clamp(1.45rem,2.5vw,2.3rem)] leading-[1.12] [animation-delay:160ms]">
+          Front-end developer, UI/UX designer, and the face in the ads.
+        </p>
+        <p className="enter-up mt-5 hidden max-w-md text-muted sm:block [animation-delay:240ms]">
+          <T value={heroLede} />
+        </p>
+        <div className="enter-up mt-7 flex flex-wrap gap-3 [animation-delay:320ms]">
+          <a className="btn btn-gold" href="#about">
+            {still ? "Enter the lobby" : "Skip to the lobby"}
+          </a>
+          <a className="btn btn-line bg-ink/80" href={profile.resume.href} download>
+            Download resume
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Stats() {
+  return (
+    <dl className="container-x absolute inset-x-0 bottom-[5svh] hidden gap-10 lg:flex">
+      {STATS.map((s) => (
+        <div key={s.label} className="flex flex-col-reverse">
+          <dt className="eyebrow mt-1 text-[11px] text-dim">{s.label}</dt>
+          <dd className="font-display text-4xl font-bold tabular-nums tracking-tight">{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Night sky, distant city, glossy ground and the towers. */
+function Backdrop({ geo, towers, skyline }: { geo: Geo; towers?: { x: MotionValue<number>; y: MotionValue<number>; scale: MotionValue<number>; opacity: MotionValue<number> }; skyline?: { scale: MotionValue<number>; opacity: MotionValue<number> } }) {
+  return (
+    <>
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `radial-gradient(ellipse ${geo.W * 1.4}px ${geo.H * 0.55}px at ${geo.cx}px ${geo.groundY}px, rgb(201 161 74 / 0.26), transparent 70%), linear-gradient(180deg, #06070a 0%, #0c0d12 55%, #15120b 100%)`,
+        }}
+      />
+      <div
+        className="absolute inset-0 opacity-70"
+        style={{
+          backgroundImage:
+            "radial-gradient(1px 1px at 12% 18%, #fff9, transparent), radial-gradient(1px 1px at 28% 8%, #fff6, transparent), radial-gradient(1px 1px at 46% 22%, #fff7, transparent), radial-gradient(1px 1px at 63% 12%, #fff5, transparent), radial-gradient(1px 1px at 81% 26%, #fff8, transparent), radial-gradient(1px 1px at 92% 9%, #fff6, transparent), radial-gradient(1px 1px at 7% 38%, #fff4, transparent), radial-gradient(1px 1px at 55% 4%, #fff5, transparent)",
+        }}
+      />
+      <motion.div
+        className="absolute inset-x-0"
+        style={{ bottom: `calc(100% - ${geo.groundY}px)`, height: geo.H * 0.38, transformOrigin: `${geo.cx}px 100%`, ...skyline }}
+      >
+        <Skyline className="size-full" />
+      </motion.div>
+      <div className="absolute inset-x-0 bottom-0" style={{ top: geo.groundY, background: "linear-gradient(180deg, #131215, #09090a 70%)" }} />
+      <div className="gold-rule absolute inset-x-0 opacity-70" style={{ top: geo.groundY }} />
+      <motion.div
+        className="absolute"
+        style={{
+          left: geo.left,
+          top: geo.top,
+          width: geo.W,
+          height: geo.H,
+          transformOrigin: `${DOOR_ORIGIN.x * 100}% ${DOOR_ORIGIN.y * 100}%`,
+          ...towers,
+        }}
+      >
+        <Towers className="size-full" />
+      </motion.div>
+    </>
+  );
+}
+
+/** Text etched on the glass, centred on the seam so each door carries half of it. */
+function Etching() {
+  return (
+    <div className="flex h-full flex-col items-center justify-start pt-[16%] text-center">
+      <p className="accent text-[clamp(4.5rem,15vw,13rem)] leading-none text-gold-hi/75">Welcome</p>
+      <p className="eyebrow mt-6 text-gold/80">{profile.name} · OJT 2026</p>
+    </div>
+  );
+}
+
+function Doors({ left, right }: { left: MotionValue<string>; right: MotionValue<string> }) {
+  return (
+    <>
+      <div className="absolute inset-x-0 top-0 flex h-[12%] items-center justify-center border-b-2 border-gold/70 bg-[#0b0b0c]">
+        <p className="eyebrow text-[10px] text-gold sm:text-xs">Entrance · Tower A &amp; B · Ground floor</p>
+      </div>
+      <div className="absolute inset-x-0 bottom-0 top-[12%] overflow-hidden border-x-[10px] border-[#1a1712]">
+        <motion.div style={{ x: left }} className="glass-door absolute inset-y-0 left-0 w-1/2 overflow-hidden border-r-2 border-gold">
+          <div className="absolute inset-y-0 left-0 w-[200%]">
+            <Etching />
+          </div>
+          <span className="absolute right-[7%] top-[56%] h-[22%] w-2.5 rounded-full bg-linear-to-b from-gold-hi via-gold to-gold-lo shadow-lg" />
+        </motion.div>
+        <motion.div style={{ x: right }} className="glass-door absolute inset-y-0 right-0 w-1/2 overflow-hidden border-l-2 border-gold">
+          <div className="absolute inset-y-0 right-0 w-[200%]">
+            <Etching />
+          </div>
+          <span className="absolute left-[7%] top-[56%] h-[22%] w-2.5 rounded-full bg-linear-to-b from-gold-hi via-gold to-gold-lo shadow-lg" />
+        </motion.div>
+      </div>
+    </>
+  );
+}
+
+function Lobby() {
+  return (
+    <div className="absolute inset-0 overflow-hidden bg-ink">
+      <div className="absolute inset-x-0 top-0 h-3/4 bg-[radial-gradient(55%_65%_at_50%_0%,rgb(241_220_154/0.2),transparent)]" />
+      <div className="absolute inset-x-[-60%] bottom-[-8%] h-[62%] [perspective:520px]">
+        <div className="floor-plane absolute inset-0" />
+      </div>
+      <div className="relative flex h-full flex-col items-center justify-center px-6 text-center">
+        <p className="eyebrow">Ground floor · Lobby</p>
+        <p className="display mt-4 text-[clamp(3.4rem,11vw,9.5rem)]">
+          Come <span className="accent font-normal">in.</span>
+        </p>
+        <p className="mt-5 max-w-md text-muted">Six roles, one IT Department and {internship.hours} hours. The tour starts in the lobby.</p>
+      </div>
+    </div>
+  );
+}
+
+function Scene({ geo }: { geo: Geo }) {
+  const ref = useRef<HTMLElement>(null);
+  const p = useProgress(ref);
+
+  // 1. The intro steps aside.
+  const textOpacity = useTransform(p, [0, 0.14], [1, 0]);
+  const textY = useTransform(p, [0, 0.14], [0, -70]);
+  const textEvents = useTransform(() => (p.get() > 0.12 ? "none" : "auto"));
+  const cueOpacity = useTransform(p, [0, 0.04], [1, 0]);
+  // 2. The camera walks up to the entrance (scale grows roughly exponentially so the approach feels steady).
+  const towerScale = useTransform(p, [0.05, 0.2, 0.34, 0.5], [1, 1.8, 3.6, 9]);
+  const towerX = useTransform(p, [0.05, 0.42], [0, geo.tx]);
+  const towerY = useTransform(p, [0.05, 0.42], [0, geo.ty]);
+  const towerOpacity = useTransform(p, [0.4, 0.5], [1, 0]);
+  const skyScale = useTransform(p, [0.05, 0.5], [1, 1.35]);
+  const skyOpacity = useTransform(p, [0.3, 0.46], [1, 0]);
+  // 3. The doors fill the screen, then slide open onto the lobby.
+  const doorsOpacity = useTransform(p, [0.36, 0.47], [0, 1]);
+  const doorsScale = useTransform(p, [0.3, 0.52, 0.86], [0.62, 1, 1.14]);
+  const leftDoor = useTransform(p, [0.56, 0.82], ["0%", "-101%"]);
+  const rightDoor = useTransform(p, [0.56, 0.82], ["0%", "101%"]);
+  const lobbyOpacity = useTransform(p, [0.57, 0.7], [0, 1]);
+  const lobbyScale = useTransform(p, [0.5, 0.95], [0.9, 1]);
+
+  return (
+    <section id="top" ref={ref} aria-label="Home" className="relative h-[260svh] lg:h-[300svh]">
+      <div className="sticky top-0 h-svh overflow-hidden [contain:paint]">
+        <Backdrop
+          geo={geo}
+          towers={{ x: towerX, y: towerY, scale: towerScale, opacity: towerOpacity }}
+          skyline={{ scale: skyScale, opacity: skyOpacity }}
+        />
+        <motion.div style={{ opacity: textOpacity, y: textY, pointerEvents: textEvents }} className="absolute inset-0 z-10">
+          <Intro />
+          <Stats />
+        </motion.div>
+        <motion.p
+          style={{ opacity: cueOpacity }}
+          className="eyebrow absolute bottom-[2.2svh] left-1/2 z-10 -translate-x-1/2 text-[11px] text-muted lg:left-auto lg:right-8 lg:translate-x-0"
+          aria-hidden="true"
+        >
+          Scroll to walk in ↓
+        </motion.p>
+        <motion.div aria-hidden="true" style={{ opacity: lobbyOpacity, scale: lobbyScale }} className="absolute inset-0 z-20">
+          <Lobby />
+        </motion.div>
+        <motion.div aria-hidden="true" style={{ opacity: doorsOpacity, scale: doorsScale }} className="absolute inset-0 z-30">
+          <Doors left={leftDoor} right={rightDoor} />
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+export default function Arrival() {
+  const reduce = useReducedMotion();
+  const vp = useViewport();
+  const geo = geometry(vp.w, vp.h);
+  if (reduce) {
+    return (
+      <section id="top" aria-label="Home" className="relative h-svh min-h-[640px] overflow-hidden">
+        <Backdrop geo={geo} />
+        <div className="absolute inset-0 z-10">
+          <Intro still />
+          <Stats />
+        </div>
+      </section>
+    );
+  }
+  // Remount on resize so every camera move is recomputed for the new screen.
+  return <Scene key={`${vp.w}x${vp.h}`} geo={geo} />;
+}

@@ -1,0 +1,109 @@
+// The twin towers, drawn in SVG. Tower B is tower A mirrored, so the pair reads as one building.
+// The entrance doors sit at (300, 823) in the 600×1000 viewBox: the hero zooms in on that point.
+export const DOOR_ORIGIN = { x: 0.5, y: 0.823 };
+export const GROUND = 0.85;
+
+const LIT_A: [number, number, number][] = [
+  [0, 0, 0.95], [3, 0, 0.7], [1, 1, 0.85], [4, 1, 0.6], [5, 1, 0.9], [2, 2, 0.75],
+  [0, 3, 0.6], [3, 3, 0.95], [5, 3, 0.7], [1, 4, 0.65], [4, 4, 0.9],
+];
+const LIT_B: [number, number, number][] = [
+  [2, 0, 0.7], [5, 0, 0.5], [0, 1, 0.6], [3, 2, 0.8], [1, 3, 0.55], [4, 4, 0.75],
+  [2, 5, 0.6], [5, 5, 0.8], [0, 6, 0.7], [3, 6, 0.5],
+];
+
+/**
+ * `uid` keeps SVG ids unique when the towers appear twice on the page.
+ * `lights`: "on" plays the lights-coming-on animation; "var" lets a parent switch them off via the --off CSS variable.
+ */
+export default function Towers({ className, uid = "tw", lights = "on" }: { className?: string; uid?: string; lights?: "on" | "var" }) {
+  return (
+    <svg viewBox="0 0 600 1000" className={className} aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={`${uid}-gold`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f1dc9a" />
+          <stop offset="0.5" stopColor="#c9a14a" />
+          <stop offset="1" stopColor="#8a6420" />
+        </linearGradient>
+        <linearGradient id={`${uid}-body`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#111114" />
+          <stop offset="0.7" stopColor="#1c1c21" />
+          <stop offset="1" stopColor="#24242a" />
+        </linearGradient>
+        <linearGradient id={`${uid}-door`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f6e7b8" />
+          <stop offset="1" stopColor="#c9a14a" />
+        </linearGradient>
+        <linearGradient id={`${uid}-fade`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <mask id={`${uid}-reflect`} maskUnits="userSpaceOnUse" x="0" y="850" width="600" height="150">
+          <rect x="0" y="850" width="600" height="150" fill={`url(#${uid}-fade)`} />
+        </mask>
+        <clipPath id={`${uid}-clip`}>
+          <polygon points="110,780 110,170 250,120 250,780" />
+        </clipPath>
+        <pattern id={`${uid}-dim`} x="120" y="124" width="20" height="14" patternUnits="userSpaceOnUse">
+          <rect x="3" y="3" width="14" height="8" fill="#25262d" />
+        </pattern>
+        <pattern id={`${uid}-lit-a`} x="120" y="124" width="120" height="70" patternUnits="userSpaceOnUse">
+          {LIT_A.map(([c, r, o]) => (
+            <rect key={`${c}-${r}`} x={c * 20 + 3} y={r * 14 + 3} width="14" height="8" fill="#f1dc9a" opacity={o} />
+          ))}
+        </pattern>
+        <pattern id={`${uid}-lit-b`} x="120" y="124" width="120" height="98" patternUnits="userSpaceOnUse">
+          {LIT_B.map(([c, r, o]) => (
+            <rect key={`${c}-${r}`} x={c * 20 + 3} y={r * 14 + 3} width="14" height="8" fill="#d9b25e" opacity={o} />
+          ))}
+        </pattern>
+
+        <g id={`${uid}-tower`}>
+          <polygon points="110,780 110,170 250,120 250,780" fill={`url(#${uid}-body)`} />
+          <g clipPath={`url(#${uid}-clip)`}>
+            <rect x="110" y="120" width="140" height="660" fill={`url(#${uid}-dim)`} />
+            <g className={lights === "on" ? "lights-on" : "lights-var"}>
+              <rect x="110" y="120" width="140" height="660" fill={`url(#${uid}-lit-a)`} />
+              <rect x="110" y="120" width="140" height="660" fill={`url(#${uid}-lit-b)`} />
+            </g>
+            {[306, 488, 670].map((y) => (
+              <rect key={y} x="110" y={y} width="140" height="4" fill="#0c0c0e" />
+            ))}
+          </g>
+          <line x1="110" y1="170" x2="250" y2="120" stroke={`url(#${uid}-gold)`} strokeWidth="2.5" />
+          <line x1="250" y1="120" x2="250" y2="780" stroke={`url(#${uid}-gold)`} strokeWidth="1.6" />
+          <line x1="110" y1="170" x2="110" y2="780" stroke="#c9a14a" strokeOpacity="0.28" />
+          <line x1="232" y1="128" x2="232" y2="54" stroke="#c9a14a" strokeWidth="1.5" />
+          <circle cx="232" cy="52" r="2.6" fill="#f1dc9a" className="blink" />
+        </g>
+
+        <g id={`${uid}-building`}>
+          <use href={`#${uid}-tower`} />
+          <use href={`#${uid}-tower`} transform="translate(600 0) scale(-1 1)" />
+          {/* Skybridge between the towers */}
+          <rect x="250" y="428" width="100" height="24" fill="#17171b" stroke="#c9a14a" strokeOpacity="0.65" />
+          <rect x="255" y="435" width="90" height="9" fill="#f1dc9a" opacity="0.6" />
+          {/* Podium and entrance */}
+          <rect x="62" y="780" width="476" height="70" fill="#101013" />
+          <rect x="62" y="779" width="476" height="2" fill={`url(#${uid}-gold)`} />
+          {[96, 140, 184, 416, 460, 504].map((x) => (
+            <rect key={x} x={x} y="790" width="2" height="60" fill="#c9a14a" opacity="0.35" />
+          ))}
+          <rect x="268" y="797" width="64" height="53" fill={`url(#${uid}-door)`} opacity="0.92" />
+          <rect x="268" y="797" width="64" height="53" fill="none" stroke={`url(#${uid}-gold)`} strokeWidth="2" />
+          <line x1="300" y1="797" x2="300" y2="850" stroke="#8a6420" strokeWidth="1.5" />
+          <line x1="295" y1="812" x2="295" y2="834" stroke="#8a6420" strokeWidth="1.5" />
+          <line x1="305" y1="812" x2="305" y2="834" stroke="#8a6420" strokeWidth="1.5" />
+          <path d="M240 792 h120 l-10 -9 h-100 z" fill={`url(#${uid}-gold)`} />
+        </g>
+      </defs>
+
+      <use href={`#${uid}-building`} />
+      <g mask={`url(#${uid}-reflect)`}>
+        <g transform="translate(0 1700) scale(1 -1)" opacity="0.32">
+          <use href={`#${uid}-building`} />
+        </g>
+      </g>
+    </svg>
+  );
+}

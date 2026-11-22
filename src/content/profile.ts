@@ -1,4 +1,5 @@
 // Personal details shared by the personal portfolio and the OJT portfolio.
+// tbd("note", "sample") = sample text shown until the real fact replaces it.
 import { draft, tbd, type Text } from "./tbd";
 
 export const profile = {
@@ -7,35 +8,34 @@ export const profile = {
   headline: "Creative Designer",
   photo: "/hero_photo.webp",
   careerObjective: draft(
-    "A creative designer working across UI/UX, illustration and visual storytelling. I want to grow into a role where I design interfaces and brand visuals that feel alive, and build them for the web.",
+    "I design interfaces, build them for the web and test them until they hold up. I want to grow into a UI/UX and front-end role where design, code and storytelling meet.",
   ) as Text,
   resume: {
     href: "/Rosado_Resume.pdf",
     status: tbd("Update the resume PDF with the OJT, then confirm it's the latest version"),
   },
   contact: {
-    email: tbd("Public email address") as Text,
-    phone: tbd("Phone number (optional, remove if you'd rather not show it)") as Text,
-    city: tbd("City") as Text,
+    email: tbd("Public email address", "raineer.rosado@example.com") as Text,
+    phone: tbd("Phone number (optional, remove if you'd rather not show it)", "+63 9XX XXX XXXX") as Text,
+    city: tbd("City", "Metro Manila, Philippines") as Text,
   },
   socials: [
-    { label: "GitHub", href: "https://github.com/raineer26" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/raineer-rosado-390a1b412" },
-    { label: "Behance", href: tbd("Behance profile link") as Text },
+    { label: "GitHub", href: "https://github.com/raineer26" as Text },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/raineer-rosado-390a1b412" as Text },
+    { label: "Behance", href: tbd("Behance profile link", "https://www.behance.net/") as Text },
   ],
 };
 
-// Skills carried over from the current site; review and add OJT skills.
 export const competencies: Text[] = [
   "UI/UX design",
+  "Front-end development",
+  "Quality assurance testing",
   "Digital illustration",
-  "Character concept art",
   "Logo and brand design",
-  "Game card illustration",
   "Storyboarding",
   "Print and poster design",
   "Wireframing",
-  tbd("New skills from the OJT"),
+  tbd("Confirm: on-camera acting as a skill", "On-camera acting"),
 ];
 
 export const tools = {
@@ -48,25 +48,37 @@ export type Experience = { title: Text; org: Text; dates: Text; summary: Text };
 
 export const experience: Experience[] = [
   {
-    title: "IT/Marketing Associate (OJT)",
-    org: tbd("Company name, once permission is confirmed"),
-    dates: tbd("June 29, 2026 to end date"),
+    title: "OJT, IT Department",
+    org: tbd("Company name, once permission is confirmed", "Alpha Premier Group"),
+    dates: tbd("June 29, 2026 to end date", "June 29 to September 23, 2026"),
     summary: draft(
-      "Redesigned company and client websites, and acted in and scripted marketing videos for the virtual office.",
+      "Front-end development, UI/UX redesigns of four brand websites, QA testing, front desk shifts and on-camera roles in marketing ads.",
     ),
   },
   {
-    title: tbd("Other role, if any (freelance, org or school)"),
-    org: tbd("Organization"),
-    dates: tbd("Dates"),
-    summary: tbd("One-line description"),
+    title: tbd("Other role, if any (freelance, org or school)", "Freelance illustrator and designer"),
+    org: tbd("Organization", "Art of Rain (independent)"),
+    dates: tbd("Dates", "2023 to present"),
+    summary: tbd("One-line description", "Posters, logos and game card art for small clients and school organizations."),
   },
 ];
 
 export type Certification = { name: Text; issuer: Text; date: Text; file?: string };
 
 export const certifications: Certification[] = [
-  { name: tbd("Certificate, award or training"), issuer: tbd("Issued by"), date: tbd("Date") },
-  { name: tbd("Certificate, award or training"), issuer: tbd("Issued by"), date: tbd("Date") },
-  { name: "OJT certificate of completion", issuer: tbd("Company name"), date: tbd("Expected date") },
+  {
+    name: "Certificate of Completion, On-the-Job Training",
+    issuer: tbd("Company name", "Alpha Premier Group"),
+    date: tbd("Date on the certificate", "September 2026"),
+  },
+  {
+    name: tbd("Certificate, award or training", "Responsive Web Design"),
+    issuer: tbd("Issued by", "freeCodeCamp"),
+    date: tbd("Date", "2025"),
+  },
+  {
+    name: tbd("Certificate, award or training", "Foundations of User Experience Design"),
+    issuer: tbd("Issued by", "Google, via Coursera"),
+    date: tbd("Date", "2025"),
+  },
 ];
