@@ -169,23 +169,13 @@ p { text-wrap: pretty; }
   color: var(--color-gold-hi);
   text-shadow: 0 0 10px rgb(241 220 154 / 0.55);
 }
-/* A floor that recedes in perspective: CSS 3D lobby floor. */
-.floor-plane {
-  background-image:
-    linear-gradient(rgb(201 161 74 / 0.35) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(201 161 74 / 0.35) 1px, transparent 1px);
-  background-size: 80px 80px;
-  transform: rotateX(72deg);
-  transform-origin: 50% 0;
-  mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
-}
-
 /* Lights coming on, floor by floor, in the towers. */
 .lights-on { animation: lights-on 2.4s cubic-bezier(.22,1,.36,1) 0.3s both; }
 @keyframes lights-on { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 /* End of the day: a parent sets --off to switch the windows off from the top floor down. */
 .lights-var { clip-path: inset(var(--off, 0%) 0 0 0); }
 .blink { animation: blink 2.4s ease-in-out infinite; }
+[data-paused="true"] .blink { animation-play-state: paused; }
 @keyframes blink { 50% { opacity: 0.15; } }
 
 .enter-up { animation: enter-up 900ms cubic-bezier(.22,1,.36,1) both; }
@@ -226,9 +216,10 @@ p { text-wrap: pretty; }
   transition: transform 1100ms cubic-bezier(.05,.7,.1,1) var(--d, 0ms);
   backface-visibility: hidden;
 }
-.door-scene[data-open="true"] .door-leaf { transform: rotateY(-96deg); }
+/* An open door never takes the click meant for the link behind it. */
+.door-scene[data-open="true"] .door-leaf { transform: rotateY(-96deg); pointer-events: none; }
 .door-scene[data-open="true"]:hover .door-leaf { transform: rotateY(-104deg); }
-.door-scene:focus-within .door-leaf { transform: rotateY(-96deg); }
+.door-scene:focus-within .door-leaf { transform: rotateY(-96deg); pointer-events: none; }
 
 /* Certificates hang from a nail and settle into place. */
 .frame-swing { transform-origin: 50% -28px; transition: transform 600ms cubic-bezier(.22,1,.36,1); }

@@ -1,13 +1,15 @@
 // Home: the twin towers at night. Scrolling walks the camera up to the entrance; the glass doors fill the screen
 // and slide open onto the lobby. With reduced motion it is a still hero.
 import { motion, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
-import { useRef } from "react";
+import { useRef, type RefObject } from "react";
 import { T } from "@/components/tbd";
 import { profile } from "@/content/profile";
 import { ads, heroLede, internship, roles, webProjects } from "@/content/ojt";
 import Towers, { DOOR_ORIGIN, GROUND } from "./Towers";
 import Skyline from "./Skyline";
-import { useProgress, useViewport } from "../lib/motion";
+import { CeilingGrid } from "./kit";
+import { useLayerWhile, useProgress, useViewport, useZoomLayer } from "../lib/motion";
+import { useFloor } from "../lib/scroll";
 
 type Geo = ReturnType<typeof geometry>;
 
@@ -40,7 +42,7 @@ function Intro({ still = false }: { still?: boolean }) {
           className="absolute -inset-x-5 -bottom-12 -top-[104px] -z-10 bg-[linear-gradient(180deg,#06070a_72%,transparent)] lg:hidden"
         />
         <p className="eyebrow enter-up">OJT Portfolio · IT Department · 2026</p>
-        <h1 className="display enter-up mt-4 text-[clamp(3.3rem,8.2vw,8.4rem)] [animation-delay:80ms]">
+        <h1 id="top-title" tabIndex={-1} className="display enter-up mt-4 text-[clamp(3.3rem,8.2vw,8.4rem)] outline-none [animation-delay:80ms]">
           Raineer
           <br />
           <span className="gold-text">Rosado</span>
@@ -77,8 +79,22 @@ function Stats() {
   );
 }
 
+type Layers = { towers: RefObject<HTMLDivElement | null>; skyline: RefObject<HTMLDivElement | null> };
+
 /** Night sky, distant city, glossy ground and the towers. */
-function Backdrop({ geo, towers, skyline }: { geo: Geo; towers?: { x: MotionValue<number>; y: MotionValue<number>; scale: MotionValue<number>; opacity: MotionValue<number> }; skyline?: { scale: MotionValue<number>; opacity: MotionValue<number> } }) {
+function Backdrop({
+  geo,
+  towers,
+  skyline,
+  layers,
+  paused = false,
+}: {
+  geo: Geo;
+  paused?: boolean;
+  towers?: { x: MotionValue<number>; y: MotionValue<number>; scale: MotionValue<number>; opacity: MotionValue<number> };
+  skyline?: { scale: MotionValue<number>; opacity: MotionValue<number> };
+  layers?: Layers;
+}) {
   return (
     <>
       <div
@@ -95,6 +111,7 @@ function Backdrop({ geo, towers, skyline }: { geo: Geo; towers?: { x: MotionValu
         }}
       />
       <motion.div
+        ref={layers?.skyline}
         className="absolute inset-x-0"
         style={{ bottom: `calc(100% - ${geo.groundY}px)`, height: geo.H * 0.38, transformOrigin: `${geo.cx}px 100%`, ...skyline }}
       >
@@ -103,6 +120,7 @@ function Backdrop({ geo, towers, skyline }: { geo: Geo; towers?: { x: MotionValu
       <div className="absolute inset-x-0 bottom-0" style={{ top: geo.groundY, background: "linear-gradient(180deg, #131215, #09090a 70%)" }} />
       <div className="gold-rule absolute inset-x-0 opacity-70" style={{ top: geo.groundY }} />
       <motion.div
+        ref={layers?.towers}
         className="absolute"
         style={{
           left: geo.left,
@@ -113,7 +131,7 @@ function Backdrop({ geo, towers, skyline }: { geo: Geo; towers?: { x: MotionValu
           ...towers,
         }}
       >
-        <Towers className="size-full" />
+        <Towers className="size-full" paused={paused} />
       </motion.div>
     </>
   );
@@ -129,20 +147,20 @@ function Etching() {
   );
 }
 
-function Doors({ left, right }: { left: MotionValue<string>; right: MotionValue<string> }) {
+function Doors({ left, right, willChange }: { left: MotionValue<string>; right: MotionValue<string>; willChange: MotionValue<string> }) {
   return (
     <>
       <div className="absolute inset-x-0 top-0 flex h-[12%] items-center justify-center border-b-2 border-gold/70 bg-[#0b0b0c]">
         <p className="eyebrow text-[10px] text-gold sm:text-xs">Entrance · Tower A &amp; B · Ground floor</p>
       </div>
       <div className="absolute inset-x-0 bottom-0 top-[12%] overflow-hidden border-x-[10px] border-[#1a1712]">
-        <motion.div style={{ x: left }} className="glass-door absolute inset-y-0 left-0 w-1/2 overflow-hidden border-r-2 border-gold">
+        <motion.div style={{ x: left, willChange }} className="glass-door absolute inset-y-0 left-0 w-1/2 overflow-hidden border-r-2 border-gold">
           <div className="absolute inset-y-0 left-0 w-[200%]">
             <Etching />
           </div>
           <span className="absolute right-[7%] top-[56%] h-[22%] w-2.5 rounded-full bg-linear-to-b from-gold-hi via-gold to-gold-lo shadow-lg" />
         </motion.div>
-        <motion.div style={{ x: right }} className="glass-door absolute inset-y-0 right-0 w-1/2 overflow-hidden border-l-2 border-gold">
+        <motion.div style={{ x: right, willChange }} className="glass-door absolute inset-y-0 right-0 w-1/2 overflow-hidden border-l-2 border-gold">
           <div className="absolute inset-y-0 right-0 w-[200%]">
             <Etching />
           </div>
@@ -157,9 +175,7 @@ function Lobby() {
   return (
     <div className="absolute inset-0 overflow-hidden bg-ink">
       <div className="absolute inset-x-0 top-0 h-3/4 bg-[radial-gradient(55%_65%_at_50%_0%,rgb(241_220_154/0.2),transparent)]" />
-      <div className="absolute inset-x-[-60%] bottom-[-8%] h-[62%] [perspective:520px]">
-        <div className="floor-plane absolute inset-0" />
-      </div>
+      <CeilingGrid uid="lobby-grid" className="absolute inset-x-0 top-0 h-[46%] w-full" />
       <div className="relative flex h-full flex-col items-center justify-center px-6 text-center">
         <p className="eyebrow">Ground floor · Lobby</p>
         <p className="display mt-4 text-[clamp(3.4rem,11vw,9.5rem)]">
@@ -188,12 +204,28 @@ function Scene({ geo }: { geo: Geo }) {
   const skyScale = useTransform(p, [0.05, 0.5], [1, 1.35]);
   const skyOpacity = useTransform(p, [0.3, 0.46], [1, 0]);
   // 3. The doors fill the screen, then slide open onto the lobby.
-  const doorsOpacity = useTransform(p, [0.36, 0.47], [0, 1]);
+  // Not quite 0 before they appear: the browser then prepares the doors' drawing while the page loads,
+  // instead of stalling for a moment the first time they fade in.
+  const doorsOpacity = useTransform(p, [0.36, 0.47], [0.002, 1]);
   const doorsScale = useTransform(p, [0.3, 0.52, 0.86], [0.62, 1, 1.14]);
   const leftDoor = useTransform(p, [0.56, 0.82], ["0%", "-101%"]);
   const rightDoor = useTransform(p, [0.56, 0.82], ["0%", "101%"]);
   const lobbyOpacity = useTransform(p, [0.57, 0.7], [0, 1]);
   const lobbyScale = useTransform(p, [0.5, 0.95], [0.9, 1]);
+
+  // Keep each moving piece on its own layer while it moves, so a frame only re-composites instead of repainting the scene.
+  const towersRef = useRef<HTMLDivElement>(null);
+  const skylineRef = useRef<HTMLDivElement>(null);
+  const layers: Layers = { towers: towersRef, skyline: skylineRef };
+  const doorsRef = useRef<HTMLDivElement>(null);
+  const lobbyRef = useRef<HTMLDivElement>(null);
+  useZoomLayer(layers.towers, towerScale, 2.3);
+  useZoomLayer(layers.skyline, skyScale);
+  useZoomLayer(doorsRef, doorsScale);
+  useZoomLayer(lobbyRef, lobbyScale);
+  const textLayer = useLayerWhile(p, 0, 0.14);
+  const { floor } = useFloor();
+  const leavesLayer = useLayerWhile(p, 0.55, 0.83);
 
   return (
     <section id="top" ref={ref} aria-label="Home" className="relative h-[260svh] lg:h-[300svh]">
@@ -202,8 +234,10 @@ function Scene({ geo }: { geo: Geo }) {
           geo={geo}
           towers={{ x: towerX, y: towerY, scale: towerScale, opacity: towerOpacity }}
           skyline={{ scale: skyScale, opacity: skyOpacity }}
+          layers={layers}
+          paused={floor.id !== "top"}
         />
-        <motion.div style={{ opacity: textOpacity, y: textY, pointerEvents: textEvents }} className="absolute inset-0 z-10">
+        <motion.div style={{ opacity: textOpacity, y: textY, pointerEvents: textEvents, willChange: textLayer }} className="absolute inset-0 z-10">
           <Intro />
           <Stats />
         </motion.div>
@@ -214,11 +248,12 @@ function Scene({ geo }: { geo: Geo }) {
         >
           Scroll to walk in ↓
         </motion.p>
-        <motion.div aria-hidden="true" style={{ opacity: lobbyOpacity, scale: lobbyScale }} className="absolute inset-0 z-20">
+        {/* Decorative overlays: they never take clicks, or they would cover the intro's buttons while invisible. */}
+        <motion.div ref={lobbyRef} aria-hidden="true" style={{ opacity: lobbyOpacity, scale: lobbyScale }} className="pointer-events-none absolute inset-0 z-20">
           <Lobby />
         </motion.div>
-        <motion.div aria-hidden="true" style={{ opacity: doorsOpacity, scale: doorsScale }} className="absolute inset-0 z-30">
-          <Doors left={leftDoor} right={rightDoor} />
+        <motion.div ref={doorsRef} aria-hidden="true" style={{ opacity: doorsOpacity, scale: doorsScale }} className="pointer-events-none absolute inset-0 z-30">
+          <Doors left={leftDoor} right={rightDoor} willChange={leavesLayer} />
         </motion.div>
       </div>
     </section>

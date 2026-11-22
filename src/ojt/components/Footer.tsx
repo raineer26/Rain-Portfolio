@@ -1,5 +1,5 @@
 // Exit: back outside. The towers again, and as you reach the bottom the office lights go off floor by floor.
-import { motion, useReducedMotion, useTransform } from "framer-motion";
+import { motion, useInView, useReducedMotion, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { T } from "@/components/tbd";
 import { str } from "@/content/tbd";
@@ -8,12 +8,14 @@ import { credits, permissionNotice } from "@/content/ojt";
 import { mainPortfolioUrl } from "@/content/personal";
 import Towers from "./Towers";
 import { useProgress } from "../lib/motion";
+import { jumpToTop } from "../lib/scroll";
 
 export default function Footer() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const p = useProgress(ref, ["start end", "end end"]);
   const off = useTransform(p, [0.35, 0.95], ["0%", "88%"]);
+  const inView = useInView(ref);
   const email = str(profile.contact.email);
 
   return (
@@ -34,7 +36,14 @@ export default function Footer() {
             <a className="btn btn-line" href={mainPortfolioUrl}>
               Main portfolio <span aria-hidden="true">↗</span>
             </a>
-            <a className="btn btn-line" href="#top">
+            <a
+              className="btn btn-line"
+              href="#top"
+              onClick={(e) => {
+                e.preventDefault();
+                jumpToTop();
+              }}
+            >
               Back to the entrance <span aria-hidden="true">↑</span>
             </a>
           </div>
@@ -44,7 +53,7 @@ export default function Footer() {
           style={reduce ? undefined : ({ ["--off" as string]: off } as React.CSSProperties)}
           className="mx-auto w-[min(360px,70vw)]"
         >
-          <Towers uid="exit" lights="var" className="block h-auto w-full" />
+          <Towers uid="exit" lights="var" ground={["#100f10", "#12110e"]} paused={!inView} className="block h-auto w-full" />
         </motion.div>
       </div>
       <div className="gold-rule" />

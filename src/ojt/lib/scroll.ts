@@ -20,7 +20,9 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 let lenis: Lenis | null = null;
 
 export function startSmoothScroll() {
-  if (reducedMotion()) return () => {};
+  // Phones and tablets keep their own native scrolling: Lenis doesn't smooth touch anyway, and would only add
+  // work to every scrolled frame on the devices with the least to spare.
+  if (reducedMotion() || window.matchMedia("(pointer: coarse)").matches) return () => {};
   lenis = new Lenis({ autoRaf: true, anchors: true, lerp: 0.11, stopInertiaOnNavigate: true });
   return () => {
     lenis?.destroy();
@@ -39,6 +41,16 @@ export function scrollToId(id: string) {
   else el.scrollIntoView({ behavior: "instant" });
 }
 
+/**
+ * Straight back to the entrance in one jump (a smooth ride would replay every floor in reverse),
+ * then hand keyboard and screen-reader focus to the page title.
+ */
+export function jumpToTop() {
+  if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+  else window.scrollTo({ top: 0, behavior: "instant" });
+  document.getElementById("top-title")?.focus({ preventScroll: true });
+}
+
 // ---------- Current floor and travel direction ----------
 type FloorState = { floor: Floor; dir: "up" | "down" };
 let state: FloorState = { floor: FLOORS[0], dir: "up" };
@@ -49,7 +61,11 @@ const emit = (next: FloorState) => {
   listeners.forEach((l) => l());
 };
 
-/** Watches which section crosses the middle of the screen, and whether the visitor is going up or down the building. */
+/**
+ * Watches which section crosses the middle of the screen, and which way the visitor came in: a floor arriving
+ * from below its top edge is still on screen (riding up); one arriving from above has its top already gone.
+ * An observer instead of a scroll handler, so nothing runs on every scrolled frame.
+ */
 export function startFloorTracking() {
   const els = FLOORS.map((f) => document.getElementById(f.id)).filter(Boolean) as HTMLElement[];
   const io = new IntersectionObserver(
@@ -57,25 +73,13 @@ export function startFloorTracking() {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
         const floor = FLOORS.find((f) => f.id === e.target.id);
-        if (floor) emit({ ...state, floor });
+        if (floor) emit({ floor, dir: e.boundingClientRect.top >= 0 ? "up" : "down" });
       }
     },
     { rootMargin: "-50% 0px -50% 0px" },
   );
   els.forEach((el) => io.observe(el));
-  let lastY = window.scrollY;
-  const onScroll = () => {
-    const y = window.scrollY;
-    if (Math.abs(y - lastY) < 4) return;
-    // Scrolling down the page = riding up the building.
-    emit({ ...state, dir: y > lastY ? "up" : "down" });
-    lastY = y;
-  };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  return () => {
-    io.disconnect();
-    window.removeEventListener("scroll", onScroll);
-  };
+  return () => io.disconnect();
 }
 
 export function useFloor() {

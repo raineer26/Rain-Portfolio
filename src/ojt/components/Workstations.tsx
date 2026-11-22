@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { T } from "@/components/tbd";
 import { webProjects, type WebProject } from "@/content/ojt";
 import { Label } from "./kit";
-import { Reveal, useMediaQuery, useProgress } from "../lib/motion";
+import { Reveal, useLayerWhile, useMediaQuery, useProgress } from "../lib/motion";
 
 const ATTENDANCE_ROWS = [
   ["Employee 01", "8:02 AM", "5:04 PM", "On time"],
@@ -68,6 +68,7 @@ function Screen({ project, progress }: { project: WebProject; progress: MotionVa
   const [ratio, setRatio] = useState(2.9);
   const travel = Math.max(0, (1 - 0.625 / ratio) * 100);
   const y = useTransform(progress, [0.15, 0.85], ["0%", `-${travel}%`]);
+  const moving = useLayerWhile(progress, 0.14, 0.86);
   if (!project.screenshot) return <AttendanceMock />;
   if (!project.full || reduce) {
     return (
@@ -89,7 +90,7 @@ function Screen({ project, progress }: { project: WebProject; progress: MotionVa
       height={Math.round(960 * ratio)}
       loading="lazy"
       onLoad={(e) => setRatio(e.currentTarget.naturalHeight / e.currentTarget.naturalWidth)}
-      style={{ y }}
+      style={{ y, willChange: moving }}
       className="absolute inset-x-0 top-0 h-auto w-full"
     />
   );
@@ -172,6 +173,7 @@ function Track() {
   const p = useProgress(ref);
   const slideP = useTransform(p, [0.06, 0.94], [0, 1]);
   const x = useTransform(slideP, [0, 1], [0, -dist]);
+  const sliding = useLayerWhile(p, 0.05, 0.95);
   useMotionValueEvent(slideP, "change", (v) => {
     const next = Math.round(v * (n - 1));
     if (next !== active) setActive(next);
@@ -196,7 +198,7 @@ function Track() {
         </div>
         <motion.ul
           ref={trackRef}
-          style={{ x }}
+          style={{ x, willChange: sliding }}
           className="flex w-max gap-[8vw] pl-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))] pr-[12vw]"
         >
           {webProjects.map((project, i) => (

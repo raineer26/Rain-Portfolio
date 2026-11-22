@@ -39,21 +39,26 @@ function Strap({ side }: { side: "left" | "right" }) {
 /** The company ID in a clear case on a lanyard. It swings with scroll speed and can be dragged sideways. */
 function Badge() {
   const reduce = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  // Only swings while it's on screen; elsewhere on the page the spring rests instead of working every frame.
+  const inView = useInView(ref);
   const { scrollY } = useScroll();
   const velocity = useVelocity(scrollY);
-  const scrollSwing = useSpring(useTransform(velocity, [-3000, 0, 3000], [6, 0, -6]), { stiffness: 110, damping: 8, mass: 0.7 });
+  const push = useTransform(() => (inView ? Math.max(-6, Math.min(6, velocity.get() * -0.002)) : 0));
+  const scrollSwing = useSpring(push, { stiffness: 110, damping: 8, mass: 0.7 });
   const dragX = useMotionValue(0);
   const rotate = useTransform(() => scrollSwing.get() + dragX.get() * -0.09);
   const glare = useTransform(rotate, [-10, 10], ["-35%", "35%"]);
 
   return (
-    <div className="relative mx-auto w-[min(290px,70vw)] select-none">
+    <div ref={ref} className="relative mx-auto w-[min(290px,70vw)] select-none">
       <motion.div
         drag={reduce ? false : "x"}
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.45}
         dragTransition={{ bounceStiffness: 260, bounceDamping: 9 }}
-        style={reduce ? undefined : { x: dragX, rotate, transformOrigin: "50% 0%", touchAction: "pan-y" }}
+        // Its own layer: the badge swings on almost every scroll frame, and repainting the photo, case and shadow each time is costly.
+        style={reduce ? undefined : { x: dragX, rotate, transformOrigin: "50% 0%", touchAction: "pan-y", willChange: "transform" }}
         className={reduce ? undefined : "cursor-grab active:cursor-grabbing"}
       >
         {/* Lanyard straps meeting at the swivel clip */}
@@ -82,7 +87,7 @@ function Badge() {
             {/* Light catching the plastic as it swings */}
             <motion.span
               aria-hidden="true"
-              style={reduce ? undefined : { x: glare }}
+              style={reduce ? undefined : { x: glare, willChange: "transform" }}
               className="pointer-events-none absolute inset-[-20%] bg-[linear-gradient(115deg,transparent_38%,rgb(255_255_255/0.22)_48%,transparent_58%)]"
             />
           </div>

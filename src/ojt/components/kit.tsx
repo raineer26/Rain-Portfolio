@@ -2,7 +2,7 @@
 import { motion, useInView, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { useProgress } from "../lib/motion";
+import { useLayerWhile, useProgress } from "../lib/motion";
 
 export function Floor({
   id,
@@ -46,13 +46,14 @@ export function FloorHeader({
   const right = useTransform(p, [0.1, 1], ["0%", "101%"]);
   const seam = useTransform(p, [0, 0.12], [1, 0]);
   const numY = useTransform(p, [0, 1], [50, 0]);
+  const moving = useLayerWhile(p);
 
   return (
     <div ref={ref} className="relative mb-14 md:mb-20">
       <div className="relative overflow-hidden border-y border-line py-10 md:py-14">
         <motion.span
           aria-hidden="true"
-          style={reduce ? undefined : { y: numY }}
+          style={reduce ? undefined : { y: numY, willChange: moving }}
           className="pointer-events-none absolute -top-4 right-0 select-none font-display text-[clamp(7rem,20vw,17rem)] font-extrabold leading-none tracking-tighter text-transparent [-webkit-text-stroke:1px_rgb(201_161_74/0.3)]"
         >
           {n}
@@ -76,10 +77,10 @@ export function FloorHeader({
         </div>
         {!reduce && (
           <>
-            <motion.div aria-hidden="true" style={{ x: left }} className="brushed absolute inset-y-0 left-0 w-1/2 border-r border-gold/70">
+            <motion.div aria-hidden="true" style={{ x: left, willChange: moving }} className="brushed absolute inset-y-0 left-0 w-1/2 border-r border-gold/70">
               <span className="eyebrow absolute right-5 top-1/2 -translate-y-1/2 text-[10px] text-gold/80">{n}</span>
             </motion.div>
-            <motion.div aria-hidden="true" style={{ x: right }} className="brushed absolute inset-y-0 right-0 w-1/2 border-l border-gold/70">
+            <motion.div aria-hidden="true" style={{ x: right, willChange: moving }} className="brushed absolute inset-y-0 right-0 w-1/2 border-l border-gold/70">
               <span className="eyebrow absolute left-5 top-1/2 -translate-y-1/2 text-[10px] text-gold/80">{place}</span>
             </motion.div>
             <motion.span aria-hidden="true" style={{ opacity: seam }} className="absolute inset-y-0 left-1/2 w-px bg-gold-hi" />
@@ -87,6 +88,35 @@ export function FloorHeader({
         )}
       </div>
     </div>
+  );
+}
+
+const GRID_FAN = Array.from({ length: 33 }, (_, i) => -1500 + i * 125);
+const GRID_ROWS = Array.from({ length: 14 }, (_, k) => 400 * (1 - 1 / (1 + k * 0.32)));
+
+/**
+ * The office ceiling grid, receding to a horizon at the bottom edge. Drawn flat in SVG rather than as a
+ * CSS 3D plane: it looks the same, stays sharp, and costs almost nothing to redraw while a scene zooms.
+ */
+export function CeilingGrid({ className, uid }: { className?: string; uid: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 1000 400" preserveAspectRatio="none" className={className}>
+      <defs>
+        <linearGradient id={`${uid}-fade`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="400">
+          <stop offset="0" stopColor="#c9a14a" stopOpacity="0.3" />
+          <stop offset="0.85" stopColor="#c9a14a" stopOpacity="0.06" />
+          <stop offset="1" stopColor="#c9a14a" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <g stroke={`url(#${uid}-fade)`} strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none">
+        {GRID_FAN.map((x) => (
+          <line key={x} x1={x} y1="0" x2="500" y2="400" vectorEffect="non-scaling-stroke" />
+        ))}
+        {GRID_ROWS.map((y) => (
+          <line key={y} x1="0" y1={y} x2="1000" y2={y} vectorEffect="non-scaling-stroke" />
+        ))}
+      </g>
+    </svg>
   );
 }
 

@@ -7,13 +7,14 @@ import { str } from "@/content/tbd";
 import { competencies, experience, profile, tools } from "@/content/profile";
 import { callingCardPhoto, roles } from "@/content/ojt";
 import { Flap, Floor, FloorHeader, Label, Marquee, ScrollWords } from "./kit";
-import { Reveal, useProgress } from "../lib/motion";
+import { Reveal, useLayerWhile, useProgress } from "../lib/motion";
 
 function Portrait() {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const p = useProgress(ref, ["start end", "end start"]);
   const y = useTransform(p, [0, 1], ["-7%", "7%"]);
+  const moving = useLayerWhile(p);
   return (
     <div ref={ref} className="relative mx-auto w-full max-w-[380px]">
       <div className="rounded-t-full bg-linear-to-b from-gold-hi via-gold to-gold-lo p-[3px]">
@@ -24,7 +25,7 @@ function Portrait() {
             width={582}
             height={720}
             loading="lazy"
-            style={reduce ? undefined : { y, scale: 1.16 }}
+            style={reduce ? undefined : { y, scale: 1.16, willChange: moving }}
             className="absolute inset-0 size-full object-cover object-top"
           />
         </div>

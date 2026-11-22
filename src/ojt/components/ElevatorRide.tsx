@@ -2,7 +2,8 @@
 // the doors part, and the camera steps out onto the office floor. Decorative; skipped with reduced motion.
 import { motion, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
 import { useRef } from "react";
-import { useProgress } from "../lib/motion";
+import { useLayerWhile, useProgress, useZoomLayer } from "../lib/motion";
+import { CeilingGrid } from "./kit";
 
 const FLOOR_ROW = ["01", "02", "03", "04", "05", "06", "07"];
 
@@ -17,7 +18,7 @@ function IndicatorDigit({ n, p }: { n: string; p: MotionValue<number> }) {
   );
 }
 
-function Office() {
+function Office({ uid }: { uid: string }) {
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#0b0b0c]">
       <div className="absolute inset-x-0 top-0 h-2/3 bg-[radial-gradient(60%_70%_at_50%_0%,rgb(241_220_154/0.16),transparent)]" />
@@ -27,9 +28,7 @@ function Office() {
           <span key={i} className="h-1.5 rounded-full bg-gold-hi/70 shadow-[0_0_24px_rgb(241_220_154/0.7)]" />
         ))}
       </div>
-      <div className="absolute inset-x-[-60%] bottom-[-10%] h-[55%] [perspective:500px]">
-        <div className="floor-plane absolute inset-0" />
-      </div>
+      <CeilingGrid uid={`office-grid-${uid}`} className="absolute inset-x-0 top-0 h-[54%] w-full" />
       {/* Rows of desks with lit monitors */}
       <div className="absolute inset-x-[8%] bottom-[16%] grid grid-cols-4 gap-[4%]">
         {[0, 1, 2, 3].map((i) => (
@@ -63,6 +62,10 @@ function Ride() {
   const right = useTransform(p, [0.46, 0.74], ["0%", "100%"]);
   const chrome = useTransform(p, [0.62, 0.86], [1, 0]);
   const arrow = useTransform(p, [0.05, 0.12, 0.42, 0.48], [0.25, 1, 1, 0.25]);
+  const unitRef = useRef<HTMLDivElement>(null);
+  useZoomLayer(unitRef, unitScale);
+  const doorsMoving = useLayerWhile(p, 0.45, 0.75);
+  const officeFading = useLayerWhile(p, 0.69, 0.89);
 
   return (
     <div ref={ref} aria-hidden="true" className="relative h-[220svh]">
@@ -70,7 +73,7 @@ function Ride() {
         <motion.div style={{ opacity: chrome }} className="eyebrow absolute left-1/2 top-[11svh] -translate-x-1/2 text-center text-[11px] text-muted">
           Going up · Front desk → IT Department
         </motion.div>
-        <motion.div style={{ scale: unitScale, transformOrigin: "50% 60%" }} className="relative flex w-[min(560px,84vw)] flex-col items-center">
+        <motion.div ref={unitRef} style={{ scale: unitScale, transformOrigin: "50% 60%" }} className="relative flex w-[min(560px,84vw)] flex-col items-center">
           {/* Floor display */}
           <motion.div style={{ opacity: chrome }} className="relative mb-4 flex flex-col items-center">
             <div className="relative flex items-center gap-3 rounded-md border border-line bg-black px-4 py-2">
@@ -94,11 +97,11 @@ function Ride() {
           {/* Doors in their frame */}
           <div className="relative w-full rounded-t-[6px] bg-linear-to-b from-gold-hi via-gold to-gold-lo p-[5px] pb-0">
             <div className="relative h-[min(58svh,560px)] overflow-hidden bg-black">
-              <Office />
-              <motion.div style={{ x: left }} className="brushed absolute inset-y-0 left-0 w-1/2 border-r border-gold/80">
+              <Office uid="cab" />
+              <motion.div style={{ x: left, willChange: doorsMoving }} className="brushed absolute inset-y-0 left-0 w-1/2 border-r border-gold/80">
                 <span className="absolute right-4 top-1/2 h-24 w-px -translate-y-1/2 bg-gold/50" />
               </motion.div>
-              <motion.div style={{ x: right }} className="brushed absolute inset-y-0 right-0 w-1/2 border-l border-gold/80">
+              <motion.div style={{ x: right, willChange: doorsMoving }} className="brushed absolute inset-y-0 right-0 w-1/2 border-l border-gold/80">
                 <span className="absolute left-4 top-1/2 h-24 w-px -translate-y-1/2 bg-gold/50" />
               </motion.div>
             </div>
@@ -113,8 +116,8 @@ function Ride() {
           </motion.div>
         </motion.div>
         {/* Stepping out: the office fills the screen. */}
-        <motion.div style={{ opacity: officeOpacity }} className="absolute inset-0">
-          <Office />
+        <motion.div style={{ opacity: officeOpacity, willChange: officeFading }} className="absolute inset-0">
+          <Office uid="floor" />
         </motion.div>
       </div>
     </div>

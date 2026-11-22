@@ -127,8 +127,9 @@ export function Projects() {
 
 export function Certifications() {
   const reduce = useReducedMotion();
+  // overflow-x-clip: the frames start tilted before they swing level, and the corners must not widen the page.
   return (
-    <Floor id="certifications" className="bg-panel">
+    <Floor id="certifications" className="overflow-x-clip bg-panel">
       <FloorHeader
         id="certifications"
         n="07"

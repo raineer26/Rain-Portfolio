@@ -16,9 +16,23 @@ const LIT_B: [number, number, number][] = [
  * `uid` keeps SVG ids unique when the towers appear twice on the page.
  * `lights`: "on" plays the lights-coming-on animation; "var" lets a parent switch them off via the --off CSS variable.
  */
-export default function Towers({ className, uid = "tw", lights = "on" }: { className?: string; uid?: string; lights?: "on" | "var" }) {
+export default function Towers({
+  className,
+  uid = "tw",
+  lights = "on",
+  ground = ["#131215", "#09090a"],
+  paused = false,
+}: {
+  className?: string;
+  uid?: string;
+  lights?: "on" | "var";
+  /** The colours of the ground under the reflection (top, bottom), so the veil blends into it. */
+  ground?: [string, string];
+  /** Stops the blinking roof lights while the towers are off-screen (an endless SVG animation costs work every frame). */
+  paused?: boolean;
+}) {
   return (
-    <svg viewBox="0 0 600 1000" className={className} aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 600 1000" className={className} aria-hidden="true" focusable="false" data-paused={paused}>
       <defs>
         <linearGradient id={`${uid}-gold`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#f1dc9a" />
@@ -34,13 +48,16 @@ export default function Towers({ className, uid = "tw", lights = "on" }: { class
           <stop offset="0" stopColor="#f6e7b8" />
           <stop offset="1" stopColor="#c9a14a" />
         </linearGradient>
-        <linearGradient id={`${uid}-fade`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.5" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        {/* The reflection fades into the ground under a ground-coloured veil. (A mask or a group opacity would make
+            the browser redraw the whole building off-screen on every frame of the zoom.) */}
+        <linearGradient id={`${uid}-veil`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={ground[0]} stopOpacity="0.84" />
+          <stop offset="0.53" stopColor={ground[1]} stopOpacity="0.925" />
+          <stop offset="1" stopColor={ground[1]} stopOpacity="1" />
         </linearGradient>
-        <mask id={`${uid}-reflect`} maskUnits="userSpaceOnUse" x="0" y="850" width="600" height="150">
-          <rect x="0" y="850" width="600" height="150" fill={`url(#${uid}-fade)`} />
-        </mask>
+        <clipPath id={`${uid}-below`}>
+          <rect x="0" y="850" width="600" height="150" />
+        </clipPath>
         <clipPath id={`${uid}-clip`}>
           <polygon points="110,780 110,170 250,120 250,780" />
         </clipPath>
@@ -99,11 +116,10 @@ export default function Towers({ className, uid = "tw", lights = "on" }: { class
       </defs>
 
       <use href={`#${uid}-building`} />
-      <g mask={`url(#${uid}-reflect)`}>
-        <g transform="translate(0 1700) scale(1 -1)" opacity="0.32">
-          <use href={`#${uid}-building`} />
-        </g>
+      <g clipPath={`url(#${uid}-below)`}>
+        <use href={`#${uid}-building`} transform="translate(0 1700) scale(1 -1)" />
       </g>
+      <rect x="0" y="850" width="600" height="150" fill={`url(#${uid}-veil)`} />
     </svg>
   );
 }

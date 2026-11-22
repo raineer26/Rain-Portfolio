@@ -47,11 +47,19 @@ export default function Header() {
   // The dialog locks page scroll while open, so a menu link closes it first and scrolls once it's gone.
   const pending = useRef<string | null>(null);
 
+  // "Scrolled" = a 40px marker at the very top of the page has left the screen. An observer costs nothing per frame,
+  // where reading window.scrollY in a scroll handler would make the browser recalculate the layout on every scroll.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const marker = document.createElement("div");
+    marker.setAttribute("aria-hidden", "true");
+    marker.style.cssText = "position:absolute;top:0;left:0;width:1px;height:40px;pointer-events:none;visibility:hidden";
+    document.body.prepend(marker);
+    const io = new IntersectionObserver(([entry]) => setScrolled(!entry?.isIntersecting));
+    io.observe(marker);
+    return () => {
+      io.disconnect();
+      marker.remove();
+    };
   }, []);
 
   useEffect(() => {
@@ -76,7 +84,7 @@ export default function Header() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${scrolled ? "border-b border-hair bg-ink/80 backdrop-blur-md" : "border-b border-transparent"}`}
+      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${scrolled ? "border-b border-hair bg-ink/[0.94]" : "border-b border-transparent"}`}
     >
       <div className="mx-auto flex min-h-[68px] max-w-[88rem] items-center justify-between gap-3 px-4 pt-[env(safe-area-inset-top)] md:px-8">
         <Badge />
