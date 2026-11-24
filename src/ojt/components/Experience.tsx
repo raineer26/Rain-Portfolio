@@ -1,4 +1,4 @@
-// Floor 03 · IT Department: the OJT experience. The company ID badge swings on its lanyard with your scroll speed,
+// Floor 03 · Role Call: the OJT experience. The company ID badge swings on its lanyard with your scroll speed,
 // the hours count up, the weeks draw along a line, and each role sits behind an office door that swings open.
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
 import { Bug, Clapperboard, CodeXml, ConciergeBell, MessagesSquare, PenTool } from "lucide-react";
@@ -208,7 +208,7 @@ export default function Experience() {
       <FloorHeader
         id="experience"
         n="03"
-        place="IT Department"
+        place="Role Call"
         title="OJT"
         accent="experience"
         doors={false}

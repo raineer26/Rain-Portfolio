@@ -10,6 +10,7 @@ import Skyline from "./Skyline";
 import { CeilingGrid } from "./kit";
 import { useLayerWhile, useProgress, useViewport, useZoomLayer } from "../lib/motion";
 import { useFloor } from "../lib/scroll";
+import { BtnGlass } from "./Glass";
 
 type Geo = ReturnType<typeof geometry>;
 
@@ -54,10 +55,10 @@ function Intro({ still = false }: { still?: boolean }) {
           <T value={heroLede} />
         </p>
         <div className="enter-up mt-7 flex flex-wrap gap-3 [animation-delay:320ms]">
-          <a className="btn btn-gold" href="#about">
+          <a className="btn btn-gold" href="#about"><BtnGlass gold refract />
             {still ? "Enter the lobby" : "Skip to the lobby"}
           </a>
-          <a className="btn btn-line bg-ink/80" href={profile.resume.href} download>
+          <a className="btn btn-line bg-ink/80" href={profile.resume.href} download><BtnGlass refract />
             Download resume
           </a>
         </div>

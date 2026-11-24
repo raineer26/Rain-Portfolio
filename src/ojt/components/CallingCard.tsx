@@ -1,4 +1,4 @@
-// Floor 02 · Front desk: the digital calling card. It lies flat on the reception desk and stands up as you arrive;
+// Floor 02 · Card Exchange: the digital calling card. It lies flat on the reception desk and stands up as you arrive;
 // it flips for contact details, saves to a phone as a vCard, and links out to email and socials.
 import { motion, useReducedMotion, useTransform } from "framer-motion";
 import { ConciergeBell, Download, Mail, RotateCw } from "lucide-react";
@@ -9,6 +9,7 @@ import { profile } from "@/content/profile";
 import { callingCardPhoto, internship } from "@/content/ojt";
 import { Floor, FloorHeader } from "./kit";
 import { useProgress } from "../lib/motion";
+import { BtnGlass } from "./Glass";
 
 /** Builds a vCard from whatever contact details are filled in, so "Save contact" always works. */
 function vcardHref() {
@@ -92,7 +93,7 @@ export default function FrontDesk() {
       <FloorHeader
         id="contact"
         n="02"
-        place="Front desk"
+        place="Card Exchange"
         title="Digital"
         accent="calling card"
         intro="I also covered the front desk during the OJT, so let me hand you my card."
@@ -119,7 +120,7 @@ export default function FrontDesk() {
             onClick={() => setFlipped((f) => !f)}
             aria-pressed={flipped}
             className="btn btn-line mx-auto mt-8 flex"
-          >
+          ><BtnGlass />
             <RotateCw className="size-4" aria-hidden="true" />
             {flipped ? "Show the front" : "Flip for contact details"}
           </button>
@@ -130,12 +131,12 @@ export default function FrontDesk() {
             Save my details to your phone, or reach me directly.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <a className="btn btn-gold" href={vcardHref()} download="Raineer-Rosado.vcf">
+            <a className="btn btn-gold" href={vcardHref()} download="Raineer-Rosado.vcf"><BtnGlass gold />
               <Download className="size-4" aria-hidden="true" />
               Save contact
             </a>
             {email && (
-              <a className="btn btn-line" href={`mailto:${email}`}>
+              <a className="btn btn-line" href={`mailto:${email}`}><BtnGlass />
                 <Mail className="size-4" aria-hidden="true" />
                 Email me
               </a>

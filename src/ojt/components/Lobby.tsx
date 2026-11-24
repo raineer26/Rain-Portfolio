@@ -1,4 +1,4 @@
-// Floor 01 · Lobby: professional introduction. Portrait in an arch, career objective that lights up as you read,
+// Floor 01 · Behind the Badge: professional introduction. Portrait in an arch, career objective that lights up as you read,
 // the building directory (the roles, on a split-flap board), skills and tools, and work experience.
 import { motion, useReducedMotion, useTransform } from "framer-motion";
 import { useRef } from "react";
@@ -8,6 +8,7 @@ import { competencies, experience, profile, tools } from "@/content/profile";
 import { callingCardPhoto, roles } from "@/content/ojt";
 import { Flap, Floor, FloorHeader, Label, Marquee, ScrollWords } from "./kit";
 import { Reveal, useLayerWhile, useProgress } from "../lib/motion";
+import { BtnGlass } from "./Glass";
 
 function Portrait() {
   const ref = useRef<HTMLDivElement>(null);
@@ -75,7 +76,7 @@ export default function Lobby() {
       <FloorHeader
         id="about"
         n="01"
-        place="Lobby"
+        place="Behind the Badge"
         title="Professional"
         accent="introduction"
         intro="Welcome in. Here is who I am, what I can do, and where to find each part of my OJT in this building."
@@ -93,10 +94,10 @@ export default function Lobby() {
             className="font-display text-[clamp(1.6rem,2.9vw,2.5rem)] font-semibold leading-[1.18] tracking-tight"
           />
           <div className="mt-8 flex flex-wrap gap-3">
-            <a className="btn btn-gold" href={profile.resume.href} download>
+            <a className="btn btn-gold" href={profile.resume.href} download><BtnGlass gold />
               Download resume (PDF)
             </a>
-            <a className="btn btn-line" href="#contact">
+            <a className="btn btn-line" href="#contact"><BtnGlass />
               Get my card
             </a>
           </div>

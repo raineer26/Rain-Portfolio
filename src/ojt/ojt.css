@@ -90,7 +90,10 @@ p { text-wrap: pretty; }
     height: 1px;
     background: linear-gradient(90deg, transparent, var(--color-gold) 20%, var(--color-gold-hi) 50%, var(--color-gold) 80%, transparent);
   }
+  /* Its own stacking layer (z-index 0), so the liquid glass inside can sit between its background and its label. */
   .btn {
+    position: relative;
+    z-index: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -140,7 +143,7 @@ p { text-wrap: pretty; }
     width: 100%;
     max-width: 72rem;
     margin-inline: auto;
-    padding-inline: 1.25rem;
+    padding-inline: 1.5rem;
   }
   @media (min-width: 768px) { .container-x { padding-inline: 2.5rem; } }
 }

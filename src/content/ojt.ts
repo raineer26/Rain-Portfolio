@@ -325,6 +325,7 @@ export const permissionNotice: Text = tbd(
 export const credits = [
   "Typefaces: Bricolage Grotesque, Instrument Serif, Geist and Geist Mono (SIL Open Font License), self-hosted via Fontsource",
   "Built with React, Vite, Tailwind CSS, Framer Motion, Lenis and Radix UI. Icons: Lucide (ISC License)",
+  "Liquid-glass controls: quickLiquid by Amarnath (MIT License). Sound effects synthesised in the browser",
 ];
 
 export const callingCardPhoto = "/ojt/photo-card.webp";

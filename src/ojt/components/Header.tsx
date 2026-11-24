@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { profile } from "@/content/profile";
 import { FLOORS, pauseScroll, scrollToId, useFloor } from "../lib/scroll";
+import { BtnGlass } from "./Glass";
+import ScrollLine from "./ScrollLine";
 
 function Badge() {
   return (
@@ -86,15 +88,16 @@ export default function Header() {
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${scrolled ? "border-b border-hair bg-ink/[0.94]" : "border-b border-transparent"}`}
     >
-      <div className="mx-auto flex min-h-[68px] max-w-[88rem] items-center justify-between gap-3 px-4 pt-[env(safe-area-inset-top)] md:px-8">
+      <ScrollLine />
+      <div className="mx-auto flex min-h-[68px] max-w-[88rem] items-center justify-between gap-3 px-6 pt-[env(safe-area-inset-top)] md:px-10">
         <Badge />
         <div className="flex items-center gap-2 sm:gap-3">
           <Readout />
-          <a className="btn btn-line hidden md:inline-flex" href={profile.resume.href} download>
+          <a className="btn btn-line hidden md:inline-flex" href={profile.resume.href} download><BtnGlass />
             Resume
           </a>
           <Dialog.Root open={open} onOpenChange={setOpen}>
-            <Dialog.Trigger className="btn btn-gold px-4 xl:hidden" aria-label="Open the building directory">
+            <Dialog.Trigger className="btn btn-gold px-4 xl:hidden" aria-label="Open the building directory"><BtnGlass gold />
               Floors
             </Dialog.Trigger>
             <Dialog.Portal>
@@ -105,7 +108,7 @@ export default function Header() {
               >
                 <div className="flex items-center justify-between">
                   <Dialog.Title className="eyebrow">Building directory</Dialog.Title>
-                  <Dialog.Close className="btn btn-line" aria-label="Close the building directory">
+                  <Dialog.Close className="btn btn-line" aria-label="Close the building directory"><BtnGlass />
                     Close
                   </Dialog.Close>
                 </div>
@@ -127,7 +130,7 @@ export default function Header() {
                     </li>
                   ))}
                 </ul>
-                <a className="btn btn-gold mt-8" href={profile.resume.href} download onClick={() => setOpen(false)}>
+                <a className="btn btn-gold mt-8" href={profile.resume.href} download onClick={() => setOpen(false)}><BtnGlass gold />
                   Download resume (PDF)
                 </a>
               </Dialog.Content>

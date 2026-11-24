@@ -9,6 +9,7 @@ import { mainPortfolioUrl } from "@/content/personal";
 import Towers from "./Towers";
 import { useProgress } from "../lib/motion";
 import { jumpToTop } from "../lib/scroll";
+import { BtnGlass } from "./Glass";
 
 export default function Footer() {
   const ref = useRef<HTMLElement>(null);
@@ -29,11 +30,11 @@ export default function Footer() {
           <p className="mt-5 max-w-md text-muted">The lights are going off upstairs. If you'd like to talk about the work, my door is open.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             {email && (
-              <a className="btn btn-gold" href={`mailto:${email}`}>
+              <a className="btn btn-gold" href={`mailto:${email}`}><BtnGlass gold />
                 Email me
               </a>
             )}
-            <a className="btn btn-line" href={mainPortfolioUrl}>
+            <a className="btn btn-line" href={mainPortfolioUrl}><BtnGlass />
               Main portfolio <span aria-hidden="true">↗</span>
             </a>
             <a
@@ -43,7 +44,7 @@ export default function Footer() {
                 e.preventDefault();
                 jumpToTop();
               }}
-            >
+            ><BtnGlass />
               Back to the entrance <span aria-hidden="true">↑</span>
             </a>
           </div>

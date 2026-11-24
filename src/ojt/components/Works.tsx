@@ -1,4 +1,4 @@
-// Floor 04 · Work floor: sample OJT works. A screening room for the demo reel, the websites on workstation monitors,
+// Floor 04 · Screens & Scenes: sample OJT works. A screening room for the demo reel, the websites on workstation monitors,
 // "now showing" posters for the ads, a darkroom for color grading, the QA log and the design-feedback board.
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +10,7 @@ import { FloorHeader, Label } from "./kit";
 import Workstations from "./Workstations";
 import BeforeAfter from "./BeforeAfter";
 import { Reveal } from "../lib/motion";
+import { BtnGlass } from "./Glass";
 
 function VideoPlayer({ video, title }: { video: string; title: string }) {
   if (video.includes("youtube.com") || video.includes("youtu.be")) {
@@ -78,7 +79,7 @@ function Poster({ ad, i }: { ad: Ad; i: number }) {
   const [open, setOpen] = useState(false);
   return (
     <Reveal as="article" delay={i * 0.08} className="group">
-      <div className={`relative flex aspect-[2/3] flex-col overflow-hidden rounded-lg border border-gold/40 p-5 shadow-xl shadow-black/50 transition-transform duration-300 group-hover:-translate-y-1.5 ${s.bg} ${s.ink}`}>
+      <div className={`relative flex aspect-[4/5] flex-col overflow-clip rounded-lg sm:aspect-[2/3] border border-gold/40 p-5 shadow-xl shadow-black/50 transition-transform duration-300 group-hover:-translate-y-1.5 ${s.bg} ${s.ink}`}>
         {/* A sheen that sweeps across on hover. */}
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(105deg,transparent_35%,rgb(255_255_255/0.18)_50%,transparent_65%)] transition-transform duration-700 group-hover:translate-x-full" />
         <p className="font-mono text-[10px] uppercase tracking-[0.18em] opacity-75">{profile.name}</p>
@@ -101,7 +102,7 @@ function Poster({ ad, i }: { ad: Ad; i: number }) {
       {/* The play button appears once the ad's video link is in src/content/ojt.ts. */}
       {video && (
         <>
-          <button type="button" className="btn btn-line mt-4 w-full" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+          <button type="button" className="btn btn-line mt-4 w-full" onClick={() => setOpen((o) => !o)} aria-expanded={open}><BtnGlass />
             {open ? "Hide the ad" : "Play the ad"}
           </button>
           {open && (
@@ -247,7 +248,7 @@ export default function Works() {
         <FloorHeader
           id="works"
           n="04"
-          place="Work floor"
+          place="Screens & Scenes"
           title="OJT"
           accent="works"
           intro="What I made during the OJT, what I personally did on each piece, and who I made it with."
@@ -272,7 +273,7 @@ export default function Works() {
             </div>
             <p className="max-w-sm text-muted">I acted in four ads for the virtual office and wrote the script for one. A co-intern edited them.</p>
           </div>
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {ads.map((ad, i) => (
               <Poster key={ad.title} ad={ad} i={i} />
             ))}

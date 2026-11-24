@@ -1,5 +1,5 @@
-// The upper floors: 05 Boardroom (reflections), 06 Tower B studio across the skybridge (personal projects)
-// and 07 Hall of frames (certifications).
+// The upper floors: 05 Afterthoughts (reflections), 06 Off the Clock, the studio across the skybridge (personal projects)
+// and 07 Framed & Earned (certifications).
 import { motion, useReducedMotion, useTransform } from "framer-motion";
 import { Award } from "lucide-react";
 import { useRef } from "react";
@@ -11,6 +11,7 @@ import { mainPortfolioUrl, personalProjects } from "@/content/personal";
 import { Floor, FloorHeader, ScrollWords } from "./kit";
 import Skyline from "./Skyline";
 import { EASE, Reveal, useProgress } from "../lib/motion";
+import { BtnGlass } from "./Glass";
 
 export function Reflections() {
   return (
@@ -23,9 +24,9 @@ export function Reflections() {
       <FloorHeader
         id="reflections"
         n="05"
-        place="Boardroom"
+        place="Afterthoughts"
         title="Reflections"
-        intro="Looking back on the OJT from the boardroom window: what I learned and where it points me next."
+        intro="Looking back on the OJT after hours, by the window: what I learned and where it points me next."
       />
       <ol className="grid gap-20 md:gap-28">
         {reflections.map((r, i) => (
@@ -105,7 +106,7 @@ export function Projects() {
       <FloorHeader
         id="projects"
         n="06"
-        place="Tower B studio"
+        place="Off the Clock"
         title="Personal"
         accent="projects"
         intro="Across the skybridge is my own studio: illustration, branding and packaging from outside the OJT."
@@ -117,7 +118,7 @@ export function Projects() {
         ))}
       </ul>
       <div className="mt-12 flex justify-center">
-        <a className="btn btn-gold" href={mainPortfolioUrl}>
+        <a className="btn btn-gold" href={mainPortfolioUrl}><BtnGlass gold />
           See the full portfolio <span aria-hidden="true">→</span>
         </a>
       </div>
@@ -133,7 +134,7 @@ export function Certifications() {
       <FloorHeader
         id="certifications"
         n="07"
-        place="Hall of frames"
+        place="Framed & Earned"
         title="Certifications"
         accent="& training"
         intro="The top floor: certificates, training and the paper that says the 486 hours are done."
@@ -149,13 +150,22 @@ export function Certifications() {
             style={{ transformOrigin: "50% -28px" }}
             className="relative"
           >
+            {/* A spotlight switches on above each frame once it has swung level, with a lamp's flicker. */}
+            <motion.span
+              aria-hidden="true"
+              initial={reduce ? false : { opacity: 0 }}
+              whileInView={{ opacity: [0, 1, 0.35, 1] }}
+              viewport={{ once: true, margin: "0px 0px -15% 0px" }}
+              transition={{ duration: 0.7, times: [0, 0.25, 0.45, 1], delay: reduce ? 0 : 0.55 + i * 0.12 }}
+              className="pointer-events-none absolute -inset-x-[14%] -top-32 bottom-[-12%] [clip-path:polygon(46%_0,54%_0,100%_100%,0_100%)] bg-[linear-gradient(180deg,transparent,rgb(241_220_154/0.2)_28%,rgb(241_220_154/0.06)_70%,transparent)]"
+            />
             {/* Nail and hanging wire */}
             <span aria-hidden="true" className="absolute -top-8 left-1/2 size-2.5 -translate-x-1/2 rounded-full bg-gold-hi shadow" />
             <span aria-hidden="true" className="absolute -top-7 left-[28%] h-px w-[44%] origin-center bg-transparent">
               <span className="absolute left-0 top-0 h-px w-1/2 origin-right rotate-[16deg] bg-gold/60" />
               <span className="absolute right-0 top-0 h-px w-1/2 origin-left -rotate-[16deg] bg-gold/60" />
             </span>
-            <div className="frame-swing rounded-sm bg-linear-to-br from-gold-hi via-gold-lo to-gold p-2.5 shadow-2xl shadow-black/60">
+            <div className="frame-swing relative rounded-sm bg-linear-to-br from-gold-hi via-gold-lo to-gold p-2.5 shadow-2xl shadow-black/60">
               <div className="bg-[#f6f3ec] p-2">
                 <div className="flex min-h-56 flex-col items-center justify-center border border-gold/50 px-5 py-8 text-center text-ink">
                   <Award className="size-9 text-gold-lo" strokeWidth={1.3} aria-hidden="true" />
@@ -170,6 +180,16 @@ export function Certifications() {
                   </p>
                 </div>
               </div>
+              {/* The frame waits in the dark until its light comes on. */}
+              <motion.span
+                aria-hidden="true"
+                initial={reduce ? false : { opacity: 1 }}
+                whileInView={{ opacity: [1, 0, 0.6, 0] }}
+                viewport={{ once: true, margin: "0px 0px -15% 0px" }}
+                transition={{ duration: 0.7, times: [0, 0.25, 0.45, 1], delay: reduce ? 0 : 0.55 + i * 0.12 }}
+                className="pointer-events-none absolute inset-0 rounded-sm bg-black/65"
+                style={reduce ? { opacity: 0 } : undefined}
+              />
             </div>
           </motion.li>
         ))}

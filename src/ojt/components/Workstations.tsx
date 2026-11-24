@@ -6,6 +6,7 @@ import { T } from "@/components/tbd";
 import { webProjects, type WebProject } from "@/content/ojt";
 import { Label } from "./kit";
 import { Reveal, useLayerWhile, useMediaQuery, useProgress } from "../lib/motion";
+import { BtnGlass } from "./Glass";
 
 const ATTENDANCE_ROWS = [
   ["Employee 01", "8:02 AM", "5:04 PM", "On time"],
@@ -131,7 +132,7 @@ function Details({ project, i, n }: { project: WebProject; i: number; n: number 
         </ul>
       )}
       {project.url && (
-        <a href={project.url} target="_blank" rel="noopener noreferrer" className="btn btn-line mt-7">
+        <a href={project.url} target="_blank" rel="noopener noreferrer" className="btn btn-line mt-7"><BtnGlass />
           Visit the live site <span aria-hidden="true">↗</span>
           <span className="sr-only">: {project.name} (opens in a new tab)</span>
         </a>

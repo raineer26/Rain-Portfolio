@@ -2,15 +2,17 @@
 import Lenis from "lenis";
 import { useSyncExternalStore } from "react";
 
+// Each floor is named after what's on it, and together they follow one workday: clock in, meet the intern,
+// swap cards, the roles, the work, the thinking after hours, the side projects, the framed proof.
 export const FLOORS = [
-  { id: "top", n: "G", place: "Entrance", title: "Home" },
-  { id: "about", n: "01", place: "Lobby", title: "Professional introduction" },
-  { id: "contact", n: "02", place: "Front desk", title: "Digital calling card" },
-  { id: "experience", n: "03", place: "IT Department", title: "OJT experience" },
-  { id: "works", n: "04", place: "Work floor", title: "OJT works" },
-  { id: "reflections", n: "05", place: "Boardroom", title: "Reflections" },
-  { id: "projects", n: "06", place: "Tower B studio", title: "Personal projects" },
-  { id: "certifications", n: "07", place: "Hall of frames", title: "Certifications" },
+  { id: "top", n: "G", place: "Clock In", title: "Home" },
+  { id: "about", n: "01", place: "Behind the Badge", title: "Professional introduction" },
+  { id: "contact", n: "02", place: "Card Exchange", title: "Digital calling card" },
+  { id: "experience", n: "03", place: "Role Call", title: "OJT experience" },
+  { id: "works", n: "04", place: "Screens & Scenes", title: "OJT works" },
+  { id: "reflections", n: "05", place: "Afterthoughts", title: "Reflections" },
+  { id: "projects", n: "06", place: "Off the Clock", title: "Personal projects" },
+  { id: "certifications", n: "07", place: "Framed & Earned", title: "Certifications" },
 ] as const;
 
 export type Floor = (typeof FLOORS)[number];

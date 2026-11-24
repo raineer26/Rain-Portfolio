@@ -71,7 +71,7 @@ function Ride() {
     <div ref={ref} aria-hidden="true" className="relative h-[220svh]">
       <div className="fluted sticky top-0 flex h-svh items-center justify-center overflow-hidden [contain:paint]">
         <motion.div style={{ opacity: chrome }} className="eyebrow absolute left-1/2 top-[11svh] -translate-x-1/2 text-center text-[11px] text-muted">
-          Going up · Front desk → IT Department
+          Going up · Card Exchange → Role Call
         </motion.div>
         <motion.div ref={unitRef} style={{ scale: unitScale, transformOrigin: "50% 60%" }} className="relative flex w-[min(560px,84vw)] flex-col items-center">
           {/* Floor display */}
