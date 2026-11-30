@@ -24,18 +24,14 @@ function Monitor({ s }: { s: Screen }) {
             decoding="async"
             className="absolute inset-x-0 top-0 w-full transition-transform duration-[2600ms] ease-in-out group-hover/screen:[transform:translateY(calc(-100%+100cqh))]"
           />
-          {/* The sketch: the same screen as a lilac wireframe, wiped away left to right once it's on screen */}
+          {/* The sketch: the same screen as a lilac blueprint, wiped away left to right once it's on screen */}
           <img
-            src={s.shot}
+            src={s.sketch}
             alt=""
             aria-hidden="true"
             loading="lazy"
-            className="pointer-events-none absolute inset-0 size-full object-cover object-top [filter:grayscale(1)_contrast(1.8)_brightness(1.25)_invert(1)] mix-blend-luminosity transition-[clip-path] duration-[1400ms] ease-[cubic-bezier(.65,0,.35,1)]"
-            style={{ clipPath: inked ? "inset(0 0 0 100%)" : "inset(0 0 0 0)" }}
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[oklch(0.585_0.17_274)] mix-blend-multiply transition-[clip-path] duration-[1400ms] ease-[cubic-bezier(.65,0,.35,1)]"
+            decoding="async"
+            className="pointer-events-none absolute inset-0 size-full object-cover object-top transition-[clip-path] duration-[1400ms] ease-[cubic-bezier(.65,0,.35,1)]"
             style={{ clipPath: inked ? "inset(0 0 0 100%)" : "inset(0 0 0 0)" }}
           />
           {/* The pen, riding the edge of the wipe */}

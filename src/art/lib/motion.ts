@@ -60,6 +60,21 @@ export function startRoomTracking() {
   return () => io.disconnect();
 }
 
+/**
+ * Sets data-paused="true" on an element while the visitor is in any other room, without re-rendering anything
+ * (CSS uses it to pause loops like the rain).
+ */
+export function usePauseOutside(ref: RefObject<HTMLElement | null>, room: RoomId) {
+  useEffect(() => {
+    const update = () => ref.current?.setAttribute("data-paused", String(current !== room));
+    update();
+    listeners.add(update);
+    return () => {
+      listeners.delete(update);
+    };
+  }, [ref, room]);
+}
+
 export function useRoom(): RoomId {
   return useSyncExternalStore(
     (cb) => {

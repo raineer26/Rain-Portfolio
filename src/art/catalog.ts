@@ -155,6 +155,8 @@ export type Screen = {
   url: string;
   shot: string;
   full: string;
+  /** The same first screen as a lilac blueprint (npm run art:sketches). */
+  sketch: string;
 };
 
 export const screens: Screen[] = [
@@ -168,6 +170,7 @@ export const screens: Screen[] = [
     url: "https://crafted-by-print-habit.vercel.app/",
     shot: "/art/web/printhabit.webp",
     full: "/art/web/printhabit-full.webp",
+    sketch: "/art/web/printhabit-sketch.webp",
   },
   {
     id: "mathpulse",
@@ -179,6 +182,7 @@ export const screens: Screen[] = [
     url: "https://deign86-mathpulse-ai.static.hf.space",
     shot: "/art/web/mathpulse.webp",
     full: "/art/web/mathpulse-full.webp",
+    sketch: "/art/web/mathpulse-sketch.webp",
   },
   {
     id: "cinesense",
@@ -190,6 +194,7 @@ export const screens: Screen[] = [
     url: "https://cinesense-dusky.vercel.app/",
     shot: "/art/web/cinesense.webp",
     full: "/art/web/cinesense-full.webp",
+    sketch: "/art/web/cinesense-sketch.webp",
   },
   {
     id: "barangay",
@@ -201,16 +206,18 @@ export const screens: Screen[] = [
     url: "https://barangaymapulanglupa.vercel.app/user.html",
     shot: "/art/web/barangay.webp",
     full: "/art/web/barangay-full.webp",
+    sketch: "/art/web/barangay-sketch.webp",
   },
   {
     id: "vserve",
     title: "V-Serve",
     kind: "Web application",
     role: "UI/UX designer",
-    note: "A feedback system for government service (ARTA): quick to fill in, easy to read back.",
+    note: "A client satisfaction form for the City Government of Valenzuela (ARTA): quick to fill in, easy to read back.",
     tech: ["Figma", "Wireframes"],
     url: "https://v-serve-arta-feedback.vercel.app",
     shot: "/art/web/vserve.webp",
     full: "/art/web/vserve-full.webp",
+    sketch: "/art/web/vserve-sketch.webp",
   },
 ];

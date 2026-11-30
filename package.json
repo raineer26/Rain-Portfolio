@@ -11,7 +11,8 @@
     "dev:ojt": "vite --config vite.ojt.config.ts",
     "build:ojt": "vite build --config vite.ojt.config.ts",
     "check:content": "node scripts/check-content.mjs",
-    "art:images": "node scripts/art-images.mjs"
+    "art:images": "node scripts/art-images.mjs",
+    "art:sketches": "node scripts/art-sketches.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

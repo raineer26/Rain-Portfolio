@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
 import Facade, { DOORS } from "./Facade";
 import { Mascot, Note, Squiggle } from "../components/Art";
 import { site } from "../site";
-import { scrollToId, useLayerWhile, useProgress, useRoom, useViewport, useZoomLayer } from "../lib/motion";
+import { scrollToId, useLayerWhile, usePauseOutside, useProgress, useViewport, useZoomLayer } from "../lib/motion";
 
 const ASPECT = 1000 / 680;
 
@@ -106,7 +106,6 @@ function Scene({ geo }: { geo: Geo }) {
   const ref = useRef<HTMLElement>(null);
   const museum = useRef<HTMLDivElement>(null);
   const p = useProgress(ref);
-  const room = useRoom();
 
   const textOpacity = useTransform(p, [0, 0.12], [1, 0]);
   const textY = useTransform(p, [0, 0.12], [0, -60]);
@@ -118,11 +117,12 @@ function Scene({ geo }: { geo: Geo }) {
   const insideOpacity = useTransform(p, [0.44, 0.58], [0, 1]);
   const insideScale = useTransform(p, [0.44, 0.8], [1.08, 1]);
   useZoomLayer(museum, scale, 2.4);
+  usePauseOutside(ref, "entrance");
   const textLayer = useLayerWhile(p, 0, 0.13);
   const insideLayer = useLayerWhile(p, 0.43, 0.81);
 
   return (
-    <section id="entrance" ref={ref} aria-label="Entrance" className="relative h-[230svh]" data-paused={room !== "entrance"}>
+    <section id="entrance" ref={ref} aria-label="Entrance" className="relative h-[230svh]">
       <div className="sticky top-0 h-svh overflow-hidden [contain:paint]">
         <Sky />
         <Plaza geo={geo} />
