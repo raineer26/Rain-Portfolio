@@ -44,6 +44,15 @@ export default function Towers({
           <stop offset="0.7" stopColor="#1c1c21" />
           <stop offset="1" stopColor="#24242a" />
         </linearGradient>
+        {/* The lit crown band under the roof line, and the faint light the towers throw on each other's inner faces */}
+        <linearGradient id={`${uid}-crown`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f1dc9a" stopOpacity="0.26" />
+          <stop offset="1" stopColor="#f1dc9a" stopOpacity="0.03" />
+        </linearGradient>
+        <linearGradient id={`${uid}-rim`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#f1dc9a" stopOpacity="0" />
+          <stop offset="1" stopColor="#f1dc9a" stopOpacity="0.08" />
+        </linearGradient>
         <linearGradient id={`${uid}-door`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#f6e7b8" />
           <stop offset="1" stopColor="#c9a14a" />
@@ -83,9 +92,26 @@ export default function Towers({
               <rect x="110" y="120" width="140" height="660" fill={`url(#${uid}-lit-a)`} />
               <rect x="110" y="120" width="140" height="660" fill={`url(#${uid}-lit-b)`} />
             </g>
-            {[306, 488, 670].map((y) => (
-              <rect key={y} x="110" y={y} width="140" height="4" fill="#0c0c0e" />
+            {/* Mullion fins every two columns */}
+            {[140, 180, 220].map((x) => (
+              <rect key={x} x={x - 0.5} y="120" width="1" height="660" fill="#f6f3ec" opacity="0.05" />
             ))}
+            {/* Mechanical floors, with a gold trim */}
+            {[306, 488, 670].map((y) => (
+              <g key={y}>
+                <rect x="110" y={y} width="140" height="6" fill="#0c0c0e" />
+                <rect x="110" y={y} width="140" height="1" fill="#c9a14a" opacity="0.35" />
+              </g>
+            ))}
+            {/* Crown: a lit band with fins, following the roof line */}
+            <polygon points="110,170 250,120 250,150 110,200" fill={`url(#${uid}-crown)`} />
+            {Array.from({ length: 13 }, (_, i) => {
+              const x = 120 + i * 10;
+              const y = 170 - ((x - 110) * 50) / 140;
+              return <line key={x} x1={x} y1={y} x2={x} y2={y + 30} stroke="#f1dc9a" strokeOpacity="0.3" />;
+            })}
+            <line x1="110" y1="200" x2="250" y2="150" stroke="#c9a14a" strokeOpacity="0.45" />
+            <rect x="236" y="120" width="14" height="660" fill={`url(#${uid}-rim)`} />
           </g>
           <line x1="110" y1="170" x2="250" y2="120" stroke={`url(#${uid}-gold)`} strokeWidth="2.5" />
           <line x1="250" y1="120" x2="250" y2="780" stroke={`url(#${uid}-gold)`} strokeWidth="1.6" />
@@ -100,11 +126,23 @@ export default function Towers({
           {/* Skybridge between the towers */}
           <rect x="250" y="428" width="100" height="24" fill="#17171b" stroke="#c9a14a" strokeOpacity="0.65" />
           <rect x="255" y="435" width="90" height="9" fill="#f1dc9a" opacity="0.6" />
+          {[265, 280, 295, 310, 325].map((x) => (
+            <rect key={x} x={x} y="435" width="1.5" height="9" fill="#17171b" />
+          ))}
+          {/* The bridge's two legs, braced against the towers */}
+          <path d="M300 452 L252 528 M300 452 L348 528" fill="none" stroke="#c9a14a" strokeOpacity="0.5" strokeWidth="2" />
           {/* Podium and entrance */}
           <rect x="62" y="780" width="476" height="70" fill="#101013" />
           <rect x="62" y="779" width="476" height="2" fill={`url(#${uid}-gold)`} />
           {[96, 140, 184, 416, 460, 504].map((x) => (
             <rect key={x} x={x} y="790" width="2" height="60" fill="#c9a14a" opacity="0.35" />
+          ))}
+          {/* Lobby glass either side of the door, lit from inside */}
+          {[200, 340].map((x) => (
+            <g key={x}>
+              <rect x={x} y="800" width="60" height="50" fill="#f1dc9a" opacity="0.07" />
+              <rect x={x} y="800" width="60" height="1" fill="#c9a14a" opacity="0.4" />
+            </g>
           ))}
           <rect x="268" y="797" width="64" height="53" fill={`url(#${uid}-door)`} opacity="0.92" />
           <rect x="268" y="797" width="64" height="53" fill="none" stroke={`url(#${uid}-gold)`} strokeWidth="2" />

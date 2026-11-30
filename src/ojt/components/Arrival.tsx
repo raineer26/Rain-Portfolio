@@ -1,7 +1,8 @@
-// Home: the twin towers at night. Scrolling walks the camera up to the entrance; the glass doors fill the screen
-// and slide open onto the lobby. With reduced motion it is a still hero.
+// Home: the twin towers at night, with the name split either side of them on wide screens. Scrolling walks the
+// camera up to the entrance; the glass doors fill the screen and slide open onto the lobby. With reduced motion it
+// is a still hero.
 import { motion, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
-import { useRef, type RefObject } from "react";
+import { useRef, type CSSProperties, type RefObject } from "react";
 import { T } from "@/components/tbd";
 import { profile } from "@/content/profile";
 import { ads, heroLede, internship, roles, webProjects } from "@/content/ojt";
@@ -14,16 +15,20 @@ import { BtnGlass } from "./Glass";
 
 type Geo = ReturnType<typeof geometry>;
 
-/** Where the towers sit, and how far the camera has to travel to centre the entrance. */
+/** Where the towers sit (centred), and how far the camera has to travel to centre the entrance. */
 function geometry(w: number, h: number) {
   const lg = w >= 1024;
   const H = lg ? Math.min(0.92 * h, 1.1 * w) : Math.min(0.56 * h, 1.4 * w);
   const W = 0.6 * H;
-  const cx = lg ? 0.71 * w : 0.5 * w;
+  const cx = 0.5 * w;
   const groundY = lg ? 0.9 * h : 0.93 * h;
   const top = groundY - GROUND * H;
   const doorY = top + DOOR_ORIGIN.y * H;
-  return { lg, H, W, cx, left: cx - W / 2, top, groundY, tx: w / 2 - cx, ty: 0.5 * h - doorY };
+  // For the split name: the skybridge's height on screen, and half the towers' width (their outer walls are at
+  // 110 and 490 in the drawing's 600-wide viewBox).
+  const bridge = top + 0.44 * H;
+  const half = (190 / 600) * W;
+  return { lg, H, W, cx, left: cx - W / 2, top, groundY, bridge, half, tx: w / 2 - cx, ty: 0.5 * h - doorY };
 }
 
 const STATS = [
@@ -33,28 +38,51 @@ const STATS = [
   { value: String(roles.length), label: "Roles" },
 ];
 
-function Intro({ still = false }: { still?: boolean }) {
+/**
+ * Phones and tablets: the name stacks above the towers ("Rosado" set to the right). Wide screens: the towers stand
+ * in the middle and the name is split either side of them, level with the skybridge (positions in ojt.css, .split).
+ * `spread` moves the two words apart as the camera walks in between them.
+ */
+function Intro({ geo, still = false, spread }: { geo: Geo; still?: boolean; spread?: [MotionValue<number>, MotionValue<number>] }) {
   return (
-    <div className="container-x flex h-full flex-col pt-[104px] lg:justify-center lg:pt-0">
-      <div className="relative max-w-xl lg:max-w-[44%]">
+    <div
+      className="split container-x flex h-full flex-col pt-[104px] lg:block lg:max-w-none lg:pt-0"
+      style={{ "--bridge": `${geo.bridge}px`, "--half": `${geo.half}px` } as CSSProperties}
+    >
+      <div className="relative max-w-xl lg:static lg:max-w-none">
         {/* On short phones the tower tops rise behind the text; this dusk fade keeps it readable. */}
         <span
           aria-hidden="true"
           className="absolute -inset-x-5 -bottom-12 -top-[104px] -z-10 bg-[linear-gradient(180deg,#06070a_72%,transparent)] lg:hidden"
         />
-        <p className="eyebrow enter-up">OJT Portfolio · IT Department · 2026</p>
-        <h1 id="top-title" tabIndex={-1} className="display enter-up mt-4 text-[clamp(3.3rem,8.2vw,8.4rem)] outline-none [animation-delay:80ms]">
-          Raineer
-          <br />
-          <span className="gold-text">Rosado</span>
+        <p className="split-eyebrow eyebrow enter-up whitespace-nowrap">
+          OJT Portfolio · 2026
+        </p>
+        <h1 id="top-title" tabIndex={-1} className="display mt-4 text-[clamp(3.3rem,8.2vw,8.4rem)] outline-none lg:mt-0 lg:text-[length:var(--fs)]">
+          <motion.span style={{ x: spread?.[0] }} className="split-l enter-up block [animation-delay:80ms]">
+            Raineer
+          </motion.span>{" "}
+          <motion.span style={{ x: spread?.[1] }} className="split-r enter-up block text-right [animation-delay:140ms]">
+            <span className="gold-text pb-[0.06em]">Rosado</span>
+          </motion.span>
         </h1>
-        <p className="accent enter-up mt-4 text-[clamp(1.45rem,2.5vw,2.3rem)] leading-[1.12] [animation-delay:160ms]">
-          Front-end developer, UI/UX designer, and the face in the ads.
-        </p>
-        <p className="enter-up mt-5 hidden max-w-md text-muted sm:block [animation-delay:240ms]">
-          <T value={heroLede} />
-        </p>
-        <div className="enter-up mt-7 flex flex-wrap gap-3 [animation-delay:320ms]">
+        <div className="split-under-r">
+          <p className="accent enter-up mt-4 text-[clamp(1.45rem,2.5vw,2.3rem)] leading-[1.12] lg:mt-0 lg:text-[clamp(1.3rem,1.8vw,2rem)] [animation-delay:200ms]">
+            Front-end developer, UI/UX designer, and the face in the ads.
+          </p>
+          <p className="enter-up mt-5 hidden max-w-md text-muted sm:block lg:hidden [animation-delay:240ms]">
+            <T value={heroLede} />
+          </p>
+          <dl className="enter-up mt-8 hidden gap-8 lg:flex [animation-delay:280ms]">
+            {STATS.map((s) => (
+              <div key={s.label} className="flex flex-col-reverse">
+                <dt className="eyebrow mt-1 text-[11px] text-dim">{s.label}</dt>
+                <dd className="font-display text-3xl font-bold tabular-nums tracking-tight">{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="split-under-l enter-up mt-7 flex flex-wrap gap-3 lg:mt-0 lg:justify-end [animation-delay:320ms]">
           <a className="btn btn-gold" href="#about"><BtnGlass gold refract />
             {still ? "Enter the lobby" : "Skip to the lobby"}
           </a>
@@ -64,19 +92,6 @@ function Intro({ still = false }: { still?: boolean }) {
         </div>
       </div>
     </div>
-  );
-}
-
-function Stats() {
-  return (
-    <dl className="container-x absolute inset-x-0 bottom-[5svh] hidden gap-10 lg:flex">
-      {STATS.map((s) => (
-        <div key={s.label} className="flex flex-col-reverse">
-          <dt className="eyebrow mt-1 text-[11px] text-dim">{s.label}</dt>
-          <dd className="font-display text-4xl font-bold tabular-nums tracking-tight">{s.value}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }
 
@@ -101,7 +116,7 @@ function Backdrop({
       <div
         className="absolute inset-0"
         style={{
-          background: `radial-gradient(ellipse ${geo.W * 1.4}px ${geo.H * 0.55}px at ${geo.cx}px ${geo.groundY}px, rgb(201 161 74 / 0.26), transparent 70%), linear-gradient(180deg, #06070a 0%, #0c0d12 55%, #15120b 100%)`,
+          background: `radial-gradient(ellipse ${geo.W * 1.4}px ${geo.H * 0.55}px at ${geo.cx}px ${geo.groundY}px, rgb(201 161 74 / 0.17), transparent 70%), linear-gradient(180deg, #06070a 0%, #0c0d12 55%, #15120b 100%)`,
         }}
       />
       <div
@@ -220,6 +235,9 @@ function Scene({ geo }: { geo: Geo }) {
   const textOpacity = useTransform(p, [0, 0.14], [1, 0]);
   const textY = useTransform(p, [0, 0.14], [0, -70]);
   const textEvents = useTransform(() => (p.get() > 0.12 ? "none" : "auto"));
+  // The two halves of the name drift apart as the camera walks in between them.
+  const spreadL = useTransform(p, [0, 0.14], [0, -90]);
+  const spreadR = useTransform(p, [0, 0.14], [0, 90]);
   const cueOpacity = useTransform(p, [0, 0.04], [1, 0]);
   // 2. The camera walks up to the entrance (scale grows roughly exponentially so the approach feels steady).
   const towerScale = useTransform(p, [0.05, 0.2, 0.34, 0.5], [1, 1.8, 3.6, 9]);
@@ -263,8 +281,7 @@ function Scene({ geo }: { geo: Geo }) {
           paused={floor.id !== "top"}
         />
         <motion.div style={{ opacity: textOpacity, y: textY, pointerEvents: textEvents, willChange: textLayer }} className="absolute inset-0 z-10">
-          <Intro />
-          <Stats />
+          <Intro geo={geo} spread={[spreadL, spreadR]} />
         </motion.div>
         <motion.p
           style={{ opacity: cueOpacity }}
@@ -294,8 +311,7 @@ export default function Arrival() {
       <section id="top" aria-label="Home" className="relative h-svh min-h-[640px] overflow-hidden">
         <Backdrop geo={geo} />
         <div className="absolute inset-0 z-10">
-          <Intro still />
-          <Stats />
+          <Intro geo={geo} still />
         </div>
       </section>
     );

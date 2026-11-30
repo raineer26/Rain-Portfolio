@@ -151,6 +151,22 @@ p { text-wrap: pretty; }
   @media (min-width: 768px) { .container-x { padding-inline: 2.5rem; } }
 }
 
+/* ---------- Home ---------- */
+/* Wide screens: the towers stand in the middle and the name is split either side of them, level with the skybridge.
+   --bridge (the skybridge's height) and --half (half the towers' width) come from the hero's geometry; --fs is the
+   name's size: as big as the space beside a tower allows. --pad leaves room for the elevator panel on the right. */
+.split { --tx: 3vw; --pad: 2.5rem; --fs: min(9rem, calc((50vw - var(--half) - var(--tx) - var(--pad)) / 3.7)); }
+@media (min-width: 1280px) { .split { --pad: 7rem; } }
+@media (min-width: 1024px) {
+  .split-l, .split-r, .split-eyebrow, .split-under-l, .split-under-r { position: absolute; }
+  .split-l, .split-r { top: calc(var(--bridge) - var(--fs) * 0.5); white-space: nowrap; }
+  .split-l, .split-eyebrow, .split-under-l { right: calc(50% + var(--half) + var(--tx)); }
+  .split-r, .split-under-r { left: calc(50% + var(--half) + var(--tx)); text-align: left; }
+  .split-eyebrow { bottom: calc(100% - var(--bridge) + var(--fs) * 0.5 + 1.25rem); }
+  .split-under-l { top: calc(var(--bridge) + var(--fs) * 0.5 + 1.75rem); }
+  .split-under-r { top: calc(var(--bridge) + var(--fs) * 0.5 + 1.25rem); max-width: min(26rem, calc(50% - var(--half) - var(--tx) - var(--pad))); }
+}
+
 /* ---------- Doors and elevator ---------- */
 .glass-door {
   background:
