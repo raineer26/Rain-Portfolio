@@ -130,18 +130,27 @@ export function Certifications() {
               <span className="absolute right-0 top-0 h-px w-1/2 origin-left -rotate-[16deg] bg-gold/60" />
             </span>
             <div className="frame-swing relative rounded-sm bg-linear-to-br from-gold-hi via-gold-lo to-gold p-2.5 shadow-2xl shadow-black/60">
+              {/* A certificate drawn in the frame until the scan arrives: double rule, the course, the name, a seal. */}
               <div className="bg-[#f6f3ec] p-2">
-                <div className="flex min-h-56 flex-col items-center justify-center border border-gold/50 px-5 py-8 text-center text-ink">
-                  <Award className="size-9 text-gold-lo" strokeWidth={1.3} aria-hidden="true" />
-                  <h3 className="mt-4 font-serif text-[1.6rem] leading-tight">
-                    <T value={c.name} />
-                  </h3>
-                  <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-black/60">
-                    <T value={c.issuer} />
-                  </p>
-                  <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-black/60">
-                    <T value={c.date} />
-                  </p>
+                <div className="relative border-[3px] border-double border-gold-lo/70 p-1.5">
+                  <div className="relative flex min-h-60 flex-col items-center justify-center overflow-hidden border border-gold/40 bg-[radial-gradient(70%_60%_at_50%_40%,#fffdf7,#f3ecdc)] px-5 pb-7 pt-7 text-center text-ink">
+                    <p className="font-mono text-[9px] uppercase tracking-[0.32em] text-gold-lo">Certificate</p>
+                    <h3 className="mt-2 font-serif text-[1.45rem] italic leading-tight">
+                      <T value={c.name} />
+                    </h3>
+                    <p className="mt-3 text-[10px] uppercase tracking-[0.18em] text-black/45">presented to</p>
+                    <p className="font-display text-lg font-bold tracking-tight">Raineer C. Rosado</p>
+                    <span aria-hidden="true" className="mt-3 block h-px w-2/3 bg-[linear-gradient(90deg,transparent,rgb(138_100_32/0.5),transparent)]" />
+                    <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-black/60">
+                      <T value={c.issuer} /> · <T value={c.date} />
+                    </p>
+                    {/* The seal */}
+                    <span aria-hidden="true" className="absolute right-2.5 top-2.5 grid size-10 place-items-center rounded-full bg-[conic-gradient(from_0deg,#f1dc9a,#c9a14a,#8a6420,#c9a14a,#f1dc9a)] shadow-[0_2px_4px_rgb(0_0_0/0.25)]">
+                      <span className="grid size-7 place-items-center rounded-full border border-[#8a6420]/50 bg-[#d9b45e]">
+                        <Award className="size-4 text-[#5c4210]" strokeWidth={1.6} />
+                      </span>
+                    </span>
+                  </div>
                 </div>
               </div>
               {/* The frame waits in the dark until its light comes on. */}
