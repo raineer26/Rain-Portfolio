@@ -183,6 +183,10 @@ p { text-wrap: pretty; }
 /* The elevator panel's bell gives a little ring on hover. */
 .group:hover .bell { animation: bell-ring 0.6s ease-in-out; transform-origin: 50% 10%; }
 @keyframes bell-ring { 20% { transform: rotate(14deg); } 40% { transform: rotate(-11deg); } 60% { transform: rotate(7deg); } 80% { transform: rotate(-4deg); } }
+/* ScrollWords: a word lights once the paragraph's --lit counter passes its index (--i). */
+.scroll-words .w { opacity: clamp(0.2, calc(var(--lit, 0) - var(--i)), 1); }
+/* The soft fade only where there's headroom: on phones it repainted the paragraph every frame (about 60 vs 73 ms a frame, measured). */
+@media (hover: hover) and (pointer: fine) { .scroll-words .w { transition: opacity 0.3s ease-out; } }
 /* The ads' projector beam: a slow, uneven flicker (opacity only), paused off-screen. */
 .beam { animation: beam 3.6s ease-in-out infinite; }
 [data-paused="true"] .beam { animation-play-state: paused; }

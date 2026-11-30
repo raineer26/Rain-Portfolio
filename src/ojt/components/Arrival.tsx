@@ -7,7 +7,7 @@ import { profile } from "@/content/profile";
 import { ads, heroLede, internship, roles, webProjects } from "@/content/ojt";
 import Towers, { DOOR_ORIGIN, GROUND } from "./Towers";
 import Skyline from "./Skyline";
-import { CeilingGrid } from "./kit";
+import { CeilingGrid, Plant } from "./kit";
 import { useLayerWhile, useProgress, useViewport, useZoomLayer } from "../lib/motion";
 import { useFloor } from "../lib/scroll";
 import { BtnGlass } from "./Glass";
@@ -176,8 +176,32 @@ function Lobby() {
   return (
     <div className="absolute inset-0 overflow-hidden bg-ink">
       <div className="absolute inset-x-0 top-0 h-3/4 bg-[radial-gradient(55%_65%_at_50%_0%,rgb(241_220_154/0.2),transparent)]" />
-      <CeilingGrid uid="lobby-grid" className="absolute inset-x-0 top-0 h-[46%] w-full" />
-      <div className="relative flex h-full flex-col items-center justify-center px-6 text-center">
+      <CeilingGrid uid="lobby-grid" className="absolute inset-x-0 top-0 h-[34%] w-full" />
+      {/* Three pendant lights over the reception */}
+      <div className="absolute inset-x-[22%] top-0 flex justify-between">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex flex-col items-center" style={{ marginTop: i === 1 ? "4svh" : 0 }}>
+            <span className="h-[11svh] w-px bg-gold/50" />
+            <span className="h-3 w-12 rounded-b-full bg-linear-to-b from-gold-hi to-gold sm:w-16" />
+            <span className="-mt-1 h-10 w-24 rounded-full bg-[radial-gradient(closest-side,rgb(241_220_154/0.35),transparent)] sm:w-32" />
+          </div>
+        ))}
+      </div>
+      {/* Polished stone floor, with faint veins and the lights' reflection */}
+      <div className="absolute inset-x-0 bottom-0 h-[26%] border-t border-gold/20 bg-[linear-gradient(180deg,#14120e,#0b0a09)]">
+        <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0_46px,rgb(246_243_236/0.03)_46px_47px)]" />
+        <div className="absolute inset-x-[30%] top-0 h-1/2 bg-[radial-gradient(closest-side,rgb(241_220_154/0.12),transparent)]" />
+      </div>
+      {/* The reception desk */}
+      <div className="absolute bottom-[12%] left-1/2 w-[min(520px,74%)] -translate-x-1/2">
+        <span className="block h-1.5 rounded-t-sm bg-linear-to-r from-gold-lo via-gold-hi to-gold-lo" />
+        <div className="flex h-[clamp(44px,8svh,72px)] items-center justify-center border-x border-b border-gold/30 bg-[#121110]">
+          <span className="eyebrow text-[10px] text-gold/70">Reception</span>
+        </div>
+      </div>
+      <Plant className="bottom-[10%] left-[6%] w-[clamp(36px,6vw,72px)]" />
+      <Plant className="bottom-[10%] right-[6%] w-[clamp(36px,6vw,72px)]" />
+      <div className="relative flex h-full flex-col items-center justify-center px-6 pb-[10svh] text-center">
         <p className="eyebrow">Ground floor · Lobby</p>
         <p className="display mt-4 text-[clamp(3.4rem,11vw,9.5rem)]">
           Come <span className="accent font-normal">in.</span>

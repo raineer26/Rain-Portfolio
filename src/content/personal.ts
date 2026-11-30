@@ -1,7 +1,8 @@
 // Curated personal (non-OJT) projects. The OJT site shows these and links to the full portfolio.
 import { tbd, type Text } from "./tbd";
 
-export const mainPortfolioUrl = "https://rain-portfolio.vercel.app";
+// The live personal portfolio, Art of Rain. (The repo's GitHub homepage, rain-portfolio-kappa.vercel.app, redirects here.)
+export const mainPortfolioUrl = "https://art-of-rain.vercel.app";
 
 export type PersonalProject = { title: string; kind: string; image: string; blurb: string };
 

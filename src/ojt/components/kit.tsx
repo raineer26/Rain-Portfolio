@@ -1,5 +1,5 @@
 // Shared building blocks for the floors: the section shell, its elevator-door heading, scroll-lit text and a split-flap board.
-import { motion, useInView, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
+import { motion, useInView, useMotionValueEvent, useReducedMotion, useTransform } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useLayerWhile, useProgress } from "../lib/motion";
@@ -120,34 +120,57 @@ export function CeilingGrid({ className, uid }: { className?: string; uid: strin
   );
 }
 
+/** A potted plant for the building's interiors: a few leaf shapes in a pot with a gold rim. Decorative. */
+export function Plant({ className }: { className?: string }) {
+  return (
+    <div aria-hidden="true" className={cn("absolute", className)}>
+      <div className="relative aspect-[3/4] w-full">
+        {[-40, -14, 12, 38].map((r, i) => (
+          <span
+            key={r}
+            className="absolute bottom-[28%] left-1/2 h-[72%] w-[34%] origin-bottom -translate-x-1/2 rounded-[50%] bg-[#24432f]"
+            style={{ rotate: `${r}deg`, opacity: 0.7 + i * 0.08 }}
+          />
+        ))}
+        <span className="absolute inset-x-[20%] bottom-0 h-[32%] rounded-b-[4px] border-t border-gold/40 bg-[#24211c]" />
+      </div>
+    </div>
+  );
+}
+
 /** A small label above a block inside a floor. */
 export function Label({ children, className }: { children: ReactNode; className?: string }) {
   return <h3 className={cn("eyebrow mb-5", className)}>{children}</h3>;
 }
 
-function Word({ word, i, total, p, accent }: { word: string; i: number; total: number; p: MotionValue<number>; accent: boolean }) {
-  const start = i / total;
-  const opacity = useTransform(p, [start, start + 1 / total], [0.2, 1]);
-  return (
-    <motion.span style={{ opacity }} className={accent ? "text-gold-hi" : undefined}>
-      {word}{" "}
-    </motion.span>
-  );
-}
-
-/** Text that lights up word by word as it scrolls through the screen. */
+/**
+ * Text that lights up word by word as it scrolls through the screen.
+ * Cheap on phones: one --lit counter on the paragraph changes only when the next word is reached (never per frame),
+ * and CSS lights every word whose --i is below it (see .scroll-words in ojt.css).
+ */
 export function ScrollWords({ text, accentWords = [], className }: { text: string; accentWords?: string[]; className?: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   const reduce = useReducedMotion();
   const p = useProgress(ref, ["start 0.85", "end 0.45"]);
   const words = text.split(" ");
+  const lit = useRef(-1);
+  const light = (v: number) => {
+    const k = Math.round(v * words.length);
+    if (k === lit.current || !ref.current) return;
+    lit.current = k;
+    ref.current.style.setProperty("--lit", String(k));
+  };
+  useMotionValueEvent(p, "change", light);
+  useEffect(() => light(p.get()), []); // eslint-disable-line react-hooks/exhaustive-deps -- once, for a page opened mid-way
   if (reduce) return <p className={className}>{text}</p>;
   return (
-    <p ref={ref} className={className}>
+    <p ref={ref} className={cn("scroll-words", className)}>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
         {words.map((w, i) => (
-          <Word key={i} word={w} i={i} total={words.length} p={p} accent={accentWords.some((a) => w.toLowerCase().includes(a))} />
+          <span key={i} className={cn("w", accentWords.some((a) => w.toLowerCase().includes(a)) && "text-gold-hi")} style={{ ["--i" as string]: i }}>
+            {w}{" "}
+          </span>
         ))}
       </span>
     </p>

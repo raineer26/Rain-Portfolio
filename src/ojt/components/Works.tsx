@@ -26,7 +26,7 @@ function ScreeningRoom() {
   const bulbs = Array.from({ length: 18 });
   const video = str(demoReel.video);
   return (
-    <div ref={ref} data-paused={!inView} className="mx-auto max-w-[52rem]">
+    <div ref={ref} id="reel" data-paused={!inView} className="mx-auto max-w-[48rem] scroll-mt-24">
       <Label>Demo reel</Label>
       <div className="relative rounded-xl border border-gold/50 bg-[#0d0d0e] p-4 sm:p-6">
         <div aria-hidden="true" className="absolute inset-x-6 top-2 flex justify-between">
@@ -177,7 +177,7 @@ function NowShowing() {
   };
   return (
     // overflow-x-clip: the projector beam spreads wider than a phone screen and must not widen the page.
-    <div id="ads" className="overflow-x-clip">
+    <div id="ads" className="scroll-mt-24 overflow-x-clip">
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <Label className="mb-3">Marketing ads</Label>
@@ -207,7 +207,7 @@ function Darkroom() {
   const before = str(grade.before);
   const after = str(grade.after);
   return (
-    <div id="grading" className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+    <div id="grading" className="scroll-mt-24 grid items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       <div className="mx-auto w-full max-w-md">
         {before && after ? (
           <BeforeAfter before={before} after={after} label={grade.label} />
@@ -265,7 +265,7 @@ function QaRow({ row, i }: { row: (typeof qaLog)[number]; i: number }) {
 
 function QaLog() {
   return (
-    <div id="qa">
+    <div id="qa" className="scroll-mt-24">
       <Label>Quality assurance</Label>
       <div className="overflow-hidden rounded-xl border border-line bg-[#0c0c0d] font-mono text-[13px] shadow-2xl shadow-black/50">
         <div className="flex items-center gap-2 border-b border-white/5 px-4 py-3">
@@ -307,7 +307,7 @@ function Note({ kind, note, i }: { kind: string; note: Text; i: number }) {
 
 function FeedbackBoard() {
   return (
-    <div id="feedback" className="rounded-xl border border-line bg-[linear-gradient(180deg,#1b1915,#131210)] p-6 sm:p-10">
+    <div id="feedback" className="scroll-mt-24 rounded-xl border border-line bg-[linear-gradient(180deg,#1b1915,#131210)] p-6 sm:p-10">
       <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <Label className="mb-3">Design feedback</Label>
@@ -326,6 +326,15 @@ function FeedbackBoard() {
   );
 }
 
+const FLOOR_PARTS = [
+  ["reel", "Demo reel"],
+  ["websites", "Websites"],
+  ["ads", "Reels"],
+  ["grading", "Color grading"],
+  ["qa", "QA log"],
+  ["feedback", "Feedback"],
+] as const;
+
 export default function Works() {
   return (
     <section id="works" aria-labelledby="works-title" className="relative bg-ink py-20 md:py-24">
@@ -338,6 +347,18 @@ export default function Works() {
           accent="works"
           intro="What I made during the OJT, what I personally did on each piece, and who I made it with."
         />
+        {/* Floor 04 is long: jump straight to any part of it. One swipeable row on phones. */}
+        <nav aria-label="On this floor" className="-mx-6 mb-10 flex gap-2 overflow-x-auto px-6 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+          {FLOOR_PARTS.map(([id, label]) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-line px-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted no-underline transition-colors duration-150 hover:border-gold hover:text-gold-hi sm:min-h-9"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
         <Reveal>
           <ScreeningRoom />
         </Reveal>
