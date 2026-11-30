@@ -2,7 +2,7 @@
 // and 07 Framed & Earned (certifications).
 import { motion, useReducedMotion, useTransform } from "framer-motion";
 import { Award } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { T } from "@/components/tbd";
 import { str } from "@/content/tbd";
 import { certifications } from "@/content/profile";
@@ -12,37 +12,133 @@ import Skyline from "./Skyline";
 import TowerB from "./TowerB";
 import { Reveal, useProgress } from "../lib/motion";
 
-export function Reflections() {
+// The sticky notes' tilt and place on the monitor (left/top in % of the scene).
+const NOTES = [
+  { x: 3, y: 10, r: -6 },
+  { x: 74, y: 8, r: 5 },
+  { x: 2, y: 47, r: 4 },
+  { x: 76, y: 45, r: -4 },
+];
+
+/**
+ * Late at night at the desk: the window and the city, a lamp's glow, a mug, and the monitor with "afterthoughts.txt" open.
+ * The four prompts are sticky notes on the monitor; the one being read lifts off it. Tap a note to jump to it.
+ */
+function Desk({ active, onPick }: { active: number; onPick: (i: number) => void }) {
+  const current = reflections[active] ?? reflections[0];
   return (
-    <Floor id="reflections" className="overflow-hidden bg-panel">
-      {/* The boardroom window: the city at night behind the glass. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[60vh] opacity-40 [mask-image:linear-gradient(180deg,#000,transparent)]">
-        <Skyline className="absolute bottom-0 h-1/2 w-full" />
-        <div className="absolute inset-0 bg-[repeating-linear-gradient(90deg,transparent_0_calc(25%-1px),rgb(201_161_74/0.25)_calc(25%-1px)_25%)]" />
+    <div className="relative mx-auto aspect-[5/4] w-full max-w-[34rem] overflow-hidden rounded-[10px] border border-hair bg-[#0d0d10] shadow-2xl shadow-black/60">
+      {/* The window: the city at night behind gold mullions */}
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[64%] bg-[linear-gradient(180deg,#07080b,#121218)]">
+        <Skyline className="absolute bottom-0 h-[58%] w-full opacity-70" />
+        <div className="absolute inset-0 bg-[repeating-linear-gradient(90deg,transparent_0_calc(33.33%-1px),rgb(201_161_74/0.3)_calc(33.33%-1px)_33.33%)]" />
+        <div className="absolute inset-x-0 top-[46%] h-px bg-gold/25" />
       </div>
+      {/* The desk, and the warm pool from a lamp just out of frame */}
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[36%] border-t border-gold/40 bg-[linear-gradient(180deg,#1c1710,#0f0d0a)]" />
+      <div aria-hidden="true" className="absolute bottom-[4%] left-[2%] h-[34%] w-[46%] bg-[radial-gradient(closest-side,rgb(241_220_154/0.22),transparent)]" />
+      {/* Mug */}
+      <svg aria-hidden="true" viewBox="0 0 40 40" className="absolute bottom-[14%] right-[8%] h-[11%] w-auto">
+        <rect x="4" y="10" width="24" height="26" rx="3" fill="#f6f3ec" />
+        <path d="M28 16h4a5 5 0 0 1 0 10h-4" fill="none" stroke="#f6f3ec" strokeWidth="3" />
+        <path d="M12 6c0-3 3-3 3-6M19 6c0-3 3-3 3-6" fill="none" stroke="#f6f3ec" strokeOpacity=".35" strokeWidth="1.5" />
+      </svg>
+      {/* Monitor */}
+      <div className="absolute left-1/2 top-[14%] w-[58%] -translate-x-1/2">
+        <div className="rounded-[6px] border border-white/10 bg-[#1a1a1f] p-[3%] shadow-xl shadow-black/60">
+          <div className="aspect-[16/10] overflow-hidden rounded-[3px] bg-[#0b0b0e] px-[6%] py-[5%]">
+            <p className="font-mono text-[clamp(7px,1.6vw,10px)] text-dim">afterthoughts.txt</p>
+            <p key={active} className="accent mt-[4%] text-[clamp(13px,2.8vw,19px)] leading-tight">
+              {current?.prompt}
+              <span aria-hidden="true" className="blink ml-0.5 inline-block h-[0.9em] w-[2px] translate-y-[0.12em] bg-gold-hi" />
+            </p>
+            <div aria-hidden="true" className="mt-[5%] grid gap-[6%]">
+              {[92, 78, 85, 60].map((w, i) => (
+                <span key={i} className="block h-[3px] rounded-full bg-white/10" style={{ width: `${w}%` }} />
+              ))}
+            </div>
+          </div>
+        </div>
+        <div aria-hidden="true" className="mx-auto h-3 w-[14%] bg-[#141418]" />
+        <div aria-hidden="true" className="mx-auto h-1.5 w-[30%] rounded-full bg-[#141418]" />
+      </div>
+      {/* The sticky notes */}
+      {reflections.map((r, i) => {
+        const n = NOTES[i]!;
+        const on = i === active;
+        return (
+          <button
+            key={r.prompt}
+            type="button"
+            onClick={() => onPick(i)}
+            aria-current={on ? "step" : undefined}
+            className={`absolute w-[24%] cursor-pointer p-[1.6%] text-left shadow-lg transition-[transform,opacity,box-shadow] duration-300 ${
+              on ? "z-10 bg-[#f6e7a8] opacity-100 shadow-black/50" : "bg-[#e9dca0] opacity-75 shadow-black/30 hover:opacity-100"
+            }`}
+            style={{ left: `${n.x}%`, top: `${n.y}%`, transform: `rotate(${n.r}deg) ${on ? "translateY(-6px) scale(1.07)" : ""}` }}
+          >
+            <span className="block font-mono text-[clamp(7px,1.4vw,9px)] tabular-nums text-black/45">{String(i + 1).padStart(2, "0")}</span>
+            <span className="block font-serif text-[clamp(10px,2.1vw,14px)] italic leading-tight text-[#2b2414]">{r.prompt}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function Reflections() {
+  const [active, setActive] = useState(0);
+  const items = useRef<(HTMLLIElement | null)[]>([]);
+  // Which reflection is being read: the one crossing the middle of the screen (an observer, not a scroll handler).
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.i));
+      },
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    items.current.forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  const pick = (i: number) => items.current[i]?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+  return (
+    <Floor id="reflections" className="overflow-x-clip bg-panel">
       <FloorHeader
         id="reflections"
         n="05"
         place="Afterthoughts"
         title="Reflections"
-        intro="Looking back on the OJT after hours, by the window: what I learned and where it points me next."
+        intro="Looking back on the OJT after hours, at my desk by the window: what I learned and where it points me next."
       />
-      <ol className="grid gap-20 md:gap-28">
-        {reflections.map((r, i) => (
-          <li key={r.prompt} className="grid gap-6 md:grid-cols-[minmax(0,0.42fr)_minmax(0,1fr)] md:gap-14">
-            <div className="md:sticky md:top-32 md:self-start">
-              <p className="font-mono text-xs tabular-nums text-gold">{String(i + 1).padStart(2, "0")} / {String(reflections.length).padStart(2, "0")}</p>
+      <div className="grid gap-14 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-14 lg:gap-20">
+        <div className="md:sticky md:top-28 md:self-start">
+          <Desk active={active} onPick={pick} />
+        </div>
+        <ol className="grid gap-20 md:gap-[28svh] md:py-[6svh]">
+          {reflections.map((r, i) => (
+            <li
+              key={r.prompt}
+              ref={(el) => {
+                items.current[i] = el;
+              }}
+              data-i={i}
+              className="scroll-mt-28"
+            >
+              <p className="font-mono text-xs tabular-nums text-gold">
+                {String(i + 1).padStart(2, "0")} / {String(reflections.length).padStart(2, "0")}
+              </p>
               <h3 className="accent mt-2 text-[clamp(1.9rem,3.2vw,2.8rem)] leading-tight">{r.prompt}</h3>
-            </div>
-            <div data-tbd={typeof r.answer === "string" ? undefined : r.answer.note}>
-              <ScrollWords
-                text={str(r.answer) || "(answer to come)"}
-                className="font-display text-[clamp(1.5rem,2.8vw,2.4rem)] font-semibold leading-[1.22] tracking-tight"
-              />
-            </div>
-          </li>
-        ))}
-      </ol>
+              <div className="mt-5" data-tbd={typeof r.answer === "string" ? undefined : r.answer.note}>
+                <ScrollWords
+                  text={str(r.answer) || "(answer to come)"}
+                  className="font-display text-[clamp(1.4rem,2.4vw,2.1rem)] font-semibold leading-[1.24] tracking-tight"
+                />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
     </Floor>
   );
 }
