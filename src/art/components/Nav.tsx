@@ -39,7 +39,7 @@ function FloorPlan({ onGo }: { onGo: (id: RoomId) => void }) {
           >
             <span className="font-mono text-[10px] tabular-nums text-dim">{String(i).padStart(2, "0")}</span>
             <span className="display mt-1 block text-lg leading-tight group-hover:text-lilac-hi sm:text-xl">{r.name}</span>
-            {on && <span className="hand absolute bottom-1.5 right-2.5 text-lg">you are here</span>}
+            {on && <span className="hand absolute right-2.5 top-1.5 text-base leading-none sm:text-lg">you are here</span>}
           </button>
         );
       })}

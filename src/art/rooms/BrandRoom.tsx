@@ -42,15 +42,20 @@ function LogoTile({ work, reveal, onOpen }: { work: Work; reveal: boolean; onOpe
               className={`absolute -translate-x-1/2 -translate-y-1/2 transition-[opacity,scale] duration-300 ${reveal ? "scale-100 opacity-100" : "scale-50 opacity-0"}`}
               style={{ left: `${m.x}%`, top: `${m.y}%` }}
             >
-              <span className="grid size-9 place-items-center rounded-full border-2 border-lilac bg-night/80 font-display text-lg font-bold text-lilac-hi sm:size-11 sm:text-xl">
+              <span className="grid size-7 place-items-center rounded-full border-2 border-lilac bg-night/85 font-display text-sm font-bold text-lilac-hi shadow-[0_0_0_3px_rgb(12_11_16/0.5)] sm:size-8 sm:text-base">
                 {m.letter}
               </span>
-              <span className="hand absolute left-1/2 top-full mt-0.5 -translate-x-1/2 whitespace-nowrap text-base sm:text-lg">{m.note}</span>
             </span>
           ))}
         </span>
       </button>
-      <figcaption className="mt-5">
+      {/* What the marks spell, in the guide's handwriting */}
+      {marks && (
+        <p aria-hidden={!reveal} className={`hand mt-3 min-h-[1.6rem] text-lg leading-tight transition-opacity duration-300 ${reveal ? "opacity-100" : "opacity-0"}`}>
+          {marks.map((m) => `${m.letter} = ${m.note}`).join(" · ")}
+        </p>
+      )}
+      <figcaption className={marks ? "mt-2" : "mt-5"}>
         <Label work={work} />
       </figcaption>
     </figure>
