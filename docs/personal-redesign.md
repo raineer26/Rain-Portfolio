@@ -38,8 +38,8 @@ personal rather than corporate. Built on the earlier "Gallery" direction (direct
 ## Code
 
 New code lives in `src/art/` (the old components in `src/components` and `src/pages` are left untouched and unused).
-`src/main.tsx` mounts `src/art/App.tsx`. Data is in `src/art/data.ts` (ported from the old inline arrays, with unique
-ids). Styles: `src/art/art.css` (Tailwind scans only `src/art`, so OJT classes no longer leak into this bundle).
+`src/main.tsx` mounts `src/art/App.tsx`. The works are in `src/art/catalog.ts` (ported from the old inline arrays, with
+unique ids); facts about the artist and the room list in `src/art/site.ts`. Web-sized artwork: `npm run art:images`. Styles: `src/art/art.css` (Tailwind scans only `src/art`, so OJT classes no longer leak into this bundle).
 
 ## Progress
 
