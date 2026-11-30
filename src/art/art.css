@@ -152,6 +152,13 @@ img { max-width: 100%; }
   .lift:hover { transform: translateY(-4px); }
 }
 
+/* A gallery wall: picture rail near the top, a darker wainscot panel along the bottom. */
+.wall {
+  background:
+    linear-gradient(180deg, transparent 0 7%, rgb(242 236 225 / 0.06) 7% calc(7% + 1px), transparent calc(7% + 1px)),
+    linear-gradient(0deg, rgb(0 0 0 / 0.28) 0 15%, rgb(242 236 225 / 0.07) 15% calc(15% + 1px), transparent calc(15% + 1px));
+}
+
 /* Rain on the glass at the entrance: two layers of streaks drifting down (transform only). */
 .rain { position: absolute; inset: -20% 0 0; overflow: hidden; pointer-events: none; }
 .rain::before, .rain::after {
