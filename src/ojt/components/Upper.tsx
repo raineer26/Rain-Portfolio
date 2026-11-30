@@ -77,7 +77,7 @@ function Desk({ active, onPick }: { active: number; onPick: (i: number) => void 
             }`}
             style={{ left: `${n.x}%`, top: `${n.y}%`, transform: `rotate(${n.r}deg) ${on ? "translateY(-6px) scale(1.07)" : ""}` }}
           >
-            <span className="block font-mono text-[clamp(7px,1.4vw,9px)] tabular-nums text-black/45">{String(i + 1).padStart(2, "0")}</span>
+            <span className="block font-mono text-[clamp(7px,1.4vw,9px)] tabular-nums text-black/60">{String(i + 1).padStart(2, "0")}</span>
             <span className="block font-serif text-[clamp(10px,2.1vw,14px)] italic leading-tight text-[#2b2414]">{r.prompt}</span>
           </button>
         );

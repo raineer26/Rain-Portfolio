@@ -11,7 +11,7 @@
   --color-wall-2: #221e2b;
   --color-cream: #f2ece1;
   --color-muted: #aba4b5;
-  --color-dim: #7b7484;
+  --color-dim: #8a8494; /* 5:1 on the hall walls, for small labels */
   --color-lilac: oklch(0.785 0.115 274);
   --color-lilac-hi: oklch(0.89 0.065 274);
   --color-lilac-lo: oklch(0.58 0.17 274);

@@ -264,7 +264,7 @@ function TimeCard({ aside }: { aside: ReactNode }) {
                       <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-gold-lo">
                         <T value={t.when} />
                       </p>
-                      <p className="font-mono text-[10px] tabular-nums tracking-[0.14em] text-ink/45">
+                      <p className="font-mono text-[10px] tabular-nums tracking-[0.14em] text-ink/60">
                         {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
                       </p>
                     </div>
@@ -272,7 +272,7 @@ function TimeCard({ aside }: { aside: ReactNode }) {
                       <T value={t.what} />
                     </p>
                     <div className="mt-auto flex items-end justify-between gap-4 pt-4">
-                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/45">{last ? "Signed off" : "Tear along the line"}</p>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/60">{last ? "Signed off" : "Tear along the line"}</p>
                       <motion.span
                         aria-hidden="true"
                         initial={reduce ? false : { opacity: 0, scale: 1.9 }}
@@ -281,8 +281,8 @@ function TimeCard({ aside }: { aside: ReactNode }) {
                         style={{ rotate: last ? -8 : (active % 2 ? 7 : -9) }}
                         className={
                           last
-                            ? "rounded-[4px] border-[3px] border-double border-gold-lo/85 px-3 py-1.5 font-mono text-sm font-bold uppercase tracking-[0.22em] text-gold-lo/90"
-                            : "grid size-14 place-items-center rounded-full border-2 border-gold-lo/80 text-center font-mono text-[10px] font-bold uppercase leading-tight tracking-[0.08em] text-gold-lo/90"
+                            ? "rounded-[4px] border-[3px] border-double border-[#6f4f17]/85 px-3 py-1.5 font-mono text-sm font-bold uppercase tracking-[0.22em] text-[#6f4f17]"
+                            : "grid size-14 place-items-center rounded-full border-2 border-[#6f4f17]/80 text-center font-mono text-[10px] font-bold uppercase leading-tight tracking-[0.08em] text-[#6f4f17]"
                         }
                       >
                         {last ? "Complete" : <span>✓<br />Done</span>}

@@ -296,7 +296,7 @@ function Note({ kind, note, i }: { kind: string; note: Text; i: number }) {
       className="relative rounded-sm bg-[#f3ead2] p-5 pt-7 text-ink shadow-lg shadow-black/40"
     >
       <span aria-hidden="true" className="absolute left-1/2 top-2 size-3 -translate-x-1/2 rounded-full bg-gold-lo shadow" />
-      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-gold-lo">{kind}</p>
+      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6f4f17]">{kind}</p>
       <p className="mt-2 font-serif text-xl italic leading-snug">
         <T value={note} />
       </p>
