@@ -1,13 +1,15 @@
 // Floor 03 · Role Call: the OJT experience. The company ID badge swings on its lanyard with your scroll speed,
 // the hours count up, the weeks draw along a line, and each role sits behind an office door that swings open.
-import { animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
+import { animate, AnimatePresence, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
 import { Bug, Clapperboard, CodeXml, ConciergeBell, MessagesSquare, PenTool } from "lucide-react";
-import { useEffect, useRef, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { T } from "@/components/tbd";
 import { str, type Text } from "@/content/tbd";
 import { idCard, internship, roles, timeline, type Role } from "@/content/ojt";
+import { profile } from "@/content/profile";
 import { Floor, FloorHeader, Label } from "./kit";
 import { Reveal, useProgress } from "../lib/motion";
+import { scrollToY } from "../lib/scroll";
 
 const ICONS: Record<Role["icon"], ComponentType<{ className?: string; strokeWidth?: number }>> = {
   code: CodeXml,
@@ -51,7 +53,7 @@ function Badge() {
   const glare = useTransform(rotate, [-10, 10], ["-35%", "35%"]);
 
   return (
-    <div ref={ref} className="relative mx-auto w-[min(290px,70vw)] select-none">
+    <div ref={ref} className="relative mx-auto w-[min(290px,54vw)] select-none">
       <motion.div
         drag={reduce ? false : "x"}
         dragConstraints={{ left: 0, right: 0 }}
@@ -136,36 +138,139 @@ function Hours() {
   );
 }
 
-function Timeline() {
-  const ref = useRef<HTMLOListElement>(null);
+// A page torn off the pad: it swings away from the perforation and drops.
+const TORN = { rotate: -14, x: -48, y: 36, opacity: 0 };
+const PAGE = {
+  enter: (dir: number) => (dir > 0 ? { opacity: 1, zIndex: 1 } : { ...TORN, zIndex: 2 }),
+  rest: { rotate: 0, x: 0, y: 0, opacity: 1, transition: { duration: 0.45, ease: [0.2, 0.8, 0.2, 1] as const } },
+  exit: (dir: number) =>
+    dir > 0
+      ? { ...TORN, zIndex: 2, transition: { duration: 0.5, ease: [0.5, 0, 0.75, 0] as const } }
+      : { opacity: 1, zIndex: 1, transition: { duration: 0.45 } },
+};
+
+/**
+ * The weeks as a tear-off pad of time cards, one week group per page. Scrolling tears the top page off to reveal
+ * the next (scrolling back puts it back); the numbered tabs underneath ride the page to any week group.
+ * The pad stays put on screen while it tears, so the whole timeline takes up one card's worth of space.
+ */
+function TimeCard() {
+  const n = timeline.length;
   const reduce = useReducedMotion();
-  const p = useProgress(ref, ["start 0.85", "end 0.55"]);
-  const draw = useTransform(p, [0, 1], [0, 1]);
+  const ref = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const [dir, setDir] = useState(1);
+  const current = useRef(0);
+  const go = (i: number) => {
+    if (i === current.current) return;
+    setDir(i > current.current ? 1 : -1);
+    current.current = i;
+    setActive(i);
+  };
+  const p = useProgress(ref, ["start 0.18", "end 0.85"]);
+  useMotionValueEvent(p, "change", (v) => {
+    if (!reduce) go(Math.min(n - 1, Math.max(0, Math.floor(v * n))));
+  });
+  // A tab scrolls the page to that week group's stretch, so the pad tears through to it (or straight there).
+  const show = (i: number) => {
+    const el = ref.current;
+    if (!el || reduce) return go(i);
+    const top = el.getBoundingClientRect().top + scrollY;
+    const y0 = top - 0.18 * innerHeight;
+    const y1 = top + el.offsetHeight - 0.85 * innerHeight;
+    scrollToY(y0 + ((i + 0.5) / n) * (y1 - y0));
+  };
+  const t = timeline[active]!;
+  const last = active === n - 1;
+
   return (
-    <ol ref={ref} className="relative grid gap-8 pl-8 md:grid-cols-6 md:gap-4 md:pl-0 md:pt-10">
-      <span aria-hidden="true" className="absolute bottom-0 left-[7px] top-0 w-px bg-hair md:inset-x-0 md:bottom-auto md:top-[15px] md:h-px md:w-auto" />
-      <motion.span
-        aria-hidden="true"
-        style={reduce ? undefined : { scaleY: draw }}
-        className="absolute bottom-0 left-[7px] top-0 w-px origin-top bg-gold md:hidden"
-      />
-      <motion.span
-        aria-hidden="true"
-        style={reduce ? undefined : { scaleX: draw }}
-        className="absolute inset-x-0 top-[15px] hidden h-px origin-left bg-gold md:block"
-      />
-      {timeline.map((t, i) => (
-        <Reveal as="li" key={i} delay={i * 0.06} y={16} className="relative">
-          <span aria-hidden="true" className="absolute -left-8 top-1 size-[15px] rounded-full border-2 border-gold bg-ink md:-top-[31px] md:left-0" />
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-gold">
-            <T value={t.when} />
-          </p>
-          <p className="mt-2 text-[15px] leading-snug text-muted">
-            <T value={t.what} />
-          </p>
-        </Reveal>
-      ))}
-    </ol>
+    <div ref={ref} style={reduce ? undefined : { height: `${n * 28 + 62}svh` }}>
+      <div className={reduce ? undefined : "sticky top-[18svh]"}>
+        {/* Its own stacking layer, so the pages peeking out underneath stay above the floor's background. */}
+        <div className="relative z-0">
+          {/* The pages still to come, peeking out under the top one */}
+          {Array.from({ length: Math.min(3, n - active - 1) }, (_, k) => (
+            <span
+              key={k}
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 top-12 rounded-b-[3px] bg-[#e6dfcb] shadow-lg shadow-black/40"
+              style={{ transform: `translateY(${(k + 1) * 5}px)`, zIndex: -1 - k }}
+            />
+          ))}
+          {/* The pad's binding */}
+          <div className="relative z-10 flex items-center justify-between gap-4 rounded-t-[3px] bg-[#1b1813] px-5 py-3 text-paper sm:px-6">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Time card · OJT 2026</p>
+              <p className="mt-0.5 font-display text-base font-bold tracking-tight">{profile.name}</p>
+            </div>
+            <p className="text-right font-mono text-[10px] uppercase leading-relaxed tracking-[0.14em] text-muted">
+              {internship.department}
+              <br />
+              {internship.hours} hours
+            </p>
+          </div>
+          <div className="grid" aria-live="polite">
+            <AnimatePresence initial={false} custom={dir}>
+              <motion.div
+                key={active}
+                custom={dir}
+                variants={reduce ? undefined : PAGE}
+                initial="enter"
+                animate="rest"
+                exit="exit"
+                style={{ transformOrigin: "100% 0%" }}
+                className="relative flex min-h-[13.5rem] flex-col rounded-b-[3px] border-t-2 border-dashed border-ink/20 bg-[#f3eddd] px-5 pb-5 pt-4 text-ink shadow-2xl shadow-black/60 [grid-area:1/1] sm:px-6"
+              >
+                <div className="flex items-baseline justify-between gap-4">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-gold-lo">
+                    <T value={t.when} />
+                  </p>
+                  <p className="font-mono text-[10px] tabular-nums tracking-[0.14em] text-ink/45">
+                    {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+                  </p>
+                </div>
+                <p className="mt-3 max-w-md font-display text-[clamp(1.25rem,2vw,1.6rem)] font-semibold leading-snug tracking-tight">
+                  <T value={t.what} />
+                </p>
+                <div className="mt-auto flex items-end justify-between gap-4 pt-4">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/45">{last ? "Signed off" : "Tear along the line"}</p>
+                  <motion.span
+                    aria-hidden="true"
+                    initial={reduce ? false : { opacity: 0, scale: 1.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.2, ease: [0.35, 0, 0.2, 1], delay: 0.3 }}
+                    style={{ rotate: last ? -8 : (active % 2 ? 7 : -9) }}
+                    className={
+                      last
+                        ? "rounded-[4px] border-[3px] border-double border-gold-lo/85 px-3 py-1.5 font-mono text-sm font-bold uppercase tracking-[0.22em] text-gold-lo/90"
+                        : "grid size-14 place-items-center rounded-full border-2 border-gold-lo/80 text-center font-mono text-[10px] font-bold uppercase leading-tight tracking-[0.08em] text-gold-lo/90"
+                    }
+                  >
+                    {last ? "Complete" : <span>✓<br />Done</span>}
+                  </motion.span>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+        {/* Every week group, one tap away */}
+        <div className="mt-6 flex flex-wrap items-center gap-1 sm:gap-1.5">
+          <span className="mr-2 font-mono text-[10px] uppercase tracking-[0.16em] text-dim">Weeks</span>
+          {timeline.map((w, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => show(i)}
+              aria-pressed={i === active}
+              aria-label={`Show ${str(w.when) || `week group ${i + 1}`}`}
+              className={`grid size-11 place-items-center rounded-full border font-mono text-[11px] sm:size-8 tabular-nums transition-colors duration-150 ${i === active ? "border-gold-hi bg-gold/20 text-gold-hi" : "border-white/15 text-muted hover:border-gold hover:text-gold-hi"}`}
+            >
+              {i + 1}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -203,8 +308,9 @@ function RoleDoor({ role, i }: { role: Role; i: number }) {
 
 export default function Experience() {
   const duration: Text = `${internship.start} to ${str(internship.end) || "present"}`;
+  // overflow-x-clip: a torn time-card page swings past the screen edge on its way out; it must not widen the page.
   return (
-    <Floor id="experience" className="bg-ink">
+    <Floor id="experience" className="bg-ink overflow-x-clip">
       <FloorHeader
         id="experience"
         n="03"
@@ -233,8 +339,8 @@ export default function Experience() {
         </div>
       </div>
 
-      <div className="mt-28 grid gap-12 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:items-end">
-        <div>
+      <div className="mt-28 grid gap-12 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:items-start">
+        <div className="lg:sticky lg:top-32">
           <p className="display text-[clamp(5rem,14vw,11rem)] text-gold-hi">
             <Hours />
           </p>
@@ -242,7 +348,7 @@ export default function Experience() {
         </div>
         <div>
           <Label>The weeks, in order</Label>
-          <Timeline />
+          <TimeCard />
         </div>
       </div>
 

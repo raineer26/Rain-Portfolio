@@ -206,6 +206,8 @@ function Track() {
             <TrackSlide key={project.name} project={project} i={i} n={n} p={slideP} />
           ))}
         </motion.ul>
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-[6vw] bg-linear-to-r from-ink to-transparent" />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-[12vw] bg-linear-to-l from-ink via-ink/80 to-transparent" />
       </div>
     </div>
   );

@@ -14,6 +14,7 @@ export const permissions: Record<string, Tbd> = {
   consentBea: tbd("Ma'am Bea's consent (ad 3)"),
   consentMark: tbd("Sir Mark's consent (color-graded photos)"),
   idCard: tbd("OK to show your company ID? It carries the company logo (QR code and signature are already blurred)"),
+  portrait: tbd("OK to show the floor 01 portrait? It was taken inside the office (cropped so the company sign and unit number don't show)"),
 };
 
 /** Company ID, with the QR code and signature blurred (made from Downloads/rosado id.png). */
@@ -325,10 +326,14 @@ export const permissionNotice: Text = tbd(
 export const credits = [
   "Typefaces: Bricolage Grotesque, Instrument Serif, Geist and Geist Mono (SIL Open Font License), self-hosted via Fontsource",
   "Built with React, Vite, Tailwind CSS, Framer Motion, Lenis and Radix UI. Icons: Lucide (ISC License)",
-  "Liquid-glass controls: quickLiquid by Amarnath (MIT License). Sound effects synthesised in the browser",
+  "Liquid-glass buttons: quickLiquid by Amarnath (MIT License)",
 ];
 
 export const callingCardPhoto = "/ojt/photo-card.webp";
+
+/** Floor 01 portrait: a mirror shot in the office, cropped to leave out the company sign and unit number (see permissions.portrait).
+ *  Kept out of git until the company says it can be shown. */
+export const portraitPhoto = "/ojt/portrait.webp";
 
 export const heroLede: Text = draft(
   "486 hours inside a real estate and virtual office group: four websites redesigned, systems tested, four marketing ads on camera, and a few shifts at the front desk.",

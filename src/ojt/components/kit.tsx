@@ -14,7 +14,7 @@ export function Floor({
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={cn("relative py-24 md:py-32", className)}>
+    <section id={id} aria-labelledby={`${id}-title`} className={cn("relative py-20 md:py-24", className)}>
       <div className="container-x">{children}</div>
     </section>
   );
@@ -49,12 +49,12 @@ export function FloorHeader({
   const moving = useLayerWhile(p);
 
   return (
-    <div ref={ref} className="relative mb-14 md:mb-20">
-      <div className="relative overflow-hidden border-y border-line py-10 md:py-14">
+    <div ref={ref} className="relative mb-10 md:mb-12">
+      <div className="relative overflow-hidden border-y border-line py-8 md:py-10">
         <motion.span
           aria-hidden="true"
           style={reduce ? undefined : { y: numY, willChange: moving }}
-          className="pointer-events-none absolute -top-4 right-0 select-none font-display text-[clamp(7rem,20vw,17rem)] font-extrabold leading-none tracking-tighter text-transparent [-webkit-text-stroke:1px_rgb(201_161_74/0.3)]"
+          className="pointer-events-none absolute -top-4 right-0 select-none font-display text-[clamp(6rem,16vw,13rem)] font-extrabold leading-none tracking-tighter text-transparent [-webkit-text-stroke:1px_rgb(201_161_74/0.3)]"
         >
           {n}
         </motion.span>
@@ -63,7 +63,7 @@ export function FloorHeader({
             <p className="eyebrow">
               Floor {n} · {place}
             </p>
-            <h2 id={`${id}-title`} tabIndex={-1} className="display mt-4 text-[clamp(2.7rem,6.6vw,5.8rem)] outline-none">
+            <h2 id={`${id}-title`} tabIndex={-1} className="display mt-3 text-[clamp(2.5rem,5.4vw,4.75rem)] outline-none">
               {title}
               {accent && (
                 <>
@@ -73,7 +73,7 @@ export function FloorHeader({
               )}
             </h2>
           </div>
-          {intro && <p className="max-w-sm text-muted md:pb-2">{intro}</p>}
+          {intro && <p className="max-w-sm text-[15px] text-muted md:pb-2 md:text-base">{intro}</p>}
         </div>
         {!reduce && (
           <>
@@ -211,11 +211,13 @@ export function Marquee({ items, reverse = false, duration = 45 }: { items: stri
     </ul>
   );
   return (
-    <div ref={ref} className="marquee overflow-hidden" data-paused={!inView}>
+    <div ref={ref} className="marquee relative overflow-hidden" data-paused={!inView}>
       <div className="marquee-track flex w-max" data-reverse={reverse} style={{ ["--dur" as string]: `${duration}s` }}>
         {row(false)}
         {row(true)}
       </div>
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-linear-to-r from-ink to-transparent md:w-28" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-linear-to-l from-ink to-transparent md:w-28" />
     </div>
   );
 }

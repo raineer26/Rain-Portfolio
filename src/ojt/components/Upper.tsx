@@ -10,6 +10,7 @@ import { reflections } from "@/content/ojt";
 import { mainPortfolioUrl, personalProjects } from "@/content/personal";
 import { Floor, FloorHeader, ScrollWords } from "./kit";
 import Skyline from "./Skyline";
+import TowerB from "./TowerB";
 import { EASE, Reveal, useProgress } from "../lib/motion";
 import { BtnGlass } from "./Glass";
 
@@ -56,10 +57,10 @@ function Skybridge() {
   const car = useTransform(p, [0, 1], ["0%", "100%"]);
   const fill = useTransform(p, [0, 1], [0, 1]);
   return (
-    <div ref={ref} aria-hidden="true" className="mb-16 md:mb-20">
+    <div ref={ref} aria-hidden="true" className="mb-5 md:mb-6">
       <div className="flex items-center gap-4">
         <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">Tower A · Office</span>
-        <div className="relative h-14 flex-1 overflow-hidden">
+        <div className="relative h-10 flex-1 overflow-hidden">
           <div className="absolute inset-x-0 top-1/2 h-8 -translate-y-1/2 rounded-sm border-y border-gold/40 bg-[repeating-linear-gradient(90deg,rgb(201_161_74/0.12)_0_2px,transparent_2px_34px)]" />
           <motion.div style={reduce ? { scaleX: 1 } : { scaleX: fill }} className="absolute inset-x-0 top-1/2 h-px origin-left bg-gold" />
           <div className="absolute inset-y-0 left-0 right-10">
@@ -74,32 +75,6 @@ function Skybridge() {
   );
 }
 
-function ProjectCard({ p, i }: { p: (typeof personalProjects)[number]; i: number }) {
-  const reduce = useReducedMotion();
-  return (
-    <li>
-      <a href={mainPortfolioUrl} className="group card-lift block h-full overflow-hidden rounded-lg border border-line bg-panel no-underline">
-        {/* The picture opens like a pair of doors as it scrolls in. */}
-        <motion.div
-          initial={reduce ? false : { clipPath: "inset(0 50% 0 50%)" }}
-          whileInView={{ clipPath: "inset(0 0% 0 0%)" }}
-          viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-          transition={{ duration: 1.1, ease: EASE, delay: (i % 3) * 0.08 }}
-          className="aspect-[4/3] overflow-hidden bg-panel-2"
-        >
-          <img src={p.image} alt={p.title} loading="lazy" className="zoom-img size-full object-cover" />
-        </motion.div>
-        <div className="p-5">
-          <p className="eyebrow text-[10px]">{p.kind}</p>
-          <h3 className="mt-2 font-display text-xl font-bold tracking-tight text-paper group-hover:text-gold-hi">{p.title}</h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted">{p.blurb}</p>
-        </div>
-        <span className="sr-only"> (opens the full portfolio)</span>
-      </a>
-    </li>
-  );
-}
-
 export function Projects() {
   return (
     <Floor id="projects" className="bg-ink">
@@ -109,19 +84,10 @@ export function Projects() {
         place="Off the Clock"
         title="Personal"
         accent="projects"
-        intro="Across the skybridge is my own studio: illustration, branding and packaging from outside the OJT."
+        intro="Across the skybridge, Tower B: my own work from outside the OJT. Every lit window is a project."
       />
       <Skybridge />
-      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {personalProjects.map((p, i) => (
-          <ProjectCard key={p.title} p={p} i={i} />
-        ))}
-      </ul>
-      <div className="mt-12 flex justify-center">
-        <a className="btn btn-gold" href={mainPortfolioUrl}><BtnGlass gold />
-          See the full portfolio <span aria-hidden="true">→</span>
-        </a>
-      </div>
+      <TowerB />
     </Floor>
   );
 }
@@ -157,7 +123,7 @@ export function Certifications() {
               whileInView={{ opacity: [0, 1, 0.35, 1] }}
               viewport={{ once: true, margin: "0px 0px -15% 0px" }}
               transition={{ duration: 0.7, times: [0, 0.25, 0.45, 1], delay: reduce ? 0 : 0.55 + i * 0.12 }}
-              className="pointer-events-none absolute -inset-x-[14%] -top-32 bottom-[-12%] [clip-path:polygon(46%_0,54%_0,100%_100%,0_100%)] bg-[linear-gradient(180deg,transparent,rgb(241_220_154/0.2)_28%,rgb(241_220_154/0.06)_70%,transparent)]"
+              className="pointer-events-none absolute -inset-x-[14%] -top-32 bottom-[-12%] bg-[conic-gradient(from_158deg_at_50%_0%,transparent_0deg,rgb(241_220_154/0.08)_12deg,rgb(241_220_154/0.13)_22deg,rgb(241_220_154/0.08)_32deg,transparent_44deg)] [mask-image:linear-gradient(180deg,transparent,#000_22%,#000_60%,transparent)]"
             />
             {/* Nail and hanging wire */}
             <span aria-hidden="true" className="absolute -top-8 left-1/2 size-2.5 -translate-x-1/2 rounded-full bg-gold-hi shadow" />

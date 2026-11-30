@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { T } from "@/components/tbd";
 import { str } from "@/content/tbd";
 import { competencies, experience, profile, tools } from "@/content/profile";
-import { callingCardPhoto, roles } from "@/content/ojt";
+import { portraitPhoto, roles } from "@/content/ojt";
 import { Flap, Floor, FloorHeader, Label, Marquee, ScrollWords } from "./kit";
 import { Reveal, useLayerWhile, useProgress } from "../lib/motion";
 import { BtnGlass } from "./Glass";
@@ -17,14 +17,14 @@ function Portrait() {
   const y = useTransform(p, [0, 1], ["-7%", "7%"]);
   const moving = useLayerWhile(p);
   return (
-    <div ref={ref} className="relative mx-auto w-full max-w-[380px]">
+    <div ref={ref} className="relative mx-auto w-full max-w-[min(380px,64vw)] lg:max-w-[380px]">
       <div className="rounded-t-full bg-linear-to-b from-gold-hi via-gold to-gold-lo p-[3px]">
         <div className="relative aspect-[4/5] overflow-hidden rounded-t-full bg-panel-2">
           <motion.img
-            src={callingCardPhoto}
+            src={portraitPhoto}
             alt={`Portrait of ${profile.name}`}
-            width={582}
-            height={720}
+            width={760}
+            height={950}
             loading="lazy"
             style={reduce ? undefined : { y, scale: 1.16, willChange: moving }}
             className="absolute inset-0 size-full object-cover object-top"

@@ -43,6 +43,12 @@ export function scrollToId(id: string) {
   else el.scrollIntoView({ behavior: "instant" });
 }
 
+/** Scroll to a position on the page: a short smooth ride, or instant with reduced motion. */
+export function scrollToY(y: number) {
+  if (lenis && !reducedMotion()) lenis.scrollTo(y, { duration: 0.9 });
+  else window.scrollTo({ top: y, behavior: reducedMotion() ? "instant" : "smooth" });
+}
+
 /**
  * Straight back to the entrance in one jump (a smooth ride would replay every floor in reverse),
  * then hand keyboard and screen-reader focus to the page title.
