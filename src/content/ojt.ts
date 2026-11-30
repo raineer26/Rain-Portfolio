@@ -1,10 +1,17 @@
-// OJT portfolio content. Answers come from the "COMPANY PORTFOLIO CONTENT" questionnaire doc.
+// OJT portfolio content. Sources: the "COMPANY PORTFOLIO CONTENT" questionnaire doc, and the weekly progress reports
+// (weeks 4 to 24, June 29 to November 19, 2026; the OJT started on report week 4). Facts taken from the reports are
+// written with draft() so they stay on the review list; nothing here names clients, and coworkers appear only where
+// the questionnaire already did (pending their consent, below).
 // tbd("note", "sample") = sample text shown until the real fact replaces it. Replace every one before submitting
 // (`npm run check:content -- --strict` fails while any remain). Open the site with ?tbd to outline the samples.
 import { draft, tbd, type Tbd, type Text } from "./tbd";
 
 // Not rendered: tracked so `npm run check:content` keeps them visible until they're settled.
 export const permissions: Record<string, Tbd> = {
+  reportPhotos: tbd(
+    "The weekly reports' photo pages show coworkers and the office (logo wall, boardroom, shoots). OK to use any of them, and which? Everyone visible has to agree.",
+  ),
+  supervisorName: tbd("OK to name your site supervisor (the reports list Ms. Jean Ashley S. Chico)?"),
   companyName: tbd("Permission to show the company name"),
   logo: tbd("Permission to use the company logo"),
   screenshots: tbd("Permission to show website and system screenshots"),
@@ -34,35 +41,31 @@ export const internship = {
   department: "IT Department",
   role: "IT/Marketing Associate",
   start: "June 29, 2026",
-  end: tbd("OJT end date", "September 23, 2026") as Text,
+  end: "November 19, 2026",
   hours: 486,
-  supervisor: tbd("Supervisor's name and title, only if they agree to be named", "Juan Dela Cruz, IT Department Head") as Text,
+  supervisor: tbd("Supervisor's name and title, only if they agree to be named (see permissions.supervisorName)", "Site internship supervisor") as Text,
+  // From the weekly reports.
   responsibilities: [
-    draft("Redesigned the UI/UX of company and client websites, then built the changes in code"),
-    draft("Polished and completed redesigns that other interns had started"),
-    tbd("Confirm what you tested", "Tested websites and internal systems across phones and desktops, logged bugs and checked the fixes"),
-    draft("Acted in marketing videos for the virtual office, and wrote the script for one"),
-    tbd("Confirm front desk duties", "Covered the front desk: welcomed walk-in clients, answered inquiries and kept the lobby running"),
-    draft("Reviewed pubmats and video edits for the team and suggested improvements"),
+    draft("Designed revision prototypes for the Luxe Prime Realty and Dynamic Tree websites, built them in code and presented them to the company"),
+    draft("Merged the sister brands' websites into the main APG site and unified shared features, like the AI chatbot and the header"),
+    draft("Audited the website admin console and its user manual, tested ten admin pages and wrote up each bug with a fix"),
+    draft("Revised the APG Attendance System's interface across several releases, and resolved merge conflicts for a teammate's feature"),
+    draft("Acted in the company's marketing videos, including the lead in \"Trust Fall\", and helped with scripts, voice-overs and edit reviews"),
+    draft("Posted property and hiring listings every day, answered client inquiries and set up group chats for new clients"),
+    draft("Onboarded new IT interns, wrote handover notes for the next batch and co-led the IT team's daily stand-ups"),
+    draft("Office support: company IDs and their registration, an official business card, posters and guest reception"),
   ] as Text[],
-  tools: [
-    tbd("Tools you used", "Figma"),
-    tbd("Tools you used", "VS Code"),
-    tbd("Tools you used", "React"),
-    tbd("Tools you used", "Tailwind CSS"),
-    tbd("Tools you used", "GitHub"),
-    tbd("Tools you used", "Canva"),
-    tbd("Tools you used", "CapCut"),
-    tbd("Tools you used", "Google Workspace"),
-  ] as Text[],
-  // Drafted from questionnaire answers; refine with the weekly reports.
+  // Named in the weekly reports. Add any editing or grading apps you used (see colorGradeApp).
+  tools: ["Figma Make", "React", "TypeScript", "Vite", "Node.js", "Express", "SQLite", "GitHub", "OpenCode", "Claude", "Jira", "HyperFrames", "Google Docs", "Viber"] as Text[],
+  // From the weekly reports.
   skillsDeveloped: [
-    draft("Redesigning live websites around feedback from the CEO and the IT Department head"),
+    draft("Taking a redesign from prototype to working code, and presenting it to the people who run the business"),
     draft("Picking up a teammate's unfinished redesign and carrying it to completion"),
-    draft("Improving readability and adding purposeful motion to an existing site"),
-    draft("Writing a short ad script and performing it on camera"),
-    draft("Giving clear, specific feedback on designs and video edits"),
-    tbd("More skills from your weekly reports", "Writing bug reports a developer can act on in one read"),
+    draft("Testing a system the way its users would, and writing each problem up with a fix a developer can act on"),
+    draft("Working in a shared codebase: branches, pull requests, merge conflicts and versioned releases"),
+    draft("Scoping a system from a real office problem, then building, testing and documenting it"),
+    draft("Onboarding newer interns and keeping a team's stand-ups short and useful"),
+    draft("Performing on camera, and giving specific notes on video edits and pubmats"),
   ] as Text[],
 };
 
@@ -72,56 +75,57 @@ export type Role = { title: string; summary: Text; at: string; floor: string; ic
 export const roles: Role[] = [
   {
     title: "Front-end developer",
-    summary: draft("Built responsive pages and components for the group's brand websites."),
+    summary: draft("Built the Luxe Prime Realty and Dynamic Tree redesigns in code, merged the sister sites into the main one, and shipped attendance system releases."),
     at: "websites",
     floor: "04",
     icon: "code",
   },
   {
     title: "UI/UX designer",
-    summary: draft("Redesigned four live websites: layout, type, color and motion, reviewed with the CEO and the IT head."),
+    summary: draft("Redesigned the group's brand websites and the attendance system's screens, prototype first, then code."),
     at: "websites",
     floor: "04",
     icon: "pen",
   },
   {
     title: "Actor, marketing ads",
-    summary: draft("Starred in four ads for the virtual office, and wrote the script for one."),
+    summary: draft("The lead in \"Trust Fall\" and in the Virtual Office ads, plus script readings, voice-overs and edit reviews."),
     at: "ads",
     floor: "04",
     icon: "film",
   },
   {
     title: "QA tester",
-    summary: tbd("Confirm what QA covered", "Tested the websites and internal systems on real devices, logged bugs and verified fixes."),
+    summary: draft("Audited the website admin console and its manual across ten admin pages, then re-tested every fix."),
     at: "qa",
     floor: "04",
     icon: "bug",
   },
   {
-    title: "Front desk",
-    summary: tbd("Confirm front desk duties", "Welcomed clients, answered inquiries and kept the lobby running."),
+    title: "Listings and front desk",
+    summary: draft("Posted property and hiring listings every day, answered client inquiries, and welcomed guests and applicants."),
     at: "contact",
     floor: "02",
     icon: "bell",
   },
   {
     title: "Design feedback",
-    summary: draft("The team's go-to second opinion on pubmats and video edits."),
+    summary: draft("The marketing team's second opinion on video edits, subtitles and pubmats before they went out."),
     at: "feedback",
     floor: "04",
     icon: "chat",
   },
 ];
 
-/** A week-by-week outline of the 486 hours. Replace with the real weeks from your weekly reports. */
+/** The 486 hours as six stretches, from the weekly reports. Dates rather than the school's report weeks (the OJT
+ *  started on report week 4, which would read oddly as the first page). */
 export const timeline: { when: Text; what: Text }[] = [
-  { when: tbd("Week range", "Week 1"), what: tbd("What happened", "Orientation, front desk and a first QA pass on every brand site") },
-  { when: tbd("Week range", "Weeks 2–4"), what: tbd("What happened", "Dynamic Tree redesign, from wireframe to live") },
-  { when: tbd("Week range", "Weeks 4–6"), what: tbd("What happened", "Luxe Prime Realty redesign") },
-  { when: tbd("Week range", "Weeks 6–8"), what: tbd("What happened", "Picked up and finished the Alpha Premier Realty redesign") },
-  { when: tbd("Week range", "Weeks 8–10"), what: tbd("What happened", "Swift Clear polish, and four marketing ads on camera") },
-  { when: tbd("Week range", "Weeks 10–12"), what: tbd("What happened", "Attendance system UI and testing, final reviews") },
+  { when: "Jun 29 – Jul 11", what: draft("Settled in: daily listings and inquiries, and the first website redesign prototypes") },
+  { when: "Jul 13 – Aug 9", what: draft("Built the Luxe Prime Realty and Dynamic Tree redesigns, and shot my first ad") },
+  { when: "Aug 10 – Sep 6", what: draft("Presented both redesigns to the company, between class suspensions") },
+  { when: "Sep 7 – Oct 11", what: draft("On camera: the lead in \"Trust Fall\" and the Virtual Office ads") },
+  { when: "Oct 12 – Nov 1", what: draft("Audited the admin console, onboarded new interns and wrote their handover notes") },
+  { when: "Nov 2 – Nov 19", what: draft("Shipped attendance system releases and built two HR systems from scratch") },
 ];
 
 export type Credit = { role: string; name: Text; github?: Text };
@@ -144,7 +148,9 @@ export const webProjects: WebProject[] = [
     url: "https://dynamic-tree.alphapremiergroup.com/",
     screenshot: "/ojt/web-dynamic-tree.webp",
     full: "/ojt/web-dynamic-tree-full.webp",
-    contribution: draft("Overhauled the entire UI/UX design of the website."),
+    contribution: draft(
+      "Overhauled the entire UI/UX design of the website: a revision prototype first, then the code, then a formal presentation to the company in August.",
+    ),
     credits: [],
   },
   {
@@ -153,7 +159,9 @@ export const webProjects: WebProject[] = [
     url: "https://luxe-prime.alphapremiergroup.com/",
     screenshot: "/ojt/web-luxe-prime.webp",
     full: "/ojt/web-luxe-prime-full.webp",
-    contribution: draft("Overhauled the entire UI/UX design of the website."),
+    contribution: draft(
+      "Overhauled the entire UI/UX design of the website, built it to match the revised main site, presented it in August and refined it again in November.",
+    ),
     credits: [],
   },
   {
@@ -183,9 +191,8 @@ export const webProjects: WebProject[] = [
     kind: "Internal system",
     url: "",
     screenshot: "",
-    contribution: tbd(
-      "What you did on the attendance system",
-      "Designed the time-in screen and tested the whole flow before rollout. Shown here as a mock with sample data, since the real records are private.",
+    contribution: draft(
+      "Reviewed a teammate's revisions and suggested features, then took over the interface: batches of fixes, a second UI overhaul of the kiosk, admin and live attendance screens, and three releases. Shown here as a mock with sample data, since the real records are private.",
     ),
     credits: [],
   },
@@ -242,14 +249,15 @@ export const ads: Ad[] = [
   },
 ];
 
-/** QA: bugs found and verified fixed. Sample rows until you list real ones (no internal URLs or data). */
+/** QA: from the admin console audit and re-test (weekly report, week 19). No internal URLs or data. Confirm each
+ *  one was fixed; the list marks them fixed because the report records a re-test of every issue. */
 export const qaLog: { issue: Text; where: string; status: "Fixed" | "Verified" }[] = [
-  { issue: tbd("A bug you found", "Mobile menu stayed open after tapping a link"), where: "Swift Clear", status: "Fixed" },
-  { issue: tbd("A bug you found", "Hero text unreadable on the light background"), where: "Swift Clear", status: "Fixed" },
-  { issue: tbd("A bug you found", "Inquiry form accepted an empty email"), where: "Luxe Prime", status: "Fixed" },
-  { issue: tbd("A bug you found", "Page wider than the screen at 360 px"), where: "Alpha Premier Realty", status: "Fixed" },
-  { issue: tbd("A bug you found", "Hero images too heavy on mobile data"), where: "Dynamic Tree", status: "Verified" },
-  { issue: tbd("A bug you found", "Time-in recorded twice on a double tap"), where: "Attendance system", status: "Fixed" },
+  { issue: draft("No way to see the password while typing it"), where: "Sign-in page", status: "Fixed" },
+  { issue: draft("Messages showed the wrong time"), where: "Live chat", status: "Fixed" },
+  { issue: draft("Logging out and deleting ran with no confirmation"), where: "Admin console", status: "Fixed" },
+  { issue: draft("Only a small part of each card was clickable"), where: "Management pages", status: "Fixed" },
+  { issue: draft("\"Reply by email\" opened nothing"), where: "Inquiries", status: "Fixed" },
+  { issue: draft("Closed inquiries couldn't be archived or deleted"), where: "Inquiries", status: "Verified" },
 ];
 
 /** Design feedback given to the team on pubmats and video edits. Sample notes until you add real ones. */
@@ -312,7 +320,12 @@ export const reflections: { prompt: string; answer: Text }[] = [
 // Tentative: kept out of the site until confirmed, so no unfinished section ships.
 export const tentative = {
   photoshoots: tbd("Photoshoots: can you get copies, and who took them?"),
-  systemProposal: tbd("System proposal: include it, and can it be public?"),
+  systemProposal: tbd(
+    "System proposal: APG Onboard and APG Certify (built in report week 24 and presented to HR as a proposal). Include them, and can they be public?",
+  ),
+  moreAds: tbd(
+    "The reports also mention the Alpha Premier Realty video (your first shoot), the \"Boy Abunda\" Virtual Office ad and the Presello ad. Which of these are among your four ads, and should any be added?",
+  ),
   uneditedClips: tbd("Unedited clips: include or drop?"),
 };
 
@@ -336,5 +349,5 @@ export const callingCardPhoto = "/ojt/photo-card.webp";
 export const portraitPhoto = "/ojt/portrait.webp";
 
 export const heroLede: Text = draft(
-  "486 hours inside a real estate and virtual office group: four websites redesigned, systems tested, four marketing ads on camera, and a few shifts at the front desk.",
+  "486 hours inside a real estate and virtual office group: brand websites redesigned and built, an admin console tested, attendance system releases shipped, and the lead in the company's ads.",
 );
