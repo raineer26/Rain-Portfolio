@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --config vite.ojt.config.ts --mode site",
     "lint": "eslint .",
     "preview": "vite preview",
     "dev:ojt": "vite --config vite.ojt.config.ts",

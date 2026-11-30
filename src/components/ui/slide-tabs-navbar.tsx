@@ -2,12 +2,14 @@ import React, { useRef, useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 
-const NAV_ITEMS = [
+// Sections on this page (target), plus the OJT portfolio, which lives on its own page at /ojt (href).
+const NAV_ITEMS: { label: string; target?: string; href?: string }[] = [
   { label: "Home", target: "home" },
   { label: "Projects", target: "projects" },
   { label: "Creative", target: "works" },
   { label: "About", target: "about" },
   { label: "Contact", target: "contact" },
+  { label: "OJT", href: "/ojt/" },
 ];
 
 export function SlideTabsNavbar() {
@@ -30,7 +32,9 @@ export function SlideTabsNavbar() {
       if (isScrolling.current) return;
       const scrollY = window.scrollY + window.innerHeight / 3;
       for (let i = NAV_ITEMS.length - 1; i >= 0; i--) {
-        const el = document.getElementById(NAV_ITEMS[i].target);
+        const target = NAV_ITEMS[i].target;
+        if (!target) continue;
+        const el = document.getElementById(target);
         if (el && el.offsetTop <= scrollY) {
           if (selected !== i) {
             setSelected(i);
@@ -50,11 +54,16 @@ export function SlideTabsNavbar() {
   }, [selected, updateCursor]);
 
   const scrollTo = (index: number) => {
+    const href = NAV_ITEMS[index].href;
+    if (href) {
+      window.location.assign(href);
+      return;
+    }
     isScrolling.current = true;
     setSelected(index);
     updateCursor(index);
     setMenuOpen(false);
-    document.getElementById(NAV_ITEMS[index].target)?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById(NAV_ITEMS[index].target ?? "")?.scrollIntoView({ behavior: "smooth" });
     setTimeout(() => { isScrolling.current = false; }, 1500);
   };
 
@@ -74,7 +83,7 @@ export function SlideTabsNavbar() {
         >
           {NAV_ITEMS.map((item, i) => (
             <Tab
-              key={item.target}
+              key={item.label}
               ref={(el) => { tabsRef.current[i] = el; }}
               setPosition={setPosition}
               onClick={() => scrollTo(i)}
@@ -115,7 +124,7 @@ export function SlideTabsNavbar() {
 
             {NAV_ITEMS.map((item, i) => (
               <motion.button
-                key={item.target}
+                key={item.label}
                 initial={{ opacity: 0, y: 80, rotate: 10 }}
                 animate={{ opacity: 1, y: 0, rotate: 0 }}
                 exit={{ opacity: 0, y: 40 }}
