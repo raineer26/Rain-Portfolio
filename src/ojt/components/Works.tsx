@@ -10,7 +10,6 @@ import { FloorHeader, Label } from "./kit";
 import Workstations from "./Workstations";
 import BeforeAfter from "./BeforeAfter";
 import { Reveal } from "../lib/motion";
-import { BtnGlass } from "./Glass";
 
 function VideoPlayer({ video, title }: { video: string; title: string }) {
   if (video.includes("youtube.com") || video.includes("youtu.be")) {

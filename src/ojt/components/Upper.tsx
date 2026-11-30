@@ -7,12 +7,10 @@ import { T } from "@/components/tbd";
 import { str } from "@/content/tbd";
 import { certifications } from "@/content/profile";
 import { reflections } from "@/content/ojt";
-import { mainPortfolioUrl, personalProjects } from "@/content/personal";
 import { Floor, FloorHeader, ScrollWords } from "./kit";
 import Skyline from "./Skyline";
 import TowerB from "./TowerB";
-import { EASE, Reveal, useProgress } from "../lib/motion";
-import { BtnGlass } from "./Glass";
+import { Reveal, useProgress } from "../lib/motion";
 
 export function Reflections() {
   return (

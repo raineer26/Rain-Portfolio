@@ -1,19 +1,40 @@
 import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { internship } from "@/content/ojt";
 import { profile } from "@/content/profile";
 import { FLOORS, pauseScroll, scrollToId, useFloor } from "../lib/scroll";
 import { BtnGlass } from "./Glass";
 import ScrollLine from "./ScrollLine";
 
+/** A regular hexagon, so a 60° turn lands exactly where it started. */
+const RING = "43,22 32.5,40.19 11.5,40.19 1,22 11.5,3.81 32.5,3.81";
+
 function Badge() {
   return (
-    <a href="#top" className="flex min-h-11 items-center gap-3 no-underline">
-      <span className="hex block size-10 bg-linear-to-br from-gold-hi to-gold-lo p-0.5">
-        <img src="/ojt/mark.webp" alt="" width={40} height={40} className="hex block size-full bg-paper object-cover" />
+    <a href="#top" className="group/badge flex min-h-11 items-center gap-2.5 no-underline sm:gap-3">
+      <span className="relative grid size-10 shrink-0 place-items-center sm:size-11">
+        {/* A thin gold ring that turns one notch on hover, while the mascot tips its head. */}
+        <svg
+          viewBox="0 0 44 44"
+          aria-hidden="true"
+          className="absolute inset-0 size-full text-gold transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/badge:rotate-60 group-focus-visible/badge:rotate-60 motion-reduce:transition-none"
+        >
+          <polygon points={RING} fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round" />
+        </svg>
+        <img
+          src="/ojt/mark.webp"
+          alt=""
+          width={34}
+          height={34}
+          // Regular, like the ring, so the gap between them is even all round.
+          className="relative block size-[31px] bg-paper [clip-path:polygon(25%_6.7%,75%_6.7%,100%_50%,75%_93.3%,25%_93.3%,0_50%)] object-cover transition-transform duration-300 group-hover/badge:-rotate-6 motion-reduce:transition-none sm:size-[34px]"
+        />
       </span>
       <span className="leading-tight">
-        <span className="block whitespace-nowrap font-display text-[17px] font-bold tracking-tight text-paper">{profile.name}</span>
-        <span className="eyebrow block text-[10px]">OJT Portfolio</span>
+        <span className="block whitespace-nowrap font-display text-[15px] font-bold tracking-tight text-paper sm:text-base">{profile.name}</span>
+        <span className="block whitespace-nowrap text-[10.5px] text-muted sm:text-[11px]">
+          OJT portfolio<span className="max-[399px]:hidden"><span className="mx-1 text-gold" aria-hidden="true">·</span>{internship.department}</span>
+        </span>
       </span>
     </a>
   );

@@ -2,7 +2,7 @@
 // the hours count up, the weeks draw along a line, and each role sits behind an office door that swings open.
 import { animate, AnimatePresence, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
 import { Bug, Clapperboard, CodeXml, ConciergeBell, MessagesSquare, PenTool } from "lucide-react";
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { T } from "@/components/tbd";
 import { str, type Text } from "@/content/tbd";
 import { idCard, internship, roles, timeline, type Role } from "@/content/ojt";
@@ -149,12 +149,21 @@ const PAGE = {
       : { opacity: 1, zIndex: 1, transition: { duration: 0.45 } },
 };
 
+// Pinned under the header (about 70px), centred in the space left, and always clear of the back-to-top button
+// (5rem from the bottom). A block too tall for the screen (a phone on its side) pins by its bottom edge instead,
+// so the hours scroll away and the pad and its tabs stay in view.
+const PIN = {
+  "--hdr": "calc(70px + env(safe-area-inset-top))",
+  top: "min(calc(var(--hdr) + (100svh - var(--hdr) - var(--pin-h, 34rem)) / 2), calc(100svh - var(--pin-h, 34rem) - 5rem))",
+} as CSSProperties;
+
 /**
  * The weeks as a tear-off pad of time cards, one week group per page. Scrolling tears the top page off to reveal
  * the next (scrolling back puts it back); the numbered tabs underneath ride the page to any week group.
- * The pad stays put on screen while it tears, so the whole timeline takes up one card's worth of space.
+ * The pad and the hours beside it (`aside`) stay put on screen together while it tears, so the whole timeline
+ * takes up one screen, at every width.
  */
-function TimeCard() {
+function TimeCard({ aside }: { aside: ReactNode }) {
   const n = timeline.length;
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
@@ -167,7 +176,9 @@ function TimeCard() {
     current.current = i;
     setActive(i);
   };
-  const p = useProgress(ref, ["start 0.18", "end 0.85"]);
+  // The pages tear while the block is pinned: from the scroll track's top reaching the top of the screen to its
+  // bottom reaching the bottom. The block pins a little before that and lets go a little after.
+  const p = useProgress(ref, ["start start", "end end"]);
   useMotionValueEvent(p, "change", (v) => {
     if (!reduce) go(Math.min(n - 1, Math.max(0, Math.floor(v * n))));
   });
@@ -176,98 +187,128 @@ function TimeCard() {
     const el = ref.current;
     if (!el || reduce) return go(i);
     const top = el.getBoundingClientRect().top + scrollY;
-    const y0 = top - 0.18 * innerHeight;
-    const y1 = top + el.offsetHeight - 0.85 * innerHeight;
-    scrollToY(y0 + ((i + 0.5) / n) * (y1 - y0));
+    const end = top + el.offsetHeight - innerHeight;
+    scrollToY(top + ((i + 0.5) / n) * (end - top));
   };
+
+  // The pinned block's height, for PIN. Only the tallest seen at this width counts, so a week with a longer
+  // summary doesn't nudge the block up and down as its page tears.
+  const pin = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = pin.current;
+    if (!el || reduce) return;
+    let width = 0;
+    let tallest = 0;
+    const ro = new ResizeObserver(() => {
+      const h = el.offsetHeight;
+      if (innerWidth !== width) {
+        width = innerWidth;
+        tallest = 0;
+      }
+      if (h > tallest) {
+        tallest = h;
+        el.style.setProperty("--pin-h", `${h}px`);
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [reduce]);
+
   const t = timeline[active]!;
   const last = active === n - 1;
 
   return (
-    <div ref={ref} style={reduce ? undefined : { height: `${n * 28 + 62}svh` }}>
-      <div className={reduce ? undefined : "sticky top-[18svh]"}>
-        {/* Its own stacking layer, so the pages peeking out underneath stay above the floor's background. */}
-        <div className="relative z-0">
-          {/* The pages still to come, peeking out under the top one */}
-          {Array.from({ length: Math.min(3, n - active - 1) }, (_, k) => (
-            <span
-              key={k}
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 top-12 rounded-b-[3px] bg-[#e6dfcb] shadow-lg shadow-black/40"
-              style={{ transform: `translateY(${(k + 1) * 5}px)`, zIndex: -1 - k }}
-            />
-          ))}
-          {/* The pad's binding */}
-          <div className="relative z-10 flex items-center justify-between gap-4 rounded-t-[3px] bg-[#1b1813] px-5 py-3 text-paper sm:px-6">
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Time card · OJT 2026</p>
-              <p className="mt-0.5 font-display text-base font-bold tracking-tight">{profile.name}</p>
-            </div>
-            <p className="text-right font-mono text-[10px] uppercase leading-relaxed tracking-[0.14em] text-muted">
-              {internship.department}
-              <br />
-              {internship.hours} hours
-            </p>
-          </div>
-          <div className="grid" aria-live="polite">
-            <AnimatePresence initial={false} custom={dir}>
-              <motion.div
-                key={active}
-                custom={dir}
-                variants={reduce ? undefined : PAGE}
-                initial="enter"
-                animate="rest"
-                exit="exit"
-                style={{ transformOrigin: "100% 0%" }}
-                className="relative flex min-h-[13.5rem] flex-col rounded-b-[3px] border-t-2 border-dashed border-ink/20 bg-[#f3eddd] px-5 pb-5 pt-4 text-ink shadow-2xl shadow-black/60 [grid-area:1/1] sm:px-6"
-              >
-                <div className="flex items-baseline justify-between gap-4">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-gold-lo">
-                    <T value={t.when} />
-                  </p>
-                  <p className="font-mono text-[10px] tabular-nums tracking-[0.14em] text-ink/45">
-                    {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
-                  </p>
+    <div ref={ref} style={reduce ? undefined : { height: `calc(100svh + ${n * 28}svh)` }}>
+      <div ref={pin} className={reduce ? undefined : "sticky"} style={reduce ? undefined : PIN}>
+        <div className="grid gap-8 short:gap-5 sm:gap-10 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:items-start lg:gap-12">
+          {aside}
+          <div>
+            <Label className="short:mb-3">The weeks, in order</Label>
+            {/* Its own stacking layer, so the pages peeking out underneath stay above the floor's background. */}
+            <div className="relative z-0">
+              {/* The pages still to come, peeking out under the top one */}
+              {Array.from({ length: Math.min(3, n - active - 1) }, (_, k) => (
+                <span
+                  key={k}
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 top-12 rounded-b-[3px] bg-[#e6dfcb] shadow-lg shadow-black/40"
+                  style={{ transform: `translateY(${(k + 1) * 5}px)`, zIndex: -1 - k }}
+                />
+              ))}
+              {/* The pad's binding */}
+              <div className="relative z-10 flex items-center justify-between gap-4 rounded-t-[3px] bg-[#1b1813] px-5 py-3 text-paper sm:px-6">
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Time card · OJT 2026</p>
+                  <p className="mt-0.5 font-display text-base font-bold tracking-tight">{profile.name}</p>
                 </div>
-                <p className="mt-3 max-w-md font-display text-[clamp(1.25rem,2vw,1.6rem)] font-semibold leading-snug tracking-tight">
-                  <T value={t.what} />
+                {/* Repeats the header and the hours, so the narrowest phones skip it and keep the binding to one line. */}
+                <p className="text-right font-mono text-[10px] uppercase leading-relaxed tracking-[0.14em] text-muted max-[379px]:hidden">
+                  {internship.department}
+                  <br />
+                  {internship.hours} hours
                 </p>
-                <div className="mt-auto flex items-end justify-between gap-4 pt-4">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/45">{last ? "Signed off" : "Tear along the line"}</p>
-                  <motion.span
-                    aria-hidden="true"
-                    initial={reduce ? false : { opacity: 0, scale: 1.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.2, ease: [0.35, 0, 0.2, 1], delay: 0.3 }}
-                    style={{ rotate: last ? -8 : (active % 2 ? 7 : -9) }}
-                    className={
-                      last
-                        ? "rounded-[4px] border-[3px] border-double border-gold-lo/85 px-3 py-1.5 font-mono text-sm font-bold uppercase tracking-[0.22em] text-gold-lo/90"
-                        : "grid size-14 place-items-center rounded-full border-2 border-gold-lo/80 text-center font-mono text-[10px] font-bold uppercase leading-tight tracking-[0.08em] text-gold-lo/90"
-                    }
+              </div>
+              <div className="grid" aria-live="polite">
+                <AnimatePresence initial={false} custom={dir}>
+                  <motion.div
+                    key={active}
+                    custom={dir}
+                    variants={reduce ? undefined : PAGE}
+                    initial="enter"
+                    animate="rest"
+                    exit="exit"
+                    style={{ transformOrigin: "100% 0%" }}
+                    className="relative flex min-h-[13.5rem] short:min-h-[11rem] flex-col rounded-b-[3px] border-t-2 border-dashed border-ink/20 bg-[#f3eddd] px-5 pb-5 pt-4 text-ink shadow-2xl shadow-black/60 [grid-area:1/1] sm:px-6"
                   >
-                    {last ? "Complete" : <span>✓<br />Done</span>}
-                  </motion.span>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-gold-lo">
+                        <T value={t.when} />
+                      </p>
+                      <p className="font-mono text-[10px] tabular-nums tracking-[0.14em] text-ink/45">
+                        {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+                      </p>
+                    </div>
+                    <p className="mt-3 max-w-md font-display text-[clamp(1.25rem,2vw,1.6rem)] font-semibold leading-snug tracking-tight">
+                      <T value={t.what} />
+                    </p>
+                    <div className="mt-auto flex items-end justify-between gap-4 pt-4">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/45">{last ? "Signed off" : "Tear along the line"}</p>
+                      <motion.span
+                        aria-hidden="true"
+                        initial={reduce ? false : { opacity: 0, scale: 1.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.2, ease: [0.35, 0, 0.2, 1], delay: 0.3 }}
+                        style={{ rotate: last ? -8 : (active % 2 ? 7 : -9) }}
+                        className={
+                          last
+                            ? "rounded-[4px] border-[3px] border-double border-gold-lo/85 px-3 py-1.5 font-mono text-sm font-bold uppercase tracking-[0.22em] text-gold-lo/90"
+                            : "grid size-14 place-items-center rounded-full border-2 border-gold-lo/80 text-center font-mono text-[10px] font-bold uppercase leading-tight tracking-[0.08em] text-gold-lo/90"
+                        }
+                      >
+                        {last ? "Complete" : <span>✓<br />Done</span>}
+                      </motion.span>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+            {/* Every week group, one tap away (one row even on a 360px phone, so the pinned block stays short) */}
+            <div className="mt-6 short:mt-4 flex flex-wrap items-center gap-1 sm:gap-1.5">
+              <span className="mr-2 font-mono text-[10px] uppercase tracking-[0.16em] text-dim">Weeks</span>
+              {timeline.map((w, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => show(i)}
+                  aria-pressed={i === active}
+                  aria-label={`Show ${str(w.when) || `week group ${i + 1}`}`}
+                  className={`grid size-11 place-items-center rounded-full border font-mono text-[11px] tabular-nums max-[379px]:size-10 sm:size-8 transition-colors duration-150 ${i === active ? "border-gold-hi bg-gold/20 text-gold-hi" : "border-white/15 text-muted hover:border-gold hover:text-gold-hi"}`}
+                >
+                  {i + 1}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        {/* Every week group, one tap away */}
-        <div className="mt-6 flex flex-wrap items-center gap-1 sm:gap-1.5">
-          <span className="mr-2 font-mono text-[10px] uppercase tracking-[0.16em] text-dim">Weeks</span>
-          {timeline.map((w, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => show(i)}
-              aria-pressed={i === active}
-              aria-label={`Show ${str(w.when) || `week group ${i + 1}`}`}
-              className={`grid size-11 place-items-center rounded-full border font-mono text-[11px] sm:size-8 tabular-nums transition-colors duration-150 ${i === active ? "border-gold-hi bg-gold/20 text-gold-hi" : "border-white/15 text-muted hover:border-gold hover:text-gold-hi"}`}
-            >
-              {i + 1}
-            </button>
-          ))}
         </div>
       </div>
     </div>
@@ -339,17 +380,17 @@ export default function Experience() {
         </div>
       </div>
 
-      <div className="mt-28 grid gap-12 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:items-start">
-        <div className="lg:sticky lg:top-32">
-          <p className="display text-[clamp(5rem,14vw,11rem)] text-gold-hi">
-            <Hours />
-          </p>
-          <p className="accent -mt-2 text-3xl">hours on the clock</p>
-        </div>
-        <div>
-          <Label>The weeks, in order</Label>
-          <TimeCard />
-        </div>
+      <div className="mt-28">
+        <TimeCard
+          aside={
+            <div>
+              <p className="display text-[clamp(5rem,14vw,11rem)] short:text-[4rem] text-gold-hi">
+                <Hours />
+              </p>
+              <p className="accent -mt-2 text-3xl short:text-2xl">hours on the clock</p>
+            </div>
+          }
+        />
       </div>
 
       <div className="mt-28">
