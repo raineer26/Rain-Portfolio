@@ -11,13 +11,37 @@ import { scrollToId, useLayerWhile, usePauseOutside, useProgress, useViewport, u
 
 const ASPECT = 1000 / 680;
 
+/** Roughly where the title block ends (its sizes are clamps of the screen width), so the museum stays below it. */
+function titleBottom(w: number, h: number) {
+  const top = w >= 768 ? 0.08 * h : 76;
+  const h1 = Math.min(Math.max(49.6, 0.125 * w), 137.6) * 0.95;
+  const sub = Math.min(Math.max(17.6, 0.021 * w), 24.8);
+  const lines = Math.ceil((62 * sub * 0.5) / Math.min(544, w - 40));
+  return top + 30 + h1 + 8 + lines * sub * 1.375;
+}
+
 /** Where the museum sits on this screen, and how far the camera travels to centre the doors. */
 function geometry(w: number, h: number) {
   const wide = w >= 768;
-  const fw = wide ? Math.min(0.96 * w, 1120, 0.57 * h * ASPECT) : Math.min(1.04 * w, 0.42 * h * ASPECT);
-  const fh = fw / ASPECT;
-  // Wide screens stand it on the bottom of the screen; tall ones (phones, portrait tablets) just under the title.
-  const top = wide && h < 1.15 * w ? 0.885 * h - fh : 0.3 * h;
+  const below = titleBottom(w, h) + 12;
+  // The pediment's tip is 12% down the drawing: that's what has to clear the title.
+  const tip = 0.12;
+  let fw: number, fh: number, top: number;
+  if (wide && h < 1.15 * w) {
+    // Landscape: stand it on the bottom of the screen, as big as fits under the title.
+    fw = Math.min(0.96 * w, 1120, 0.57 * h * ASPECT);
+    fh = fw / ASPECT;
+    if (0.885 * h - fh + tip * fh < below) {
+      fh = (0.885 * h - below) / (1 - tip);
+      fw = fh * ASPECT;
+    }
+    top = 0.885 * h - fh;
+  } else {
+    // Phones and portrait tablets: just under the title.
+    fw = wide ? Math.min(0.96 * w, 1120, 0.57 * h * ASPECT) : Math.min(1.04 * w, 0.42 * h * ASPECT);
+    fh = fw / ASPECT;
+    top = Math.max(0.3 * h, below - tip * fh);
+  }
   const doorsY = top + DOORS.y * fh;
   return { wide, fw, fh, top, left: (w - fw) / 2, ty: 0.5 * h - doorsY };
 }
@@ -64,7 +88,7 @@ function Actions({ geo }: { geo: Geo }) {
   return (
     <div
       className="absolute inset-x-0 z-10 flex flex-col items-center gap-4 px-5 sm:flex-row sm:justify-center"
-      style={geo.top < 0.31 * window.innerHeight ? { top: geo.top + geo.fh + 18 } : { bottom: "3.2svh" }}
+      style={geo.top + geo.fh < 0.8 * window.innerHeight ? { top: geo.top + geo.fh + 18 } : { bottom: "3.2svh" }}
     >
       <p className="enter-up text-center text-sm text-muted sm:hidden [animation-delay:240ms]">{site.roles.join(" · ")}</p>
       <div className="enter-up flex flex-wrap items-center justify-center gap-3 [animation-delay:300ms]">
