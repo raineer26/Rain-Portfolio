@@ -50,9 +50,10 @@ export const experience: Experience[] = [
   {
     title: "OJT, IT Department",
     org: tbd("Company name, once permission is confirmed", "Alpha Premier Group"),
-    dates: tbd("June 29, 2026 to end date", "June 29 to September 23, 2026"),
+    dates: "June 29 to November 19, 2026",
+    // From the weekly reports.
     summary: draft(
-      "Front-end development, UI/UX redesigns of four brand websites, QA testing, front desk shifts and on-camera roles in marketing ads.",
+      "Redesigned and built brand websites, audited the website admin console, shipped attendance system releases, onboarded new interns, and acted in the company's marketing videos.",
     ),
   },
   {
@@ -69,7 +70,7 @@ export const certifications: Certification[] = [
   {
     name: "Certificate of Completion, On-the-Job Training",
     issuer: tbd("Company name", "Alpha Premier Group"),
-    date: tbd("Date on the certificate", "September 2026"),
+    date: tbd("Date on the certificate", "November 2026"),
   },
   {
     name: tbd("Certificate, award or training", "Responsive Web Design"),

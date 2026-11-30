@@ -214,6 +214,17 @@ p { text-wrap: pretty; }
 @keyframes sheet-up { from { transform: translateY(100%); } }
 @keyframes beam { 0%, 100% { opacity: 1; } 47% { opacity: 0.9; } 50% { opacity: 0.62; } 53% { opacity: 0.95; } 76% { opacity: 0.8; } }
 
+/* Moving between the two portfolios (same site, separate pages): the next page opens from the middle like a pair of
+   doors while the old one fades. Browsers without cross-document view transitions simply navigate. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 260ms ease-in both vt-fade-out; }
+::view-transition-new(root) { animation: 700ms cubic-bezier(.22,1,.36,1) both vt-doors-open; }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-doors-open { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
 .enter-up { animation: enter-up 900ms cubic-bezier(.22,1,.36,1) both; }
 @keyframes enter-up { from { opacity: 0; transform: translateY(24px); } }
 
