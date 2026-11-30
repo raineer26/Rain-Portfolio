@@ -47,6 +47,20 @@ function FloorPlan({ onGo }: { onGo: (id: RoomId) => void }) {
   );
 }
 
+/** Wide screens: which room you're in, like the sign over a gallery door. Only this re-renders on a room change. */
+function HereSign() {
+  const here = useRoom();
+  const i = ROOMS.findIndex((r) => r.id === here);
+  const home = useLocation().pathname === "/";
+  if (!home || i <= 0) return null;
+  return (
+    <p aria-hidden="true" className="hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-dim lg:flex">
+      <span className="size-1.5 rounded-full bg-lilac" />
+      Room {i} · <span className="text-cream">{ROOMS[i]!.name}</span>
+    </p>
+  );
+}
+
 export default function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -82,6 +96,7 @@ export default function Nav() {
           <img src={pic("/web_logo.png").src} alt="" width={36} height={36} className="size-9 transition-transform duration-300 group-hover:-rotate-12" />
           <span className="display text-[1.35rem] text-cream">{site.brand}</span>
         </Link>
+        <HereSign />
         <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
           <Link to="/collection" className="link-draw hidden px-2 py-2 text-sm text-muted hover:text-cream md:inline">
             Collection

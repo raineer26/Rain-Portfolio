@@ -11,6 +11,9 @@ export default function Sketches() {
   const open = useLightbox();
   return (
     <section id="sketches" aria-labelledby="sketches-title" className="relative overflow-x-clip bg-[#ebe5da] py-[16svh] text-[#1e1a24]">
+      {/* Walking in from the dark court: the bright room's light spills across the doorway */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-px h-[14svh] bg-[linear-gradient(180deg,#100e14,rgb(235_229_218/0))]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-px h-[14svh] bg-[linear-gradient(0deg,#131119,rgb(235_229_218/0))]" />
       {/* Paper grain, drawn once */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgb(0_0_0/0.05)_1px,transparent_1px)] bg-[size:5px_5px] opacity-60" />
       <div className="wrap relative">

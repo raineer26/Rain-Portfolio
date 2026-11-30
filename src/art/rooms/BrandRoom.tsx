@@ -50,12 +50,11 @@ function LogoTile({ work, reveal, onOpen }: { work: Work; reveal: boolean; onOpe
         </span>
       </button>
       {/* What the marks spell, in the guide's handwriting */}
-      {marks && (
-        <p aria-hidden={!reveal} className={`hand mt-3 min-h-[1.6rem] text-lg leading-tight transition-opacity duration-300 ${reveal ? "opacity-100" : "opacity-0"}`}>
-          {marks.map((m) => `${m.letter} = ${m.note}`).join(" · ")}
-        </p>
-      )}
-      <figcaption className={marks ? "mt-2" : "mt-5"}>
+      {/* Every tile keeps the line, so the labels below stay level */}
+      <p aria-hidden={!reveal || !marks} className={`hand mt-3 min-h-[2.6rem] text-lg leading-tight transition-opacity duration-300 ${reveal ? "opacity-100" : "opacity-0"}`}>
+        {marks?.map((m) => `${m.letter} = ${m.note}`).join(" · ")}
+      </p>
+      <figcaption className="mt-2">
         <Label work={work} />
       </figcaption>
     </figure>

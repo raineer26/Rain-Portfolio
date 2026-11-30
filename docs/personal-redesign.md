@@ -43,14 +43,22 @@ ids). Styles: `src/art/art.css` (Tailwind scans only `src/art`, so OJT classes n
 
 ## Progress
 
-- [ ] Fonts, tokens, app shell, nav, data
-- [ ] Entrance
-- [ ] Folklore hall
-- [ ] Map room
-- [ ] Brand room and posters
-- [ ] Screening room
-- [ ] Digital wing (screenshots of the live projects)
-- [ ] Sculpture court, sketch room
-- [ ] The artist, OJT annex, guestbook, footer
-- [ ] Collection page
-- [ ] Phone and tablet pass, performance pass, accessibility pass, metadata
+- [x] Fonts, tokens, app shell, nav (with a floor-plan museum map and a "Room n" sign), data
+- [x] Entrance (walk-in through the doors; the museum sizes itself to clear the title on any screen)
+- [x] Folklore hall (sliding wall, skill cards behind each character, the card table)
+- [x] Map room (painted and pixel editions)
+- [x] Brand room (hidden letters, Friize vitrine, pinboard) and poster corridor
+- [x] Screening room (YouTube loads only on play, storyboard film strip, comic)
+- [x] Digital wing (pre-rendered blueprint sketches wipe into the live sites: `npm run art:sketches`)
+- [x] Sculpture court, sketch room
+- [x] The artist (with the OJT portfolio as a special exhibition), guestbook (EmailJS) and footer
+- [x] Collection page (/collection; /works redirects there)
+- [x] Phone, tablet and short-laptop passes; reduced motion; metadata and link preview (public/art/og.jpg)
+- [x] Performance: desktop 60 fps in every room; a 4x-slowed phone has no long tasks over 150 ms
+
+## To check with Raineer
+
+- Sketch room titles are working titles I gave the drawings (edit them in `src/art/catalog.ts`).
+- Wall labels were rewritten from the old descriptions; the web project notes for CineSense, Barangay and V-Serve
+  are short summaries of what the live sites show.
+- The hidden-letter marks on the Art of Rain and MathPulse logos are placed by eye.
