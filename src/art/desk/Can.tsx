@@ -151,7 +151,7 @@ export default function Friize() {
             style={{ background: `radial-gradient(circle, ${flavour.glow} 0%, transparent 62%)` } as CSSProperties}
           />
           <Can flavour={at} />
-          <p className="mt-6 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-dim">Drag the can to turn it</p>
+          <p className="relative mt-10 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-dim md:mt-16">Drag the can to turn it</p>
         </div>
 
         {/* The flavours: named keys on a wide screen, a column of dots beside the can on a phone. */}
