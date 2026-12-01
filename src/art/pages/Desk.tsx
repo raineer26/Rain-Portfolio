@@ -264,7 +264,7 @@ function ProjectsMore() {
 /** A word run over with a highlighter. */
 function Mark({ children }: { children: ReactNode }) {
   return (
-    <span className="bg-[linear-gradient(transparent_52%,color-mix(in_oklab,var(--color-lilac)_55%,transparent)_52%_94%,transparent_94%)] px-0.5 font-semibold text-cream">
+    <span className="bg-[linear-gradient(transparent_66%,var(--color-lilac)_66%_97%,transparent_97%)] px-0.5 font-semibold text-cream">
       {children}
     </span>
   );
@@ -290,9 +290,9 @@ function Loose({ spot, stage, canDrag, className = "", rotate = 0, children }: {
       dragElastic={0.08}
       dragMomentum={false}
       whileHover={canDrag ? { scale: 1.05 } : undefined}
-      whileDrag={{ scale: 1.1, rotate: rotate + 4 }}
+      whileDrag={{ scale: 1.1, rotate: rotate + 4, zIndex: 40 }}
       style={{ ...place(spot), rotate }}
-      className={`absolute ${canDrag ? "cursor-grab active:cursor-grabbing" : ""} ${className}`}
+      className={`absolute z-20 ${canDrag ? "cursor-grab active:cursor-grabbing" : ""} ${className}`}
     >
       {children}
     </motion.div>
@@ -301,13 +301,43 @@ function Loose({ spot, stage, canDrag, className = "", rotate = 0, children }: {
 
 const lift = { y: -6, scale: 1.035 };
 
-/** The mug, from above: latte art, and steam while it's on screen. */
-function Mug() {
+const MUG_LINES = ["Please don't touch my coffee.", "I need it to function.", "Seriously. Hands off.", "...okay. One sip. Just one."];
+
+/**
+ * The mug, from above: latte art, and steam while it's on screen. Poke it (or try to move it) and it rattles and a
+ * note pops up asking you not to; the notes run through a few lines.
+ */
+function Mug({ noteSide }: { noteSide: "beside" | "above" }) {
   const ref = useRef<HTMLDivElement>(null);
   const seen = useInView(ref);
   const reduce = useReducedMotion();
+  const rattle = useMotionValue(0);
+  const [poke, setPoke] = useState(0);
+  const [note, setNote] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const touched = () => {
+    setPoke((n) => n + 1);
+    setNote(true);
+    if (!reduce) animate(rattle, [0, -9, 7, -4, 2, 0], { duration: 0.5, ease: "easeOut" });
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setNote(false), 2400);
+  };
   return (
-    <div ref={ref} className="relative">
+    <motion.div ref={ref} className="relative" style={{ rotate: rattle }} onPointerDown={touched}>
+      <span role="status" className="pointer-events-none absolute z-30 block w-max max-w-[min(11.5rem,15vw)] max-md:max-w-[11.5rem]" style={noteSide === "above" ? { right: "-10%", bottom: "112%" } : { left: "125%", top: "8%" }}>
+        {note && (
+          <motion.span
+            key={poke}
+            initial={{ opacity: 0, y: 8, scale: 0.85, rotate: -5 }}
+            animate={{ opacity: 1, y: 0, scale: 1, rotate: -2 }}
+            transition={{ type: "spring", stiffness: 380, damping: 20 }}
+            className="block rounded-[4px] bg-[#f1ece1] px-2.5 py-1.5 font-hand text-[17px] font-bold leading-tight text-[#2a2830] shadow-[0_6px_14px_rgb(0_0_0/0.4)]"
+          >
+            {MUG_LINES[(poke - 1) % MUG_LINES.length]}
+          </motion.span>
+        )}
+      </span>
       <span className="absolute left-[80%] top-[36%] h-[28%] w-[34%] rounded-r-full border-[5px] border-l-0 border-[#e9e4d8]" />
       <span className="relative block aspect-square rounded-full bg-[#e9e4d8] shadow-[0_10px_24px_rgb(0_0_0/0.45)]">
         <svg viewBox="0 0 100 100" className="absolute inset-[11%] size-[78%] rounded-full" aria-hidden="true">
@@ -341,7 +371,7 @@ function Mug() {
             transition={{ duration: 3.4, repeat: Infinity, delay: i * 1.15, ease: "easeOut" }}
           />
         ))}
-    </div>
+    </motion.div>
   );
 }
 
@@ -516,14 +546,14 @@ function Desk({
         </h1>
         {/* Who this is: a strip of label-maker tape and a tab, then one line with the three things highlighted. */}
         <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-          <span className={`-rotate-1 rounded-[3px] bg-[#111014] font-mono font-semibold uppercase text-[#f4efe5] shadow-[0_3px_8px_rgb(0_0_0/0.4)] ring-1 ring-white/15 ${portrait ? "px-2 py-1 text-[10px] tracking-[0.16em]" : "px-2.5 py-1 text-[12px] tracking-[0.22em]"}`}>
+          <span className={`-rotate-1 rounded-[3px] bg-[#111014] font-mono font-semibold uppercase text-[#f4efe5] shadow-[0_3px_8px_rgb(0_0_0/0.4)] ring-1 ring-white/25 ${portrait ? "px-2 py-1 text-[10px] tracking-[0.16em]" : "px-2.5 py-1 text-[12px] tracking-[0.22em]"}`}>
             Raineer Rosado
           </span>
           <span className={`rotate-1 rounded-[3px] bg-lilac font-mono font-semibold uppercase text-night shadow-[0_3px_8px_rgb(0_0_0/0.3)] ${portrait ? "px-1.5 py-1 text-[10px] tracking-[0.12em]" : "px-2 py-1 text-[11px] tracking-[0.14em]"}`}>
             IT student
           </span>
         </p>
-        <p className={`mt-2.5 text-muted ${portrait ? "text-[0.92rem] leading-snug" : "text-[1.05rem]"}`}>
+        <p className={`mt-2.5 text-cream/85 ${portrait ? "text-[0.95rem] leading-snug" : "text-[1.08rem]"}`}>
           I build <Mark>systems</Mark> and <Mark>websites</Mark>, and I <Mark>draw</Mark>.
         </p>
       </div>
@@ -600,7 +630,7 @@ function Desk({
 
       {/* Loose things: with a mouse they can be pushed around the desk. */}
       <Loose spot={a.mug} stage={stage} canDrag={canDrag}>
-        <Mug />
+        <Mug noteSide={portrait ? "above" : "beside"} />
       </Loose>
       {a.mouse && (
         <Loose spot={a.mouse} stage={stage} canDrag={canDrag} rotate={6}>
