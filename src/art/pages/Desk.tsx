@@ -4,13 +4,14 @@
 // The desk is laid out from the measured size of the screen (never from breakpoints alone), in two arrangements:
 // landscape (things around the laptop) and portrait (title, laptop, then a row of three things).
 // Everything that moves is a transform or an opacity; the 3D is CSS (no WebGL to download or to heat a phone).
-import { motion, useInView, useReducedMotion, useSpring, useTransform, type MotionValue } from "framer-motion";
-import { ArrowUpRight, CornerDownLeft, Moon, Sun } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { ArrowUpRight, CornerDownLeft, Menu, Moon, Sun, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { screens, works } from "../catalog";
 import { pic } from "../pic";
 import { site } from "../site";
-import { scrollToId, useLayerWhile, useMediaQuery, useProgress } from "../lib/motion";
+import { pauseScroll, scrollToId, useMediaQuery, useProgress, useZoomLayer } from "../lib/motion";
 
 const OJT = "/ojt/";
 /** How much of the first scroll the camera needs; the pin holds a little longer. */
@@ -71,74 +72,86 @@ function useSize(ref: RefObject<HTMLElement | null>): Size {
 
 function arrange({ w: vw, h: vh }: Size) {
   const portrait = vw < vh;
+  // The keys run along the top: the desk's things start below them.
+  const top = 78;
   if (!portrait) {
     const X = vw / 100;
-    const Y = vh / 100;
+    const Y = (vh - top) / 100;
+    const y = (n: number) => top + n * Y;
     // The laptop's screen is the same shape as the visitor's screen, so the zoom ends on the page exactly.
-    const screen: Rect = { x: 32 * X, y: 12 * Y, w: 36 * X, h: 36 * Y };
+    const sw = Math.min(36 * X, (44 * Y * vw) / vh);
+    const screen: Rect = { x: (vw - sw) / 2, y: y(5), w: sw, h: (sw * vh) / vw };
+    const deck: Rect = { x: screen.x - sw * 0.05, y: screen.y + screen.h + sw * 0.02, w: sw * 1.1, h: sw * 0.3 };
+    const mat: Rect = { x: deck.x - 3 * X, y: screen.y - 3.2 * Y, w: deck.w + 6 * X, h: deck.y + deck.h + 2.4 * Y - (screen.y - 3.2 * Y) };
+    const sketchW = Math.min(18 * X, 40 * Y);
     return {
       portrait,
       screen,
-      bezel: { x: screen.x - 0.7 * X, y: screen.y - 1.6 * Y, w: screen.w + 1.4 * X, h: screen.h + 2.6 * Y },
-      deck: { x: screen.x - 1.8 * X, y: screen.y + screen.h + 1 * Y, w: screen.w + 3.6 * X, h: 21 * Y },
-      mat: { x: 26 * X, y: 6 * Y, w: 48 * X, h: 70 * Y },
-      title: { x: 5 * X, y: 0, w: Math.min(36 * X, 54 * Y) },
-      sketch: { x: 7 * X, y: 21 * Y, w: Math.min(19 * X, 46 * Y) },
-      scrap: { x: 71 * X, y: 50 * Y, w: 22 * X },
-      id: { x: 82 * X, y: 10 * Y, w: Math.min(10.5 * X, 17 * Y) },
-      mug: { x: 86 * X, y: 39 * Y, w: Math.min(6.6 * X, 11 * Y) },
-      mouse: { x: 76.3 * X, y: 39 * Y, w: 3 * X },
-      resume: { x: 57 * X, y: 79 * Y, w: 11.5 * X },
-      pencil: { x: 19 * X, y: 62 * Y, w: 17 * X },
-      lamp: { x: 8 * X, y: 0.4 * Y, w: Math.min(17 * X, 30 * Y) },
+      pane: screen,
+      bezel: { x: screen.x - sw * 0.02, y: screen.y - sw * 0.028, w: sw * 1.04, h: screen.h + sw * 0.045 },
+      deck,
+      mat,
+      title: { x: 5 * X, y: 0, w: Math.min(34 * X, 58 * Y) },
+      sketch: { x: Math.min(6.5 * X, mat.x - sketchW - 2 * X), y: y(17), w: sketchW },
+      scrap: { x: 71 * X, y: y(56), w: Math.min(21 * X, 34 * Y) },
+      id: { x: 84 * X, y: y(7), w: Math.min(10 * X, 16 * Y) },
+      mug: { x: 76.5 * X, y: y(38), w: Math.min(6.4 * X, 11 * Y) },
+      mouse: { x: Math.max(74.5 * X, mat.x + mat.w + 1.2 * X), y: y(20), w: 3 * X },
+      resume: { x: 56 * X, y: y(88), w: 11 * X },
+      pencil: { x: 17 * X, y: y(55), w: 15 * X },
+      lamp: { x: 1.2 * X, y: top - 14, w: Math.min(14 * X, 25 * Y) },
       stickers: [
-        { x: 43.5 * X, y: 81 * Y, w: 5.2 * X },
-        { x: 3.2 * X, y: 55 * Y, w: 4.8 * X },
+        { x: 45.5 * X, y: y(86), w: 5 * X },
+        { x: 2.4 * X, y: y(63), w: 4.6 * X },
       ],
-      notes: {
-        sketch: { x: 4 * X, y: 16 * Y },
-        scrap: { x: 81 * X, y: 88 * Y },
-        id: { x: 70 * X, y: 21 * Y },
-        scroll: { x: 40 * X, y: 2.2 * Y },
-        resume: { x: 49.5 * X, y: 89 * Y },
-        lamp: { x: 25.5 * X, y: 7 * Y },
-      },
-      fs: Math.max(15, Math.min(24, vw * 0.019)),
+      hint: { x: mat.x + mat.w / 2, y: mat.y + mat.h + 0.8 * Y },
     };
   }
-  // Portrait: three tidy zones between the keys at the top and the keys at the bottom.
-  const top = 72;
-  const bottom = vw < 768 ? 84 : 20;
-  const H = vh - top - bottom;
-  const tw = Math.min(0.72 * vw, 0.16 * H * 3.62, 460);
-  const titleH = tw / 3.62 + 58;
-  const rowH = Math.max(108, Math.min(0.24 * H, 230));
-  const lapW = Math.min(0.88 * vw, (H - titleH - rowH - 0.1 * H) / 0.95, 620);
+  // Portrait: the laptop in the middle, the sketchbook tucked under its left corner, the ID pinned top right,
+  // and the scrapbook, the coffee and the resume below.
+  const bot = 18;
+  const H = vh - top - bot;
+  const idW = Math.min(0.21 * vw, 0.17 * H * 0.635, 150);
+  const tw = Math.min(vw - idW - 0.16 * vw, 0.15 * H * 3.62, 460);
+  const titleH = tw / 3.62 + 64;
+  const lapW = Math.min(0.8 * vw, (0.36 * H) / 0.92, 620);
   const sw = lapW * 0.93;
   const sh = sw * 0.625;
-  const sx = (vw - sw) / 2;
-  const sy = top + titleH + 0.04 * H;
-  const rowY = top + H - rowH;
-  const idH = rowH * 0.86;
-  const scrapW = Math.min(0.31 * vw, rowH * 1.05);
+  const deckH = lapW * 0.28;
+  const sx = (vw - sw) / 2 + 0.03 * vw;
+  const sy = top + titleH + 0.03 * H;
+  const lapBottom = sy + sh + sw * 0.02 + deckH;
+  const rest = vh - bot - lapBottom;
+  const sketchW = Math.min(0.3 * vw, 0.2 * H * 0.75, 200);
+  const sketchH = (sketchW * 4) / 3;
+  const sketch = { x: Math.max(0.035 * vw, sx - sw * 0.04 - sketchW * 0.7), y: lapBottom - sketchH * 0.36, w: sketchW };
+  const scrapW = Math.min(0.44 * vw, rest * 0.68, 300);
+  const scrap = { x: vw - scrapW - 0.05 * vw, y: lapBottom + rest * 0.1, w: scrapW };
+  const resumeW = Math.min(0.27 * vw, 150);
+  const mugW = Math.min(0.17 * vw, 84);
+  const stickerW = Math.min(0.15 * vw, 72);
+  const stickerY = sketch.y + sketchH + 12;
+  // The page inside the laptop keeps the shape of the visitor's screen, like a phone preview in a browser's tools.
+  const paneH = sh * 0.9;
+  const paneW = (paneH * vw) / vh;
   return {
     portrait,
     screen: { x: sx, y: sy, w: sw, h: sh },
+    pane: { x: sx + (sw - paneW) / 2, y: sy + (sh - paneH) / 2, w: paneW, h: paneH },
     bezel: { x: sx - sw * 0.022, y: sy - sw * 0.03, w: sw * 1.044, h: sh + sw * 0.05 },
-    deck: { x: sx - sw * 0.04, y: sy + sh + sw * 0.02, w: sw * 1.08, h: lapW * 0.3 },
-    mat: { x: sx - sw * 0.09, y: sy - sw * 0.07, w: sw * 1.18, h: sh + lapW * 0.3 + sw * 0.14 },
+    deck: { x: sx - sw * 0.04, y: sy + sh + sw * 0.02, w: sw * 1.08, h: deckH },
+    mat: { x: sx - sw * 0.08, y: sy - sw * 0.06, w: sw * 1.16, h: sh + deckH + sw * 0.12 },
     title: { x: 0.06 * vw, y: top, w: tw },
-    sketch: { x: 0.06 * vw, y: rowY + rowH * 0.06, w: rowH * 0.88 * 0.75 },
-    scrap: { x: vw - scrapW - 0.05 * vw, y: rowY + rowH * 0.12, w: scrapW },
-    id: { x: vw / 2 - (idH * 0.635) / 2, y: rowY + rowH * 0.06, w: idH * 0.635 },
-    mug: { x: vw - Math.min(0.15 * vw, 84) - 0.06 * vw, y: top + 4, w: Math.min(0.15 * vw, 84) },
+    sketch,
+    scrap,
+    id: { x: vw - idW - 0.05 * vw, y: top + idW * 0.42, w: idW },
+    mug: { x: sketch.x + sketchW + 0.04 * vw, y: lapBottom + rest * 0.46, w: mugW },
     mouse: null,
-    resume: null,
+    resume: { x: scrap.x - resumeW * 0.3, y: vh - resumeW * 1.414 * 0.6, w: resumeW },
     pencil: null,
     lamp: null,
-    stickers: [],
-    notes: { sketch: null, scrap: null, id: null, scroll: null, resume: null, lamp: null },
-    fs: Math.max(15, Math.min(22, vw * 0.045)),
+    stickers: stickerY + stickerW < vh - 8 ? [{ x: 0.07 * vw, y: stickerY, w: stickerW }] : [],
+    hint: null,
   };
 }
 type Arrangement = ReturnType<typeof arrange>;
@@ -196,7 +209,7 @@ function Card({ p, lazy = true }: { p: Project; lazy?: boolean }) {
 /** The first screen of the Projects page: what the camera arrives on. */
 function ProjectsTop() {
   return (
-    <div className="flex h-full flex-col bg-hall pt-16 max-md:pb-20">
+    <div className="flex h-full flex-col bg-hall pt-16">
       <div className="flex h-9 shrink-0 items-center gap-2 border-y border-hair px-4">
         <span className="size-2.5 rounded-full bg-cream/25" />
         <span className="size-2.5 rounded-full bg-cream/25" />
@@ -214,29 +227,6 @@ function ProjectsTop() {
           {SYSTEMS.map((p, i) => (
             <div key={p.name} className={i === 2 ? "max-md:hidden" : ""}>
               <Card p={p} lazy={false} />
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** A picture of the Projects page for the laptop on a portrait screen (the real page fades in over it). */
-function MiniPage() {
-  return (
-    <div className="flex size-full flex-col bg-hall">
-      <div className="flex h-[7%] items-center gap-[1.2%] border-b border-hair px-[3%]">
-        <span className="aspect-square h-[36%] rounded-full bg-cream/25" />
-        <span className="aspect-square h-[36%] rounded-full bg-cream/25" />
-        <span className="aspect-square h-[36%] rounded-full bg-cream/25" />
-      </div>
-      <div className="flex flex-1 flex-col justify-center px-[6%]">
-        <Sticker name="featured_projects" alt="" eager className="w-[52%] -rotate-1" />
-        <div className="mt-[4%] grid grid-cols-3 gap-[3%]">
-          {SYSTEMS.map((p) => (
-            <div key={p.name} className="relative aspect-[16/10] overflow-hidden rounded-[3px] border border-hair bg-wall">
-              <img src={p.shot} alt="" className="absolute inset-0 size-full object-cover object-top" />
             </div>
           ))}
         </div>
@@ -265,13 +255,14 @@ function ProjectsMore() {
   );
 }
 
-/** A handwritten label next to something on the desk. */
-function Note({ at, fs, children, className = "" }: { at: { x: number; y: number } | null; fs: number; children: ReactNode; className?: string }) {
-  if (!at) return null;
+/** A small paper tag stuck to the thing it names. */
+function Tag({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <p className={`hand pointer-events-none absolute whitespace-nowrap ${className}`} style={{ left: at.x, top: at.y, fontSize: fs }}>
+    <span
+      className={`pointer-events-none absolute z-10 whitespace-nowrap rounded-[3px] bg-[#f1ece1] px-2 py-0.5 font-hand text-[15px] font-bold leading-tight text-[#2a2830] shadow-[0_3px_8px_rgb(0_0_0/0.35)] ${className}`}
+    >
       {children}
-    </p>
+    </span>
   );
 }
 
@@ -367,28 +358,92 @@ function Lamp({ day, onClick }: { day: boolean; onClick: () => void }) {
   );
 }
 
+/**
+ * The company ID, hanging from a pushpin on a stretchy lanyard: the way into the OJT portfolio. Pull it anywhere on
+ * the desk and it grows for a closer look; a few seconds after you let go, the lanyard reels it back.
+ */
+function Badge({ spot, tilt, stage, short }: { spot: Spot; tilt: number; stage: RefObject<HTMLElement | null>; short: boolean }) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const [out, setOut] = useState(false);
+  const moved = useRef(false);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const pin = { x: spot.x + spot.w / 2, y: spot.y - spot.w * 0.34 };
+  const x2 = useTransform(x, (v) => pin.x + v);
+  const y2 = useTransform(y, (v) => spot.y + v + 2);
+  const reel = () => {
+    const spring = { type: "spring", stiffness: 110, damping: 13 } as const;
+    animate(x, 0, spring);
+    animate(y, 0, spring);
+    setOut(false);
+    window.setTimeout(() => (moved.current = false), 500);
+  };
+  return (
+    <>
+      <svg aria-hidden="true" className={`pointer-events-none absolute inset-0 size-full overflow-visible ${out ? "z-30" : ""}`}>
+        <motion.line x1={pin.x} y1={pin.y} x2={x2} y2={y2} stroke="#23212a" strokeWidth={Math.max(5, spot.w * 0.09)} strokeLinecap="round" />
+        <circle cx={pin.x} cy={pin.y} r={Math.max(5, spot.w * 0.07)} fill="#b9b6bf" stroke="#55525c" strokeWidth="1.5" />
+      </svg>
+      <motion.a
+        href={OJT}
+        draggable={false}
+        drag
+        dragConstraints={stage}
+        dragElastic={0.12}
+        dragMomentum={false}
+        style={{ ...place(spot), x, y, touchAction: "none" }}
+        animate={{ scale: out ? 1.4 : 1, rotate: out ? 0 : tilt }}
+        whileHover={out ? undefined : { scale: 1.05, rotate: tilt - 3 }}
+        transition={{ type: "spring", stiffness: 260, damping: 22 }}
+        onDragStart={() => {
+          moved.current = true;
+          window.clearTimeout(timer.current);
+          setOut(true);
+        }}
+        onDragEnd={() => {
+          timer.current = window.setTimeout(reel, 2600);
+        }}
+        onClick={(e) => {
+          // A pull is not a click: only a plain tap opens the OJT portfolio.
+          if (moved.current) e.preventDefault();
+        }}
+        className={`absolute block cursor-grab rounded-md active:cursor-grabbing ${out ? "z-30" : ""}`}
+        aria-label="Open my OJT portfolio (or pull the ID for a closer look)"
+      >
+        <span aria-hidden="true" className="absolute -top-[3%] left-[38%] z-10 h-[6%] w-[24%] rounded-sm bg-[linear-gradient(180deg,#d9d6d0,#8d8a94)]" />
+        <img src="/ojt/id-card.webp" alt="" width={638} height={1004} draggable={false} className={`relative block h-auto w-full rounded-md ring-1 ring-white/10 ${SHADOW}`} />
+        <Tag className="-bottom-3 left-1/2 -translate-x-1/2 -rotate-2">{short ? "my OJT →" : "OJT portfolio →"}</Tag>
+      </motion.a>
+    </>
+  );
+}
+
 function Desk({
   a,
   day,
-  zoom,
+  stage,
+  scale,
+  origin,
   preview,
   onLamp,
   canDrag,
 }: {
   a: Arrangement;
   day: boolean;
-  zoom?: { scale: MotionValue<number>; layer: MotionValue<string>; origin: string };
+  stage: RefObject<HTMLDivElement | null>;
+  scale?: MotionValue<number>;
+  origin?: string;
   preview: ReactNode;
   onLamp: () => void;
   canDrag: boolean;
 }) {
-  const stage = useRef<HTMLDivElement>(null);
   const sketches = works.filter((x) => x.room === "sketch");
   const posters = works.filter((x) => x.room === "posters");
   const { portrait } = a;
-  const pool = portrait ? "85% 8%" : "24% 16%";
+  const pool = portrait ? "85% 8%" : "20% 14%";
   return (
-    <motion.div ref={stage} className="absolute inset-0" style={{ scale: zoom?.scale, willChange: zoom?.layer, transformOrigin: zoom?.origin }}>
+    <motion.div ref={stage} className="absolute inset-0" style={{ scale, transformOrigin: origin }}>
       {/* The desk top and its grain. */}
       <div className="absolute inset-0 bg-[color:var(--desk)] bg-[repeating-linear-gradient(91deg,var(--grain)_0_2px,transparent_2px_11px)]" />
       {day ? (
@@ -416,18 +471,20 @@ function Desk({
       <div className="absolute rounded-[18px] bg-[color:var(--mat)] shadow-[0_10px_30px_rgb(0_0_0/0.35)]" style={box(a.mat)}>
         <span className="absolute inset-1.5 rounded-[13px] border border-dashed border-white/10" />
       </div>
+      {a.hint && (
+        <p className="pointer-events-none absolute -translate-x-1/2 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.2em] text-dim" style={{ left: a.hint.x, top: a.hint.y }}>
+          Scroll, or click the screen
+        </p>
+      )}
 
       {a.lamp && (
         <div className="absolute" style={place(a.lamp)}>
           <Lamp day={day} onClick={onLamp} />
         </div>
       )}
-      <Note at={a.notes.lamp} fs={a.fs} className="-rotate-3">
-        ← {day ? "lamp on?" : "lamp off?"}
-      </Note>
 
       {/* The title card. */}
-      <div className="absolute" style={portrait ? place(a.title) : { left: a.title.x, bottom: "5%", width: a.title.w }}>
+      <div className="absolute" style={portrait ? place(a.title) : { left: a.title.x, bottom: "4%", width: a.title.w }}>
         <h1>
           <Sticker name="art_of_rain" alt="Art of Rain: the portfolio of Raineer Rosado" eager className="w-full -rotate-2" />
         </h1>
@@ -436,7 +493,7 @@ function Desk({
         </p>
       </div>
 
-      {/* The sketchbook: traditional work. Spiral rings, an elastic band. */}
+      {/* The sketchbook: traditional work. Spiral rings, an elastic band. On a phone it is tucked under the laptop. */}
       <motion.a
         href="#sketchbook"
         onClick={(e) => {
@@ -456,11 +513,8 @@ function Desk({
           </span>
           <span className="absolute inset-y-0 right-[9%] w-[2.5%] bg-lilac/70" />
         </span>
-        {portrait && <span className="hand absolute -top-6 left-0 whitespace-nowrap" style={{ fontSize: a.fs }}>sketchbook</span>}
+        <Tag className="-bottom-2 left-[14%] rotate-2">sketchbook</Tag>
       </motion.a>
-      <Note at={a.notes.sketch} fs={a.fs} className="-rotate-3">
-        sketchbook ↓
-      </Note>
 
       {/* The scrapbook: digital art, posters, brands. Black and white until it opens. */}
       <motion.a
@@ -487,22 +541,8 @@ function Desk({
             </span>
           ))}
         </span>
-        {portrait && <span className="hand absolute -top-7 right-0 whitespace-nowrap" style={{ fontSize: a.fs }}>scrapbook</span>}
+        <Tag className="-bottom-1 left-[6%] -rotate-3">scrapbook</Tag>
       </motion.a>
-      <Note at={a.notes.scrap} fs={a.fs} className="rotate-2">
-        scrapbook
-      </Note>
-
-      {/* The company ID on its lanyard: the way into the OJT portfolio. */}
-      <motion.a href={OJT} whileHover={{ ...lift, rotate: 3 }} whileTap={{ scale: 0.98 }} style={{ ...place(a.id), rotate: portrait ? 4 : 7 }} className="absolute block rounded-md" aria-label="Open my OJT portfolio">
-        <span aria-hidden="true" className={`absolute bottom-[99%] left-[44%] w-[12%] rounded-sm bg-[linear-gradient(90deg,#191820,#2b2933,#191820)] ${portrait ? "h-[16%] rounded-t-full" : "h-[220%]"}`} />
-        <span aria-hidden="true" className="absolute -top-[3%] left-[38%] z-10 h-[6%] w-[24%] rounded-sm bg-[linear-gradient(180deg,#d9d6d0,#8d8a94)]" />
-        <img src="/ojt/id-card.webp" alt="" width={638} height={1004} draggable={false} className={`relative block h-auto w-full rounded-md ring-1 ring-white/10 ${SHADOW}`} />
-        {portrait && <span className="hand absolute -top-7 left-[58%] whitespace-nowrap" style={{ fontSize: a.fs }}>my OJT</span>}
-      </motion.a>
-      <Note at={a.notes.id} fs={a.fs} className="-rotate-6">
-        my OJT →
-      </Note>
 
       {/* My resume, sliding off the edge of the desk. */}
       {a.resume && (
@@ -519,11 +559,9 @@ function Desk({
           <span className="mx-[8%] mt-[5%] block h-[2%] w-[40%] bg-lilac-lo" />
           <span className="mx-[8%] mt-[8%] block h-[26%] bg-[repeating-linear-gradient(180deg,#b9b3a6_0_2px,transparent_2px_9px)]" />
           <span className="absolute -top-[4%] right-[14%] h-[13%] w-[7%] rounded-full border-2 border-[#8d8a94]" />
+          <Tag className={`-top-3 -rotate-2 ${portrait ? "right-[26%]" : "left-[6%]"}`}>résumé</Tag>
         </motion.a>
       )}
-      <Note at={a.notes.resume} fs={a.fs} className="-rotate-3">
-        résumé →
-      </Note>
 
       {/* Loose things: with a mouse they can be pushed around the desk. */}
       <Loose spot={a.mug} stage={stage} canDrag={canDrag}>
@@ -556,13 +594,16 @@ function Desk({
         <span className="absolute inset-x-[5%] top-[12%] h-[50%] rounded-sm bg-[repeating-linear-gradient(90deg,#121116_0_5.4%,transparent_5.4%_6.25%),repeating-linear-gradient(180deg,#121116_0_21%,transparent_21%_25%)]" />
         <span className="absolute bottom-[8%] left-[36%] h-[22%] w-[28%] rounded-sm bg-[#201f26] ring-1 ring-white/5" />
       </div>
-      <div onClick={() => scrollToId("projects")} className="group absolute cursor-pointer overflow-hidden bg-hall" style={box(a.screen)}>
+      <div onClick={() => scrollToId("projects")} className="group absolute cursor-pointer overflow-hidden bg-[#0d0c11]" style={box(a.screen)}>
         {preview}
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0 ring-2 ring-inset ring-lilac/0 transition-shadow duration-200 group-hover:ring-lilac/70" />
+        {/* A light passes over the glass when the pointer comes near. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 -left-[45%] w-[40%] -skew-x-12 bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.3),transparent)] opacity-0 transition-[translate,opacity] duration-700 ease-out group-hover:translate-x-[380%] group-hover:opacity-100"
+        />
       </div>
-      <Note at={a.notes.scroll} fs={a.fs} className="rotate-2">
-        scroll into the laptop ↓
-      </Note>
+
+      <Badge spot={a.id} tilt={portrait ? 5 : 7} stage={stage} short={portrait} />
     </motion.div>
   );
 }
@@ -571,6 +612,7 @@ function Desk({
 function DeskScene({ day, onLamp }: { day: boolean; onLamp: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const pin = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const size = useSize(pin);
   const a = arrange(size);
   const canDrag = useMediaQuery("(hover: hover) and (pointer: fine)");
@@ -578,28 +620,36 @@ function DeskScene({ day, onLamp }: { day: boolean; onLamp: () => void }) {
   const p = useProgress(ref);
   const smooth = useSpring(p, { stiffness: 170, damping: 32, mass: 0.5 });
 
-  // Zoom until the laptop's screen covers the view, around the screen's own centre.
-  const s = Math.max(size.w / a.screen.w, size.h / a.screen.h);
-  const cx = a.screen.x + a.screen.w / 2;
-  const cy = a.screen.y + a.screen.h / 2;
+  // The page inside the laptop is the real page, drawn small, in a frame the shape of the visitor's screen.
+  // The camera zooms until that frame is the screen, so it always lands on the page itself.
+  const s = size.w / a.pane.w;
+  const cx = a.pane.x + a.pane.w / 2;
+  const cy = a.pane.y + a.pane.h / 2;
   const origin = `${(cx * s - size.w / 2) / (s - 1)}px ${(cy * s - size.h / 2) / (s - 1)}px`;
   const scale = useTransform(smooth, (v) => {
     const x = Math.min(1, Math.max(0, (v - 0.06) / (ARRIVE - 0.06)));
     const e = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     return 1 + (s - 1) * e;
   });
-  const layer = useLayerWhile(smooth, 0.04, ARRIVE + 0.02);
-  // Portrait: the laptop shows a picture of the page, and the page itself fades in as the camera arrives.
-  const pageIn = useTransform(smooth, [ARRIVE - 0.2, ARRIVE - 0.02], [0, 1]);
-  const pageTouch = useTransform(pageIn, (v) => (v > 0.9 ? "auto" : "none"));
+  // Moves as one ready-drawn layer while zooming, and is redrawn sharp as it grows and when it stops.
+  useZoomLayer(stage, scale, 4);
 
-  // On a landscape screen the laptop holds the real page, drawn small: the zoom ends on it exactly.
-  const preview = a.portrait ? (
-    <MiniPage />
-  ) : (
-    <div style={{ width: size.w, height: size.h, transform: `scale(${a.screen.w / size.w})`, transformOrigin: "0 0" }}>
-      <ProjectsTop />
-    </div>
+  const preview = (
+    <>
+      {a.portrait && (
+        <>
+          {/* Either side of the phone-shaped preview: the code it's built from. */}
+          <span aria-hidden="true" className="absolute inset-y-[8%] left-[4%] w-[26%] bg-[repeating-linear-gradient(180deg,rgb(160_150_255/0.5)_0_2px,transparent_2px_7px)] [mask-image:linear-gradient(90deg,#000_30%,transparent_95%)]" />
+          <span aria-hidden="true" className="absolute inset-y-[8%] right-[4%] w-[26%] bg-[repeating-linear-gradient(180deg,rgb(242_236_225/0.35)_0_2px,transparent_2px_7px)] [mask-image:linear-gradient(270deg,#000_20%,transparent_90%)]" />
+        </>
+      )}
+      <div
+        className="absolute overflow-hidden"
+        style={{ left: a.pane.x - a.screen.x, top: a.pane.y - a.screen.y, width: size.w, height: size.h, transform: `scale(${a.pane.w / size.w})`, transformOrigin: "0 0" }}
+      >
+        <ProjectsTop />
+      </div>
+    </>
   );
 
   if (reduce) {
@@ -607,9 +657,9 @@ function DeskScene({ day, onLamp }: { day: boolean; onLamp: () => void }) {
     return (
       <>
         <div ref={pin} className="relative h-svh overflow-hidden">
-          <Desk a={a} day={day} preview={preview} onLamp={onLamp} canDrag={canDrag} />
+          <Desk a={a} day={day} stage={stage} preview={preview} onLamp={onLamp} canDrag={canDrag} />
         </div>
-        <div id="projects" className="h-svh scroll-mt-0">
+        <div id="projects" className="h-svh">
           <ProjectsTop />
         </div>
       </>
@@ -620,12 +670,7 @@ function DeskScene({ day, onLamp }: { day: boolean; onLamp: () => void }) {
       {/* Where "Projects" lands: the moment the camera is inside the screen. */}
       <span id="projects" aria-hidden="true" className="absolute left-0" style={{ top: `${(SCENE_SVH - 100) * (ARRIVE + 0.04)}svh` }} />
       <div ref={pin} className="sticky top-0 h-svh overflow-hidden bg-night">
-        <Desk a={a} day={day} zoom={{ scale, layer, origin }} preview={preview} onLamp={onLamp} canDrag={canDrag} />
-        {a.portrait && (
-          <motion.div style={{ opacity: pageIn, pointerEvents: pageTouch }} className="absolute inset-0">
-            <ProjectsTop />
-          </motion.div>
-        )}
+        <Desk a={a} day={day} stage={stage} scale={scale} origin={origin} preview={preview} onLamp={onLamp} canDrag={canDrag} />
       </div>
     </div>
   );
@@ -709,7 +754,7 @@ function SketchbookScene({ day }: { day: boolean }) {
   return (
     <div id="sketchbook" ref={ref} className="relative" style={{ height: reduce ? "auto" : "360svh" }}>
       <div
-        className={`${reduce ? "" : "sticky top-0"} flex h-svh flex-col items-center justify-center overflow-hidden bg-[color:var(--desk)] px-4 max-md:pb-16 ${day ? "bg-[linear-gradient(118deg,rgb(255_255_255/0.45),transparent_50%)]" : "bg-[radial-gradient(70%_60%_at_50%_42%,rgb(255_231_194/0.16),transparent_75%)]"}`}
+        className={`${reduce ? "" : "sticky top-0"} flex h-svh flex-col items-center justify-center overflow-hidden bg-[color:var(--desk)] px-4 ${day ? "bg-[linear-gradient(118deg,rgb(255_255_255/0.45),transparent_50%)]" : "bg-[radial-gradient(70%_60%_at_50%_42%,rgb(255_231_194/0.16),transparent_75%)]"}`}
       >
         <h2>
           <Sticker name="creative_works" alt="Creative Works" className="w-[min(24rem,70vw)] -rotate-2" />
@@ -754,7 +799,11 @@ const CAP_PAPER =
 const CAP_LILAC =
   "bg-lilac text-night shadow-[0_4px_0_var(--color-lilac-lo),0_9px_14px_rgb(0_0_0/0.35)] hover:shadow-[0_2px_0_var(--color-lilac-lo),0_6px_10px_rgb(0_0_0/0.35)] active:shadow-[0_0_0_var(--color-lilac-lo),0_2px_4px_rgb(0_0_0/0.35)]";
 
-function Keys({ day, onToggle }: { day: boolean; onToggle: () => void }) {
+function Keys({ day, onToggle, vars }: { day: boolean; onToggle: () => void; vars: CSSProperties }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    pauseScroll(open);
+  }, [open]);
   // 1 to 4 jump to a section and L works the lamp, like shortcuts in an app.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -769,57 +818,91 @@ function Keys({ day, onToggle }: { day: boolean; onToggle: () => void }) {
 
   const go = (id: string) => (e: React.MouseEvent) => {
     e.preventDefault();
-    scrollToId(id);
+    if (open) {
+      // The tray locks the page while it's open: close it, then travel.
+      setOpen(false);
+      window.setTimeout(() => scrollToId(id), 120);
+    } else scrollToId(id);
   };
-  const section = (i: number, grow = false) => {
+  const section = (i: number, big = false) => {
     const [id, label] = KEYS[i]!;
     return (
-      <a key={label} href={`#${id}`} onClick={go(id)} className={`${CAP} ${CAP_PAPER} ${grow ? "flex-1 px-1" : "px-3.5"}`}>
-        <span aria-hidden="true" className="absolute left-1.5 top-1 text-[8px] opacity-50">
+      <a key={label} href={`#${id}`} onClick={go(id)} className={`${CAP} ${CAP_PAPER} ${big ? "h-16 text-[13px]" : "px-3.5"}`}>
+        <span aria-hidden="true" className={`absolute left-2 top-1.5 opacity-50 ${big ? "text-[10px]" : "text-[8px]"}`}>
           {i + 1}
         </span>
         {label}
       </a>
     );
   };
+  const lamp = (
+    <button type="button" onClick={onToggle} aria-pressed={day} aria-label={day ? "Switch to the night desk" : "Switch to the day desk"} className={`${CAP} ${CAP_PAPER} w-11`}>
+      {day ? <Moon className="size-[18px]" aria-hidden="true" /> : <Sun className="size-[18px]" aria-hidden="true" />}
+    </button>
+  );
   return (
-    <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start justify-between gap-3 px-4 pt-3 md:px-6">
-        <a href="#top" onClick={go("top")} aria-label="Art of Rain, back to the desk" className={`${CAP} ${CAP_PAPER} pointer-events-auto w-11 overflow-hidden p-0.5`}>
-          <img src="/ojt/mark.webp" alt="" width={40} height={40} className="size-full rounded-lg object-cover" />
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start justify-between gap-2 px-4 pt-3 md:px-6">
+      <a href="#top" onClick={go("top")} aria-label="Art of Rain, back to the desk" className={`${CAP} ${CAP_PAPER} pointer-events-auto w-11 overflow-hidden p-0.5`}>
+        <img src="/ojt/mark.webp" alt="" width={40} height={40} className="size-full rounded-lg object-cover" />
+      </a>
+      <div className="pointer-events-auto flex items-center gap-2">
+        <nav aria-label="Sections" className="hidden items-center gap-2 md:flex">
+          {KEYS.map((_, i) => section(i))}
+        </nav>
+        {lamp}
+        {/* The wide key: the OJT portfolio. */}
+        <a href={OJT} className={`${CAP} ${CAP_LILAC} px-4`}>
+          OJT<span className="max-[359px]:hidden">&nbsp;portfolio</span> <CornerDownLeft className="size-4" aria-hidden="true" />
         </a>
-        <div className="pointer-events-auto flex items-center gap-2">
-          <nav aria-label="Sections" className="hidden items-center gap-2 md:flex">
-            {KEYS.map((_, i) => section(i))}
-          </nav>
-          <button type="button" onClick={onToggle} aria-pressed={day} aria-label={day ? "Switch to the night desk" : "Switch to the day desk"} className={`${CAP} ${CAP_PAPER} w-11`}>
-            {day ? <Moon className="size-[18px]" aria-hidden="true" /> : <Sun className="size-[18px]" aria-hidden="true" />}
-          </button>
-          {/* The wide key: the OJT portfolio. */}
-          <a href={OJT} className={`${CAP} ${CAP_LILAC} px-4`}>
-            OJT portfolio <CornerDownLeft className="size-4" aria-hidden="true" />
-          </a>
-        </div>
-      </header>
-      {/* Phones: the section keys sit in a row at the bottom, where a thumb reaches them. */}
-      <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-40 flex gap-2 rounded-t-2xl bg-[#1d1c23] px-3 pb-[max(0.7rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-10px_30px_rgb(0_0_0/0.4)] md:hidden">
-        {KEYS.map((_, i) => section(i, true))}
-      </nav>
-    </>
+        {/* Phones: one menu key opens a tray of keys. */}
+        <Dialog.Root open={open} onOpenChange={setOpen}>
+          <Dialog.Trigger className={`${CAP} ${CAP_PAPER} w-11 md:hidden`} aria-label="Open the menu">
+            <Menu className="size-[18px]" aria-hidden="true" />
+          </Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Overlay className="fixed inset-0 z-50 animate-[fade-in_0.2s_ease-out] bg-black/60" />
+            <Dialog.Content
+              style={vars}
+              className="fixed inset-x-3 top-3 z-50 animate-[enter-up_0.28s_ease-out] rounded-2xl bg-[#1d1c23] p-3 pb-4 shadow-[0_30px_60px_rgb(0_0_0/0.6)] ring-1 ring-white/10"
+            >
+              <div className="flex items-center justify-between">
+                <Dialog.Title className="pl-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[#aba4b5]">Menu</Dialog.Title>
+                <Dialog.Close className={`${CAP} ${CAP_PAPER} w-11`} aria-label="Close the menu">
+                  <X className="size-[18px]" aria-hidden="true" />
+                </Dialog.Close>
+              </div>
+              <Dialog.Description className="sr-only">Jump to a section of the portfolio.</Dialog.Description>
+              <nav aria-label="Sections" className="mt-3 grid grid-cols-2 gap-2.5">
+                {KEYS.map((_, i) => section(i, true))}
+              </nav>
+              <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+                <a href={site.resume} target="_blank" rel="noreferrer" className={`${CAP} ${CAP_PAPER} h-12`}>
+                  Résumé <ArrowUpRight className="size-4" aria-hidden="true" />
+                </a>
+                <a href={OJT} className={`${CAP} ${CAP_LILAC} h-12`}>
+                  OJT portfolio <CornerDownLeft className="size-4" aria-hidden="true" />
+                </a>
+              </div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+      </div>
+    </header>
   );
 }
 
 export default function DeskMockup() {
   const [day, setDay] = useState(false);
   const [toggle] = useState(() => () => setDay((d) => !d));
+  const vars = day ? { ...NIGHT_VARS, ...DAY_VARS } : NIGHT_VARS;
   return (
-    <div className="bg-night text-cream" style={day ? { ...NIGHT_VARS, ...DAY_VARS } : NIGHT_VARS}>
-      <Keys day={day} onToggle={toggle} />
+    <div className="bg-night text-cream" style={vars}>
+      <Keys day={day} onToggle={toggle} vars={vars} />
       <div id="top" />
       <DeskScene day={day} onLamp={toggle} />
       <ProjectsMore />
       <SketchbookScene day={day} />
-      <section id="next" className="wrap py-24 pb-36">
+      <section id="next" className="wrap py-24">
         <p className="kicker">Still to come in the full build</p>
         <ul className="mt-5 grid gap-3 text-muted">
           <li>The scrapbook opens: digital art, posters and brands on black-and-white cut paper, the artworks in colour.</li>
@@ -827,9 +910,7 @@ export default function DeskMockup() {
           <li>Contact: a note to leave on the desk.</li>
           <li>Each project opens a case study: screens, my role, the stack, the live site and the code.</li>
         </ul>
-        <p className="mt-8 flex items-center gap-2 font-mono text-[11px] text-dim">
-          <ArrowUpRight className="size-4" aria-hidden="true" /> Shortcuts: 1 to 4 jump to a section, L works the lamp.
-        </p>
+        <p className="mt-8 font-mono text-[11px] text-dim">Shortcuts: 1 to 4 jump to a section, L works the lamp.</p>
       </section>
     </div>
   );
