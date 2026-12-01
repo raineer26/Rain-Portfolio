@@ -11,7 +11,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSP
 import { works } from "../catalog";
 import { pic } from "../pic";
 import { site } from "../site";
-import { pauseScroll, scrollToId, useMediaQuery, useProgress, useZoomLayer } from "../lib/motion";
+import { pauseScroll, scrollToId, useMediaQuery, useProgress } from "../lib/motion";
 import { CAP, CAP_LILAC, CAP_PAPER, DAY_VARS, Mark, NIGHT_VARS, OJT, SHADOW, Sticker, Tag, ThemeProvider } from "../desk/kit";
 import { CaseStudies, PROJECT_COUNT, ProjectsMore, ProjectsTop, ProjectsTour, SITES, ViewToggle, type View } from "../desk/Projects";
 
@@ -366,14 +366,15 @@ function Desk({
   const home = `@${Math.round(a.screen.x)},${Math.round(a.screen.y)},${Math.round(a.screen.w)}`;
   const pool = portrait ? "85% 8%" : "20% 14%";
   return (
-    <motion.div ref={stage} className="absolute inset-0" style={{ scale, transformOrigin: origin, willChange: canDrag ? undefined : "transform" }}>
+    <motion.div ref={stage} className="absolute inset-0" style={{ scale, transformOrigin: origin, willChange: scale ? "transform" : undefined }}>
       {/* The desk top and its grain. */}
       <div className="absolute inset-0 bg-[color:var(--desk)] bg-[repeating-linear-gradient(91deg,var(--grain)_0_2px,transparent_2px_11px)]" />
       {day ? (
         <>
           {/* Daylight through a window: a soft wash, and the shadows of its blinds. */}
           <div className="absolute inset-0 bg-[linear-gradient(118deg,rgb(255_255_255/0.5),transparent_46%)]" />
-          <div className="absolute inset-0 bg-[repeating-linear-gradient(118deg,rgb(60_40_10/0.07)_0_28px,transparent_28px_100px)] [mask-image:linear-gradient(118deg,#000_10%,transparent_58%)]" />
+          {/* The blinds' shadows, fading out across the desk (the fade is a second gradient over them, not a mask). */}
+          <div className="absolute inset-0 bg-[linear-gradient(118deg,transparent_10%,var(--desk)_58%),repeating-linear-gradient(118deg,rgb(60_40_10/0.07)_0_28px,transparent_28px_100px)] opacity-90" />
           <div className="absolute inset-0 bg-[radial-gradient(120%_110%_at_30%_20%,transparent_55%,rgb(60_40_10/0.22))]" />
         </>
       ) : (
@@ -568,11 +569,9 @@ function DeskScene({ day, onLamp, view, onView }: { day: boolean; onLamp: () => 
     const e = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     return 1 + (s - 1) * e;
   });
-  // With a mouse (a computer): the desk moves as a ready-drawn layer and is redrawn sharp as it grows. On touch
-  // screens redrawing the whole desk at several times its size stalls the zoom, so there it stays one layer, drawn
-  // once. Either way the page inside the laptop is a layer of its own (below), so it arrives sharp.
-  const none = useRef<HTMLDivElement>(null);
-  useZoomLayer(canDrag ? stage : none, scale, 4);
+  // The desk is one layer, drawn once, for the whole zoom: redrawing it larger part-way through freezes the page
+  // (up to a second, measured), on computers as well as phones. It goes soft as it grows, but it is leaving the
+  // screen; the page inside the laptop is a layer of its own (below) and arrives sharp.
   // 0 on the first project, 1 on the last: it starts once the camera has arrived.
   const arrived = ZOOM_SVH * (ARRIVE + 0.03);
   const tp = useTransform(smooth, (p01) => (tour ? Math.min(1, Math.max(0, (p01 * total - arrived) / (total - arrived))) : 0));
