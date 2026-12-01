@@ -1,53 +1,28 @@
-// MOCKUP, not linked from the site (open /desk): the personal portfolio as one desk, by night or by day.
+// The personal portfolio: one desk, by night or by day.
 // Scroll 1: the camera travels into the laptop, and its screen becomes the Projects page (IT first).
-// Scroll 2: back on the desk, the sketchbook's pages turn, each sheet bending as it goes over.
+// Then the creative work (a sketchbook whose pages turn, and a scrapbook with index tabs), About and Contact.
 // The desk is laid out from the measured size of the screen (never from breakpoints alone), in two arrangements:
-// landscape (things around the laptop) and portrait (title, laptop, then a row of three things).
+// landscape (things around the laptop) and portrait (the laptop in the middle, things over and around it).
 // Everything that moves is a transform or an opacity; the 3D is CSS (no WebGL to download or to heat a phone).
 import * as Dialog from "@radix-ui/react-dialog";
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { ArrowUpRight, CornerDownLeft, Menu, Moon, Sun, X } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
-import { screens, works } from "../catalog";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { works } from "../catalog";
 import { pic } from "../pic";
 import { site } from "../site";
 import { pauseScroll, scrollToId, useMediaQuery, useProgress, useZoomLayer } from "../lib/motion";
+import { CAP, CAP_LILAC, CAP_PAPER, DAY_VARS, Mark, NIGHT_VARS, OJT, SHADOW, Sticker, Tag, ThemeProvider } from "../desk/kit";
+import { CaseStudies, ProjectsMore, ProjectsTop, SITES } from "../desk/Projects";
 
-const OJT = "/ojt/";
+// Below the first screens: loaded on their own, so the desk appears sooner.
+const Scrapbook = lazy(() => import("../desk/Scrapbook"));
+const About = lazy(() => import("../desk/About"));
+const Contact = lazy(() => import("../desk/Contact"));
+
 /** How much of the first scroll the camera needs; the pin holds a little longer. */
 const ARRIVE = 0.84;
 const SCENE_SVH = 360;
-
-/** Day turns the same colour names around: paper becomes the ground and ink the text. */
-const NIGHT_VARS = {
-  "--desk": "#121016",
-  "--grain": "rgb(255 255 255 / 0.014)",
-  "--mat": "#18161d",
-  "--key": "#ece7dc",
-  "--key-hi": "#fbf8f1",
-  "--key-lo": "#a9a292",
-  "--key-ink": "#1b1a1f",
-} as CSSProperties;
-const DAY_VARS = {
-  "--desk": "#d9cbb1",
-  "--grain": "rgb(70 45 10 / 0.055)",
-  "--mat": "#24222a",
-  "--key": "#2a2830",
-  "--key-hi": "#3d3b45",
-  "--key-lo": "#0e0d12",
-  "--key-ink": "#f4efe5",
-  "--color-night": "#e9e1d2",
-  "--color-hall": "#f7f2e8",
-  "--color-wall": "#ece5d6",
-  "--color-cream": "#1c1a20",
-  "--color-muted": "#514d58",
-  "--color-dim": "#6a6672",
-  "--color-hair": "rgb(28 26 32 / 0.16)",
-  "--color-lilac": "oklch(0.5 0.17 274)",
-  "--color-lilac-hi": "oklch(0.44 0.18 274)",
-} as CSSProperties;
-
-const SHADOW = "shadow-[0_18px_40px_rgb(0_0_0/0.5)]";
 
 // ---------- Where everything sits ----------
 
@@ -83,7 +58,10 @@ function arrange({ w: vw, h: vh }: Size) {
     const screen: Rect = { x: (vw - sw) / 2, y: y(5), w: sw, h: (sw * vh) / vw };
     const deck: Rect = { x: screen.x - sw * 0.05, y: screen.y + screen.h + sw * 0.02, w: sw * 1.1, h: sw * 0.3 };
     const mat: Rect = { x: deck.x - 3 * X, y: screen.y - 3.2 * Y, w: deck.w + 6 * X, h: deck.y + deck.h + 2.4 * Y - (screen.y - 3.2 * Y) };
-    const sketchW = Math.min(18 * X, 40 * Y);
+    const titleW = Math.min(30 * X, 50 * Y);
+    // The title card and its two lines sit at the bottom left; the sketchbook takes what is left above them.
+    const titleTop = vh * 0.96 - (titleW / 3.62 + 100);
+    const sketchW = Math.min(18 * X, (titleTop - 4.5 * Y - y(14)) * 0.75);
     return {
       portrait,
       idBig: Math.min(0.2 * vw, 0.36 * vh),
@@ -92,18 +70,18 @@ function arrange({ w: vw, h: vh }: Size) {
       bezel: { x: screen.x - sw * 0.02, y: screen.y - sw * 0.028, w: sw * 1.04, h: screen.h + sw * 0.045 },
       deck,
       mat,
-      title: { x: 5 * X, y: 0, w: Math.min(34 * X, 58 * Y) },
-      sketch: { x: Math.min(6.5 * X, mat.x - sketchW - 2 * X), y: y(17), w: sketchW },
+      title: { x: 5 * X, y: 0, w: titleW },
+      sketch: { x: Math.min(6.5 * X, mat.x - sketchW - 2 * X), y: y(14), w: sketchW },
       scrap: { x: 71 * X, y: y(56), w: Math.min(21 * X, 34 * Y) },
       id: { x: 84 * X, y: y(7), w: Math.min(10 * X, 16 * Y) },
       mug: { x: 76.5 * X, y: y(38), w: Math.min(6.4 * X, 11 * Y) },
       mouse: { x: Math.max(74.5 * X, mat.x + mat.w + 1.2 * X), y: y(20), w: 3 * X },
       resume: { x: 56 * X, y: y(88), w: 11 * X },
-      pencil: { x: 17 * X, y: y(55), w: 15 * X },
-      lamp: { x: 1.2 * X, y: top - 14, w: Math.min(14 * X, 25 * Y) },
+      pencil: { x: 17 * X, y: y(14) + sketchW * 0.9, w: 13 * X },
+      lamp: { x: 1.2 * X, y: top - 16, w: Math.min(11 * X, 19 * Y) },
       stickers: [
         { x: 45.5 * X, y: y(86), w: 5 * X },
-        { x: 2.4 * X, y: y(63), w: 4.6 * X },
+        { x: 93 * X, y: y(84), w: 4.6 * X },
       ],
       hint: { x: mat.x + mat.w / 2, y: mat.y + mat.h + 0.8 * Y },
     };
@@ -156,130 +134,6 @@ const place = (s: Spot): CSSProperties => ({ left: s.x, top: s.y, width: s.w });
 const box = (r: Rect): CSSProperties => ({ left: r.x, top: r.y, width: r.w, height: r.h });
 
 // ---------- Pieces ----------
-
-/** One of the hand-lettered title cards from the old portfolio (white cut-out stickers). */
-function Sticker({ name, alt, className = "", eager = false }: { name: string; alt: string; className?: string; eager?: boolean }) {
-  const p = pic(`/${name}.png`);
-  return (
-    <img
-      src={p.src}
-      srcSet={p.srcSet}
-      sizes="(min-width: 768px) 42vw, 80vw"
-      width={p.width}
-      height={p.height}
-      alt={alt}
-      loading={eager ? "eager" : "lazy"}
-      decoding="async"
-      draggable={false}
-      className={`block h-auto [filter:drop-shadow(0_3px_0_rgb(0_0_0/0.22))_drop-shadow(0_12px_18px_rgb(0_0_0/0.28))] ${className}`}
-    />
-  );
-}
-
-type Project = { name: string; kind: string; tech: string; shot: string };
-const SYSTEMS: Project[] = [
-  { name: "APG Onboard", kind: "HR system · built from scratch", tech: "React · TypeScript · Express · SQLite", shot: "/ojt/systems/onboard-interns.webp" },
-  { name: "APG Certify", kind: "HR system · built from scratch", tech: "React · TypeScript · Express · SQLite", shot: "/ojt/systems/certify-editor.webp" },
-  { name: "Alpha Premier Attendance", kind: "RFID kiosk · UI/UX overhaul", tech: "Tauri · React · SQLite", shot: "/ojt/systems/attendance-scan.webp" },
-];
-const SITES: Project[] = [
-  { name: "Luxe Prime Realty", kind: "Company website · full redesign", tech: "OJT, Alpha Premier Group", shot: "/ojt/web-luxe-prime.webp" },
-  { name: "Dynamic Tree Multimedia", kind: "Company website · full redesign", tech: "OJT, Alpha Premier Group", shot: "/ojt/web-dynamic-tree.webp" },
-  { name: "Alpha Premier Realty", kind: "Company website · redesign", tech: "OJT, Alpha Premier Group", shot: "/ojt/web-alpha-premier-realty.webp" },
-  { name: "Swift Clear", kind: "Company website · polish", tech: "OJT, Alpha Premier Group", shot: "/ojt/web-swift-clear.webp" },
-  ...screens.map((s) => ({ name: s.title, kind: `${s.kind} · ${s.role}`, tech: s.tech.join(" · "), shot: s.shot })),
-];
-
-function Card({ p, lazy = true }: { p: Project; lazy?: boolean }) {
-  return (
-    <article className="group">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-hair bg-wall transition-transform duration-300 group-hover:-translate-y-0.5">
-        <img src={p.shot} alt="" loading={lazy ? "lazy" : "eager"} decoding="async" className="absolute inset-0 size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]" />
-      </div>
-      <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.14em] text-lilac">{p.kind}</p>
-      <h3 className="mt-1 font-display text-xl font-semibold tracking-tight text-cream">{p.name}</h3>
-      <p className="mt-1 font-mono text-[11px] text-dim">{p.tech}</p>
-    </article>
-  );
-}
-
-/**
- * The first screen of the Projects page: what the camera arrives on. As a `ghost` it keeps the same layout but shows
- * only its cards: on a portrait screen, ghosts stand to either side of the real one to fill the laptop's screen.
- */
-function ProjectsTop({ items = SYSTEMS, ghost = false }: { items?: Project[]; ghost?: boolean }) {
-  return (
-    <div className="flex h-full flex-col bg-hall pt-16" aria-hidden={ghost || undefined}>
-      <div className="flex h-9 shrink-0 items-center gap-2 border-y border-hair px-4">
-        {!ghost && (
-          <>
-            <span className="size-2.5 rounded-full bg-cream/25" />
-            <span className="size-2.5 rounded-full bg-cream/25" />
-            <span className="size-2.5 rounded-full bg-cream/25" />
-            <span className="ml-3 font-mono text-[11px] text-dim">rain / projects</span>
-          </>
-        )}
-      </div>
-      <div className="wrap flex min-h-0 flex-1 flex-col justify-center py-5">
-        <div className={ghost ? "invisible" : ""}>
-          <h2>
-            <Sticker name="featured_projects" alt="Featured Projects" eager className="-ml-2 w-[min(34rem,78%)] -rotate-1" />
-          </h2>
-          <p className="mt-4 max-w-xl text-muted max-md:text-[0.95rem]">
-            I'm an IT student. These are the systems I built and the websites I designed and coded, most of them in use at a real company.
-          </p>
-        </div>
-        <div className="mt-6 grid gap-5 max-md:grid-cols-2 md:grid-cols-3">
-          {items.slice(0, 3).map((p, i) => (
-            <div key={p.name} className={i === 2 ? "max-md:hidden" : ""}>
-              <Card p={p} lazy={false} />
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** The rest of the Projects page: it simply continues below once the camera is inside. */
-function ProjectsMore() {
-  return (
-    <section className="bg-hall pb-28 pt-4">
-      <div className="wrap">
-        <div className="md:hidden">
-          <Card p={SYSTEMS[2]!} />
-        </div>
-        <h3 className="mt-14 font-mono text-[11px] uppercase tracking-[0.18em] text-dim">Websites · {SITES.length}</h3>
-        <div className="mt-5 grid grid-cols-2 gap-x-5 gap-y-9 md:grid-cols-3">
-          {SITES.map((p) => (
-            <Card key={p.name} p={p} />
-          ))}
-        </div>
-        <p className="mt-12 font-mono text-[11px] text-dim">Mockup: in the real build each card opens its case study (screens, role, stack, live link, code).</p>
-      </div>
-    </section>
-  );
-}
-
-/** A word run over with a highlighter. */
-function Mark({ children }: { children: ReactNode }) {
-  return (
-    <span className="bg-[linear-gradient(transparent_66%,var(--color-lilac)_66%_97%,transparent_97%)] px-0.5 font-semibold text-cream">
-      {children}
-    </span>
-  );
-}
-
-/** A small paper tag stuck to the thing it names. */
-function Tag({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return (
-    <span
-      className={`pointer-events-none absolute z-10 whitespace-nowrap rounded-[3px] bg-[#f1ece1] px-2 py-0.5 font-hand text-[15px] font-bold leading-tight text-[#2a2830] shadow-[0_3px_8px_rgb(0_0_0/0.35)] ${className}`}
-    >
-      {children}
-    </span>
-  );
-}
 
 /** Something loose on the desk: with a mouse it can be pushed around (it stays on the desk). */
 function Loose({ spot, stage, canDrag, className = "", rotate = 0, front = false, children }: { spot: Spot; stage: RefObject<HTMLElement | null>; canDrag: boolean; className?: string; rotate?: number; /** In front of the other loose things (while it has something to say). */ front?: boolean; children: ReactNode }) {
@@ -502,6 +356,9 @@ function Desk({
   const posters = works.filter((x) => x.room === "posters");
   const { portrait } = a;
   const [mugTalking, setMugTalking] = useState(false);
+  // The arrangement these positions belong to. When the screen is resized or zoomed, the loose things are put back
+  // (otherwise a thing that had been dragged would keep its old offset on top of its new place).
+  const home = `@${Math.round(a.screen.x)},${Math.round(a.screen.y)},${Math.round(a.screen.w)}`;
   const pool = portrait ? "85% 8%" : "20% 14%";
   return (
     <motion.div ref={stage} className="absolute inset-0" style={{ scale, transformOrigin: origin }}>
@@ -588,10 +445,10 @@ function Desk({
 
       {/* The scrapbook: digital art, posters, brands. Black and white until it opens. */}
       <motion.a
-        href="#next"
+        href="#scrapbook"
         onClick={(e) => {
           e.preventDefault();
-          scrollToId("next");
+          scrollToId("scrapbook");
         }}
         whileHover={lift}
         whileTap={{ scale: 0.98 }}
@@ -634,23 +491,23 @@ function Desk({
       )}
 
       {/* Loose things: with a mouse they can be pushed around the desk. */}
-      <Loose spot={a.mug} stage={stage} canDrag={canDrag} front={mugTalking}>
+      <Loose key={`mug${home}`} spot={a.mug} stage={stage} canDrag={canDrag} front={mugTalking}>
         <Mug noteSide={portrait ? "above" : "beside"} onTalk={setMugTalking} />
       </Loose>
       {a.mouse && (
-        <Loose spot={a.mouse} stage={stage} canDrag={canDrag} rotate={6}>
+        <Loose key={`mouse${home}`} spot={a.mouse} stage={stage} canDrag={canDrag} rotate={6}>
           <span className="relative block aspect-[3/5] rounded-[45%] bg-[linear-gradient(180deg,#2c2a33,#1b1a20)] shadow-[0_10px_20px_rgb(0_0_0/0.5)] ring-1 ring-white/10">
             <span className="absolute left-1/2 top-[8%] h-[30%] w-px bg-white/15" />
           </span>
         </Loose>
       )}
       {a.pencil && (
-        <Loose spot={a.pencil} stage={stage} canDrag={canDrag} rotate={38}>
+        <Loose key={`pencil${home}`} spot={a.pencil} stage={stage} canDrag={canDrag} rotate={38}>
           <span className="block h-[7px] rounded-full bg-[linear-gradient(90deg,#e7c66e_0_82%,#b9b3a6_82%_86%,#d98f9b_86%_94%,#2a2730_94%)] shadow-[0_6px_10px_rgb(0_0_0/0.35)]" />
         </Loose>
       )}
       {a.stickers.map((s, i) => (
-        <Loose key={i} spot={s} stage={stage} canDrag={canDrag} rotate={i ? -10 : 12}>
+        <Loose key={`${i}${home}`} spot={s} stage={stage} canDrag={canDrag} rotate={i ? -10 : 12}>
           <img src={pic(`/cute-icon-${i + 1}.png`).src} alt="" draggable={false} className="block h-auto w-full [filter:drop-shadow(0_6px_8px_rgb(0_0_0/0.35))]" />
         </Loose>
       ))}
@@ -673,7 +530,7 @@ function Desk({
         />
       </div>
 
-      <Badge spot={a.id} tilt={portrait ? 5 : 7} stage={stage} short={portrait} big={Math.min(2.8, Math.max(1.6, a.idBig / a.id.w))} />
+      <Badge key={`id${home}`} spot={a.id} tilt={portrait ? 5 : 7} stage={stage} short={portrait} big={Math.min(2.8, Math.max(1.6, a.idBig / a.id.w))} />
     </motion.div>
   );
 }
@@ -749,7 +606,7 @@ function DeskScene({ day, onLamp }: { day: boolean; onLamp: () => void }) {
 // ---------- The sketchbook ----------
 
 /** How many strips a turning sheet is cut into: each one bends a little more than the last, so the paper curves. */
-const STRIPS = 10;
+const STRIPS = 8;
 
 type Turn = { lead: MotionValue<number>; bend: MotionValue<number>; shade: MotionValue<number> };
 
@@ -780,13 +637,13 @@ function Strip({ k, turn, front, back }: { k: number; turn: Turn; front: ReactNo
 
 /** One sheet: it lifts from its outer edge, curves over the spine and settles flat on the other side. */
 function Leaf({ p, i, n, front, back }: { p: MotionValue<number>; i: number; n: number; front: ReactNode; back: ReactNode }) {
-  const from = 0.14 + i * (0.72 / n);
-  const t = useTransform(p, [from, from + 0.62 / n], [0, 1]);
+  const from = 0.08 + i * (0.84 / n);
+  const t = useTransform(p, [from, from + 0.7 / n], [0, 1]);
   const curl = (v: number) => Math.sin(Math.PI * v);
   const turn: Turn = {
     // The spine strip trails, and every strip after it bends further ahead: the outer edge leads the turn.
     lead: useTransform(t, (v) => -180 * v + 26 * curl(v)),
-    bend: useTransform(t, (v) => -6.2 * curl(v)),
+    bend: useTransform(t, (v) => -7.8 * curl(v)),
     shade: useTransform(t, (v) => 0.16 * curl(v)),
   };
   const zIndex = useTransform(t, (v) => (v < 0.5 ? n - i : i + 1));
@@ -820,9 +677,10 @@ function SketchbookScene({ day }: { day: boolean }) {
   // The spring lets a page finish its curve after the scroll has stopped, instead of freezing mid-air.
   const smooth = useSpring(p, { stiffness: 90, damping: 24, mass: 0.7 });
   const reduce = useReducedMotion();
-  const n = 3;
+  // Five sheets: with the title page and the last page, that's all eleven sketches.
+  const n = 5;
   return (
-    <div id="sketchbook" ref={ref} className="relative" style={{ height: reduce ? "auto" : "360svh" }}>
+    <div id="sketchbook" ref={ref} className="relative" style={{ height: reduce ? "auto" : "470svh" }}>
       <div
         className={`${reduce ? "" : "sticky top-0"} flex h-svh flex-col items-center justify-center overflow-hidden bg-[color:var(--desk)] px-4 ${day ? "bg-[linear-gradient(118deg,rgb(255_255_255/0.45),transparent_50%)]" : "bg-[radial-gradient(70%_60%_at_50%_42%,rgb(255_231_194/0.16),transparent_75%)]"}`}
       >
@@ -858,16 +716,9 @@ function SketchbookScene({ day }: { day: boolean }) {
 const KEYS = [
   ["projects", "Projects"],
   ["sketchbook", "Art"],
-  ["next", "About"],
-  ["next", "Contact"],
+  ["about", "About"],
+  ["contact", "Contact"],
 ] as const;
-
-const CAP =
-  "relative inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] font-mono text-[10px] font-semibold uppercase tracking-[0.08em] md:h-11 md:text-[11px] no-underline transition-[translate,box-shadow] duration-100 hover:translate-y-[2px] active:translate-y-[4px]";
-const CAP_PAPER =
-  "bg-[linear-gradient(180deg,var(--key-hi),var(--key))] text-[color:var(--key-ink)] shadow-[0_4px_0_var(--key-lo),0_9px_14px_rgb(0_0_0/0.35)] hover:shadow-[0_2px_0_var(--key-lo),0_6px_10px_rgb(0_0_0/0.35)] active:shadow-[0_0_0_var(--key-lo),0_2px_4px_rgb(0_0_0/0.35)]";
-const CAP_LILAC =
-  "bg-lilac text-night shadow-[0_4px_0_var(--color-lilac-lo),0_9px_14px_rgb(0_0_0/0.35)] hover:shadow-[0_2px_0_var(--color-lilac-lo),0_6px_10px_rgb(0_0_0/0.35)] active:shadow-[0_0_0_var(--color-lilac-lo),0_2px_4px_rgb(0_0_0/0.35)]";
 
 function Keys({ day, onToggle, vars }: { day: boolean; onToggle: () => void; vars: CSSProperties }) {
   const [open, setOpen] = useState(false);
@@ -956,27 +807,55 @@ function Keys({ day, onToggle, vars }: { day: boolean; onToggle: () => void; var
   );
 }
 
-export default function DeskMockup() {
-  const [day, setDay] = useState(false);
-  const [toggle] = useState(() => () => setDay((d) => !d));
+const THEME_KEY = "art-of-rain-desk";
+
+export default function DeskPage() {
+  // Night unless the visitor chose day last time (kept in their browser only).
+  const [day, setDay] = useState(() => {
+    try {
+      return localStorage.getItem(THEME_KEY) === "day";
+    } catch {
+      return false;
+    }
+  });
+  const [toggle] = useState(
+    () => () =>
+      setDay((d) => {
+        try {
+          localStorage.setItem(THEME_KEY, d ? "night" : "day");
+        } catch {
+          /* private mode: the choice just isn't remembered */
+        }
+        return !d;
+      }),
+  );
   const vars = day ? { ...NIGHT_VARS, ...DAY_VARS } : NIGHT_VARS;
+  // The page behind everything (it shows when the scroll bounces at either end) follows the theme.
+  useEffect(() => {
+    const ground = day ? "#e9e1d2" : "";
+    document.documentElement.style.background = ground;
+    document.body.style.background = ground;
+    return () => {
+      document.documentElement.style.background = "";
+      document.body.style.background = "";
+    };
+  }, [day]);
   return (
-    <div className="bg-night text-cream" style={vars}>
-      <Keys day={day} onToggle={toggle} vars={vars} />
-      <div id="top" />
-      <DeskScene day={day} onLamp={toggle} />
-      <ProjectsMore />
-      <SketchbookScene day={day} />
-      <section id="next" className="wrap py-24">
-        <p className="kicker">Still to come in the full build</p>
-        <ul className="mt-5 grid gap-3 text-muted">
-          <li>The scrapbook opens: digital art, posters and brands on black-and-white cut paper, the artworks in colour.</li>
-          <li>About: the ID and a photo. The resume is a sheet of paper (view or download).</li>
-          <li>Contact: a note to leave on the desk.</li>
-          <li>Each project opens a case study: screens, my role, the stack, the live site and the code.</li>
-        </ul>
-        <p className="mt-8 font-mono text-[11px] text-dim">Shortcuts: 1 to 4 jump to a section, L works the lamp.</p>
-      </section>
-    </div>
+    <ThemeProvider value={{ day, vars }}>
+      <div className="bg-night text-cream" style={vars}>
+        <CaseStudies>
+          <Keys day={day} onToggle={toggle} vars={vars} />
+          <div id="top" />
+          <DeskScene day={day} onLamp={toggle} />
+          <ProjectsMore />
+          <SketchbookScene day={day} />
+          <Suspense fallback={<div className="min-h-svh" />}>
+            <Scrapbook />
+            <About />
+            <Contact />
+          </Suspense>
+        </CaseStudies>
+      </div>
+    </ThemeProvider>
   );
 }
