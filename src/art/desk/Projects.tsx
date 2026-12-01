@@ -111,31 +111,29 @@ function Card({ p, lazy = true, inert = false }: { p: Project; lazy?: boolean; i
  * The first screen of the Projects page: what the camera arrives on. As a `ghost` it keeps the same layout but shows
  * only its cards: on a portrait screen, ghosts stand to either side of the real one to fill the laptop's screen.
  */
+/**
+ * The title and the Tour / Grid switch. Both views use this one row, the same size and in the same place (clear of the
+ * keys above it), so switching views changes what is under it and moves nothing else.
+ */
+function Head({ toggle, ghost = false }: { toggle?: ReactNode; ghost?: boolean }) {
+  return (
+    <div className={`wrap flex shrink-0 items-center justify-between gap-3 pb-2 ${ghost ? "invisible" : ""}`}>
+      <h2 className="min-w-0 shrink">
+        <Sticker name="featured_projects" alt="Featured Projects" eager className="-ml-1 w-40 -rotate-1 sm:w-64 md:w-[24rem]" />
+      </h2>
+      {toggle}
+    </div>
+  );
+}
+
 export function ProjectsTop({ items = SYSTEMS, ghost = false, toggle }: { items?: Project[]; ghost?: boolean; toggle?: ReactNode }) {
   return (
-    <div className="flex h-full flex-col bg-hall pt-16" aria-hidden={ghost || undefined}>
-      <div className="flex h-9 shrink-0 items-center gap-2 border-y border-hair px-4">
-        {!ghost && (
-          <>
-            <span className="size-2.5 rounded-full bg-cream/25" />
-            <span className="size-2.5 rounded-full bg-cream/25" />
-            <span className="size-2.5 rounded-full bg-cream/25" />
-            <span className="ml-3 font-mono text-[11px] text-dim">rain / projects</span>
-          </>
-        )}
-      </div>
-      <div className="wrap flex min-h-0 flex-1 flex-col justify-center py-5">
-        <div className={ghost ? "invisible" : ""}>
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-            <h2 className="w-full min-w-0 sm:w-auto sm:flex-1">
-              <Sticker name="featured_projects" alt="Featured Projects" eager className="-ml-2 w-[min(34rem,88%)] -rotate-1 sm:w-[min(34rem,100%)]" />
-            </h2>
-            {toggle}
-          </div>
-          <p className="mt-4 max-w-xl text-muted max-md:text-[0.95rem]">
-            I'm an IT student. These are the systems I built and the websites I designed and coded, most of them in use at a real company.
-          </p>
-        </div>
+    <div className="flex h-full flex-col bg-hall pt-16 md:pt-24" aria-hidden={ghost || undefined}>
+      <Head toggle={toggle} ghost={ghost} />
+      <div className="wrap flex min-h-0 flex-1 flex-col justify-center pb-5">
+        <p className={`max-w-xl text-muted max-md:text-[0.95rem] ${ghost ? "invisible" : ""}`}>
+          I'm an IT student. These are the systems I built and the websites I designed and coded, most of them in use at a real company.
+        </p>
         <div className="mt-6 grid gap-5 max-md:grid-cols-2 md:grid-cols-3">
           {items.slice(0, 3).map((p, i) => (
             <div key={p.id} className={i === 2 ? "max-md:hidden" : ""}>
@@ -494,13 +492,7 @@ export function ProjectsTour({ tp, width, toggle }: { tp: MotionValue<number>; w
   });
   return (
     <div className="flex h-full flex-col bg-hall pt-16 md:pt-24">
-      {/* The title row sits clear of the keys above it. */}
-      <div className="wrap flex shrink-0 items-center justify-between gap-3 pb-2">
-        <h2 className="min-w-0 shrink">
-          <Sticker name="featured_projects" alt="Featured Projects" eager className="-ml-1 w-36 -rotate-1 sm:w-60 md:w-[21rem]" />
-        </h2>
-        {toggle}
-      </div>
+      <Head toggle={toggle} />
       <motion.ul style={{ x }} className="relative flex min-h-0 flex-1 [will-change:transform]">
         {/* Before the first project: the last two, as pictures. They fill the laptop's screen on an upright phone. */}
         <li aria-hidden="true" className="absolute right-full top-0 h-full">
