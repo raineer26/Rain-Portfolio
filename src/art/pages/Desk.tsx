@@ -12,7 +12,7 @@ import { works } from "../catalog";
 import { pic } from "../pic";
 import { site } from "../site";
 import { pauseScroll, scrollToId, useMediaQuery, useProgress } from "../lib/motion";
-import { CAP, CAP_LILAC, CAP_PAPER, DAY_VARS, Mark, NIGHT_VARS, OJT, SHADOW, Sticker, Tag, ThemeProvider } from "../desk/kit";
+import { CAP, CAP_LILAC, CAP_PAPER, DAY_VARS, Mark, NIGHT_VARS, OJT, SHADOW, Sticker, Tag, ThemeProvider, CAP_FLASH } from "../desk/kit";
 import { CaseStudies, PROJECT_COUNT, ProjectsMore, ProjectsTop, ProjectsTour, SITES, ViewToggle, type View } from "../desk/Projects";
 
 // Below the first screens: loaded on their own, so the desk appears sooner.
@@ -778,7 +778,7 @@ function Keys({ day, onToggle, vars }: { day: boolean; onToggle: () => void; var
   const section = (i: number, big = false) => {
     const [id, label] = KEYS[i]!;
     return (
-      <a key={label} href={`#${id}`} onClick={go(id)} className={`${CAP} ${CAP_PAPER} ${big ? "h-11 justify-start pl-8 text-[11px]" : "px-3.5"}`}>
+      <a key={label} href={`#${id}`} onClick={go(id)} className={`${CAP} ${CAP_PAPER} ${CAP_FLASH} ${big ? "h-11 justify-start pl-8 text-[11px]" : "px-3.5"}`}>
         <span aria-hidden="true" className="absolute left-2 top-1.5 text-[8px] opacity-50">
           {i + 1}
         </span>
@@ -787,13 +787,13 @@ function Keys({ day, onToggle, vars }: { day: boolean; onToggle: () => void; var
     );
   };
   const lamp = (
-    <button type="button" onClick={onToggle} aria-pressed={day} aria-label={day ? "Switch to the night desk" : "Switch to the day desk"} className={`${CAP} ${CAP_PAPER} w-10 md:w-11`}>
+    <button type="button" onClick={onToggle} aria-pressed={day} aria-label={day ? "Switch to the night desk" : "Switch to the day desk"} className={`${CAP} ${CAP_PAPER} ${CAP_FLASH} w-10 md:w-11`}>
       {day ? <Moon className="size-[18px]" aria-hidden="true" /> : <Sun className="size-[18px]" aria-hidden="true" />}
     </button>
   );
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start justify-between gap-2 px-3 pt-2.5 md:px-6 md:pt-3">
-      <a href="#top" onClick={go("top")} aria-label="Art of Rain, back to the desk" className={`${CAP} ${CAP_PAPER} pointer-events-auto w-10 overflow-hidden p-0.5 md:w-11`}>
+      <a href="#top" onClick={go("top")} aria-label="Art of Rain, back to the desk" className={`${CAP} ${CAP_PAPER} ${CAP_FLASH} pointer-events-auto w-10 overflow-hidden p-0.5 md:w-11`}>
         <img src="/ojt/mark.webp" alt="" width={40} height={40} className="size-full rounded-lg object-cover" />
       </a>
       <div className="pointer-events-auto flex items-center gap-2">
@@ -807,7 +807,7 @@ function Keys({ day, onToggle, vars }: { day: boolean; onToggle: () => void; var
         </a>
         {/* Phones: one menu key opens a tray of keys. */}
         <Dialog.Root open={open} onOpenChange={setOpen}>
-          <Dialog.Trigger className={`${CAP} ${CAP_PAPER} w-10 md:hidden`} aria-label="Open the menu">
+          <Dialog.Trigger className={`${CAP} ${CAP_PAPER} ${CAP_FLASH} w-10 md:hidden`} aria-label="Open the menu">
             <Menu className="size-[18px]" aria-hidden="true" />
           </Dialog.Trigger>
           <Dialog.Portal>

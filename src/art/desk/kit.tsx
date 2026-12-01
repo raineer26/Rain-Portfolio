@@ -96,6 +96,9 @@ export function Kicker({ children, className = "" }: { children: ReactNode; clas
 // Keycaps: they press down like keys. Used by the navigation and by every button on the desk.
 export const CAP =
   "relative inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] font-mono text-[10px] font-semibold uppercase tracking-[0.08em] no-underline transition-[translate,box-shadow] duration-100 hover:translate-y-[2px] active:translate-y-[4px] md:h-11 md:text-[11px]";
+/** For a key that should light up when pressed: the accent colour at once, fading back when let go. */
+export const CAP_FLASH =
+  "isolate before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-lilac before:opacity-0 before:transition-opacity before:duration-700 before:ease-out active:before:opacity-100 active:before:duration-0";
 export const CAP_PAPER =
   "bg-[linear-gradient(180deg,var(--key-hi),var(--key))] text-[color:var(--key-ink)] shadow-[0_4px_0_var(--key-lo),0_9px_14px_rgb(0_0_0/0.35)] hover:shadow-[0_2px_0_var(--key-lo),0_6px_10px_rgb(0_0_0/0.35)] active:shadow-[0_0_0_var(--key-lo),0_2px_4px_rgb(0_0_0/0.35)]";
 export const CAP_LILAC =
