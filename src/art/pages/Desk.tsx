@@ -114,7 +114,7 @@ function arrange({ w: vw, h: vh }: Size) {
   const H = vh - top - bot;
   const idW = Math.min(0.21 * vw, 0.17 * H * 0.635, 150);
   const tw = Math.min(vw - idW - 0.16 * vw, 0.15 * H * 3.62, 460);
-  const titleH = tw / 3.62 + 64;
+  const titleH = tw / 3.62 + 88;
   const lapW = Math.min(0.86 * vw, (0.42 * H) / 0.92, 640);
   const sw = lapW * 0.93;
   const sh = sw * 0.625;
@@ -261,6 +261,15 @@ function ProjectsMore() {
   );
 }
 
+/** A word run over with a highlighter. */
+function Mark({ children }: { children: ReactNode }) {
+  return (
+    <span className="bg-[linear-gradient(transparent_52%,color-mix(in_oklab,var(--color-lilac)_55%,transparent)_52%_94%,transparent_94%)] px-0.5 font-semibold text-cream">
+      {children}
+    </span>
+  );
+}
+
 /** A small paper tag stuck to the thing it names. */
 function Tag({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
@@ -389,9 +398,9 @@ function Badge({ spot, tilt, stage, short, big }: { spot: Spot; tilt: number; st
     animate(rotate, 0, { type: "spring", stiffness: 200, damping: 14 });
   };
   const release = () => {
-    // Flicked: a quick dip and a swing that dies away...
-    animate(scale, [big, big * 0.93, big * 1.03, big], { duration: 0.55, ease: "easeOut" });
-    animate(rotate, [0, -9, 7, -4, 2, 0], { duration: 1.1, ease: "easeOut" });
+    // Flicked: a small dip and a light swing that dies away...
+    animate(scale, [big, big * 0.97, big * 1.01, big], { duration: 0.5, ease: "easeOut" });
+    animate(rotate, [0, -3.5, 2.5, -1, 0], { duration: 0.95, ease: "easeOut" });
     // ...then the lanyard pulls it home, overshooting a little before it settles.
     timer.current = window.setTimeout(() => {
       const home = { type: "spring", stiffness: 150, damping: 11, mass: 0.9 } as const;
@@ -505,8 +514,17 @@ function Desk({
         <h1>
           <Sticker name="art_of_rain" alt="Art of Rain: the portfolio of Raineer Rosado" eager className="w-full -rotate-2" />
         </h1>
-        <p className={`mt-3 text-muted ${portrait ? "text-[0.92rem] leading-snug" : ""}`}>
-          <strong className="font-semibold text-cream">Raineer Rosado</strong>, IT student. I build systems and websites, and I draw.
+        {/* Who this is: a strip of label-maker tape and a tab, then one line with the three things highlighted. */}
+        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          <span className={`-rotate-1 rounded-[3px] bg-[#111014] font-mono font-semibold uppercase text-[#f4efe5] shadow-[0_3px_8px_rgb(0_0_0/0.4)] ring-1 ring-white/15 ${portrait ? "px-2 py-1 text-[10px] tracking-[0.16em]" : "px-2.5 py-1 text-[12px] tracking-[0.22em]"}`}>
+            Raineer Rosado
+          </span>
+          <span className={`rotate-1 rounded-[3px] bg-lilac font-mono font-semibold uppercase text-night shadow-[0_3px_8px_rgb(0_0_0/0.3)] ${portrait ? "px-1.5 py-1 text-[10px] tracking-[0.12em]" : "px-2 py-1 text-[11px] tracking-[0.14em]"}`}>
+            IT student
+          </span>
+        </p>
+        <p className={`mt-2.5 text-muted ${portrait ? "text-[0.92rem] leading-snug" : "text-[1.05rem]"}`}>
+          I build <Mark>systems</Mark> and <Mark>websites</Mark>, and I <Mark>draw</Mark>.
         </p>
       </div>
 
