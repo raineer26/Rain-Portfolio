@@ -16,6 +16,9 @@ import { CAP, CAP_LILAC, CAP_PAPER, DAY_VARS, Mark, NIGHT_VARS, OJT, SHADOW, Sti
 import { CaseStudies, ProjectsMore, ProjectsTop, SITES } from "../desk/Projects";
 
 // Below the first screens: loaded on their own, so the desk appears sooner.
+const Game = lazy(() => import("../desk/Game"));
+const Friize = lazy(() => import("../desk/Can"));
+const Storyboard = lazy(() => import("../desk/Storyboard"));
 const Scrapbook = lazy(() => import("../desk/Scrapbook"));
 const About = lazy(() => import("../desk/About"));
 const Contact = lazy(() => import("../desk/Contact"));
@@ -698,7 +701,7 @@ function SketchbookScene({ day }: { day: boolean }) {
   // Five sheets: with the title page and the last page, that's all eleven sketches.
   const n = 5;
   return (
-    <div id="sketchbook" ref={ref} className="relative" style={{ height: reduce ? "auto" : "470svh" }}>
+    <div id="sketchbook" ref={ref} className="relative" style={{ height: reduce ? "auto" : "400svh" }}>
       <div
         className={`${reduce ? "" : "sticky top-0"} flex h-svh flex-col items-center justify-center overflow-hidden bg-[color:var(--desk)] px-4 ${day ? "bg-[linear-gradient(118deg,rgb(255_255_255/0.45),transparent_50%)]" : "bg-[radial-gradient(70%_60%_at_50%_42%,rgb(255_231_194/0.16),transparent_75%)]"}`}
       >
@@ -868,6 +871,9 @@ export default function DeskPage() {
           <ProjectsMore />
           <SketchbookScene day={day} />
           <Suspense fallback={<div className="min-h-svh" />}>
+            <Game />
+            <Friize />
+            <Storyboard />
             <Scrapbook />
             <About />
             <Contact />
