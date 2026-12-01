@@ -28,5 +28,3 @@ vite.directions.config.ts
 *.sln
 *.sw?
 
-# Office photo: stays out of git until the company OKs it (see permissions.portrait in src/content/ojt.ts)
-public/ojt/portrait.webp

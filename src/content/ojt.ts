@@ -7,7 +7,8 @@
 import { draft, tbd, type Tbd, type Text } from "./tbd";
 
 // Not rendered: tracked so `npm run check:content` keeps them visible until they're settled.
-// Settled (Dec 1, 2026): the team approved showing the company name, logo, website and system screenshots, and the ads.
+// Settled (Dec 1, 2026): the team approved showing the company name, logo, website and system screenshots, the ads,
+// the company ID and the office portrait.
 export const permissions: Record<string, Tbd> = {
   reportPhotos: tbd(
     "The weekly reports' photo pages show coworkers and the office (logo wall, boardroom, shoots). OK to use any of them, and which? Everyone visible has to agree.",
@@ -16,8 +17,6 @@ export const permissions: Record<string, Tbd> = {
   approvedBy: tbd("Who approved, and how (for example, a chat from your supervisor)"),
   consentTel: tbd("Ma'am Tel's consent (ads 2 and 3)"),
   consentBea: tbd("Ma'am Bea's consent (ad 3)"),
-  idCard: tbd("OK to show your company ID? It carries the company logo (QR code and signature are already blurred)"),
-  portrait: tbd("OK to show the floor 01 portrait? It was taken inside the office (cropped so the company sign and unit number don't show)"),
 };
 
 /** Company ID, with the QR code and signature blurred (made from Downloads/rosado id.png). */
@@ -204,7 +203,8 @@ export type Ad = {
   credits: Credit[];
 };
 
-const editedBy = (): Credit => ({ role: "Edited by", name: tbd("First name of the co-intern who edited it", "Jamie") });
+// No sample name: a made-up editor would read as a real person. The credit stays hidden until a real name is filled in.
+const editedBy = (): Credit => ({ role: "Edited by", name: tbd("Who edited this ad (first name), or remove the credit") });
 
 export const ads: Ad[] = [
   {
@@ -213,7 +213,7 @@ export const ads: Ad[] = [
     logline: tbd("One line about the ad", "One trust fall, and an office team that always catches you."),
     runtime: tbd("Length", "0:45"),
     cast: tbd("Co-actors (with their consent)", "With the APG team"),
-    video: tbd("Trust fall ad: video file or YouTube link"),
+    video: "https://youtube.com/shorts/yF5oiYu_Rug",
     credits: [editedBy()],
   },
   {
@@ -330,8 +330,7 @@ export const credits = [
 
 export const callingCardPhoto = "/ojt/photo-card.webp";
 
-/** Floor 01 portrait: a mirror shot in the office, cropped to leave out the company sign and unit number (see permissions.portrait).
- *  Kept out of git until the company says it can be shown. */
+/** Floor 01 portrait: a mirror shot in the office, cropped to leave out the company sign and unit number. Approved by the team (Dec 1, 2026). */
 export const portraitPhoto = "/ojt/portrait.webp";
 
 export const heroLede: Text = draft(

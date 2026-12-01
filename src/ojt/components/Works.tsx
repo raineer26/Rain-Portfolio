@@ -1,20 +1,50 @@
 // Floor 04 · Screens & Scenes: sample OJT works. A screening room for the demo reel, the websites on workstation monitors,
 // "now showing" posters for the ads, the QA log and the design-feedback board.
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { Play } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { T } from "@/components/tbd";
-import { str, type Text } from "@/content/tbd";
+import { isEmpty, str, type Text } from "@/content/tbd";
 import { profile } from "@/content/profile";
 import { ads, demoReel, feedbackNotes, qaLog, type Ad } from "@/content/ojt";
 import { FloorHeader, Label } from "./kit";
 import Workstations from "./Workstations";
 import { Reveal } from "../lib/motion";
 
-function VideoPlayer({ video, title }: { video: string; title: string }) {
-  if (video.includes("youtube.com") || video.includes("youtu.be")) {
-    return <iframe src={video} title={title} className="absolute inset-0 size-full border-0" loading="lazy" allowFullScreen />;
+/** The YouTube video id from any kind of link (share, watch, Shorts, embed), or "" if it isn't a YouTube link. */
+function youtubeId(url: string) {
+  return url.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:shorts\/|embed\/|live\/|watch\?(?:.*&)?v=))([\w-]{11})/)?.[1] ?? "";
+}
+
+/**
+ * A video behind its poster: nothing loads from YouTube (or downloads) until play is pressed, so the page stays light.
+ * YouTube plays in privacy-enhanced mode (youtube-nocookie.com).
+ */
+function VideoPlayer({ video, title, poster }: { video: string; title: string; poster: ReactNode }) {
+  const [playing, setPlaying] = useState(false);
+  const id = youtubeId(video);
+  if (!playing) {
+    return (
+      <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 block size-full text-left" aria-label={`Play ${title}`}>
+        {poster}
+        <span className="absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-gold-hi text-ink shadow-[0_0_40px_rgb(241_220_154/0.45)] transition-transform duration-200 group-hover:scale-110">
+          <Play className="ml-1 size-7" aria-hidden="true" />
+        </span>
+      </button>
+    );
   }
-  return <video src={video} controls preload="metadata" className="absolute inset-0 size-full bg-black" aria-label={title} />;
+  if (id) {
+    return (
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
+        title={title}
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowFullScreen
+        className="absolute inset-0 size-full border-0 bg-black"
+      />
+    );
+  }
+  return <video src={video} controls autoPlay playsInline className="absolute inset-0 size-full bg-black" aria-label={title} />;
 }
 
 /** The demo reel on a cinema screen framed by marquee bulbs. Until the reel exists it shows a title card. */
@@ -39,8 +69,19 @@ function ScreeningRoom() {
         </div>
         <div className="relative aspect-video overflow-hidden rounded-md bg-black">
           {video ? (
-            <VideoPlayer video={video} title={`${demoReel.title} (demo reel)`} />
+            <VideoPlayer video={video} title={`${demoReel.title} (demo reel)`} poster={<ReelCard />} />
           ) : (
+            <ReelCard />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The demo reel's title card: on screen until the reel exists, then its poster. */
+function ReelCard() {
+  return (
             <div className="absolute inset-0">
               <div className="absolute inset-0 grid grid-cols-3 opacity-20">
                 {["/ojt/web-luxe-prime.webp", "/ojt/web-dynamic-tree.webp", "/ojt/web-swift-clear.webp"].map((src) => (
@@ -56,10 +97,6 @@ function ScreeningRoom() {
                 <p className="mt-3 max-w-md text-sm text-muted sm:text-base">The websites, the ads and the work in between, cut into one reel.</p>
               </div>
             </div>
-          )}
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -92,6 +129,7 @@ function Poster({ ad, i, onScreen, onShow }: { ad: Ad; i: number; onScreen: bool
           <span className="opacity-70">
             <T value={ad.runtime} />
           </span>
+          {str(ad.video) && !onScreen && <span className="rounded-full border border-current px-1.5 py-px text-[9px] font-semibold">▶ Watch</span>}
           {onScreen && <span className="rounded-full bg-gold-hi px-1.5 py-px text-[9px] font-semibold text-ink">On screen</span>}
         </span>
       </button>
@@ -109,7 +147,6 @@ function Projection({ ad, i }: { ad: Ad; i: number }) {
   const inView = useInView(ref);
   const reduce = useReducedMotion();
   const video = str(ad.video);
-  const s = POSTER_STYLES[i % POSTER_STYLES.length]!;
   return (
     <div ref={ref} id="ads-screen" data-paused={!inView} className="relative mx-auto w-full max-w-[19rem] scroll-mt-28 pt-14 lg:max-w-[20rem]">
       <span aria-hidden="true" className="absolute left-1/2 top-0 size-2.5 -translate-x-1/2 rounded-full bg-gold-hi shadow-[0_0_22px_7px_rgb(241_220_154/0.5)]" />
@@ -124,9 +161,27 @@ function Projection({ ad, i }: { ad: Ad; i: number }) {
             className="absolute inset-0"
           >
             {video ? (
-              <VideoPlayer video={video} title={ad.title} />
+              <VideoPlayer video={video} title={ad.title} poster={<AdCard ad={ad} i={i} />} />
             ) : (
-              <div className={`flex h-full flex-col p-6 ${s.bg} ${s.ink}`}>
+              <AdCard ad={ad} i={i} />
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      {/* The projector's beam, from the lens down onto the screen, fading out before the picture's lower half. */}
+      <span
+        aria-hidden="true"
+        className="beam pointer-events-none absolute -inset-x-[30%] top-1 bottom-[45%] bg-[conic-gradient(from_160deg_at_50%_0%,transparent_0deg,rgb(241_220_154/0.1)_10deg,rgb(241_220_154/0.17)_20deg,rgb(241_220_154/0.1)_30deg,transparent_40deg)] [mask-image:linear-gradient(180deg,#000_35%,transparent)]"
+      />
+    </div>
+  );
+}
+
+/** An ad's full poster on the screen: title, logline and credits. */
+function AdCard({ ad, i }: { ad: Ad; i: number }) {
+  const s = POSTER_STYLES[i % POSTER_STYLES.length]!;
+  return (
+              <div className={`absolute inset-0 flex h-full flex-col p-6 ${s.bg} ${s.ink}`}>
                 <p className="font-mono text-[10px] uppercase tracking-[0.18em] opacity-75">
                   Now projecting · <T value={ad.runtime} />
                 </p>
@@ -142,20 +197,14 @@ function Projection({ ad, i }: { ad: Ad; i: number }) {
                     <T value={ad.logline} />
                   </p>
                   <p className="mt-4 font-mono text-[10px] uppercase leading-relaxed tracking-[0.12em] opacity-70">
-                    <T value={ad.cast} /> · {ad.credits.map((c) => `${c.role} ${str(c.name)}`).join(" · ")}
+                    <T value={ad.cast} />
+                    {ad.credits
+                      .filter((c) => !isEmpty(c.name))
+                      .map((c) => ` · ${c.role} ${str(c.name)}`)
+                      .join("")}
                   </p>
                 </div>
               </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
-      </div>
-      {/* The projector's beam, from the lens down onto the screen, fading out before the picture's lower half. */}
-      <span
-        aria-hidden="true"
-        className="beam pointer-events-none absolute -inset-x-[30%] top-1 bottom-[45%] bg-[conic-gradient(from_160deg_at_50%_0%,transparent_0deg,rgb(241_220_154/0.1)_10deg,rgb(241_220_154/0.17)_20deg,rgb(241_220_154/0.1)_30deg,transparent_40deg)] [mask-image:linear-gradient(180deg,#000_35%,transparent)]"
-      />
-    </div>
   );
 }
 
