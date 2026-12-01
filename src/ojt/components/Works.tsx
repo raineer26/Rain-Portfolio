@@ -1,7 +1,7 @@
 // Floor 04 · Screens & Scenes: sample OJT works. A screening room for the demo reel, the websites on workstation monitors,
 // "now showing" posters for the ads, the QA log and the design-feedback board.
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
-import { Play } from "lucide-react";
+import { ArrowUpRight, Play } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { T } from "@/components/tbd";
 import { isEmpty, str, type Text } from "@/content/tbd";
@@ -25,7 +25,7 @@ function instagramId(url: string) {
  * A video behind its poster: nothing loads from YouTube or Instagram (or downloads) until play is pressed, so the
  * page stays light. YouTube plays in privacy-enhanced mode (youtube-nocookie.com).
  */
-function VideoPlayer({ video, title, poster }: { video: string; title: string; poster: ReactNode }) {
+function VideoPlayer({ video, title, poster, playAt = "top-1/2" }: { video: string; title: string; poster: ReactNode; playAt?: string }) {
   const [playing, setPlaying] = useState(false);
   const id = youtubeId(video);
   const ig = instagramId(video);
@@ -33,7 +33,7 @@ function VideoPlayer({ video, title, poster }: { video: string; title: string; p
     return (
       <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 block size-full text-left" aria-label={`Play ${title}`}>
         {poster}
-        <span className="absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-gold-hi text-ink shadow-[0_0_40px_rgb(241_220_154/0.45)] transition-transform duration-200 group-hover:scale-110">
+        <span className={`absolute left-1/2 ${playAt} grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-gold-hi text-ink shadow-[0_0_40px_rgb(241_220_154/0.45)] transition-transform duration-200 group-hover:scale-110`}>
           <Play className="ml-1 size-7" aria-hidden="true" />
         </span>
       </button>
@@ -125,9 +125,18 @@ const POSTER_STYLES = [
   { bg: "bg-[radial-gradient(90%_70%_at_50%_100%,#2a2418,#0b0b0c_70%)]", ink: "text-paper", accent: "text-gold-hi", rule: "bg-gold-hi" },
 ];
 
+/** Where a video link plays: the label for the "original post" link under the reel frame. */
+function videoHost(url: string) {
+  if (/instagram\.com/.test(url)) return "Instagram";
+  if (/youtu\.?be/.test(url)) return "YouTube";
+  return "";
+}
+
 /** A marketing ad's poster, as a compact program card: pressing it puts the ad on the screen. */
 function Poster({ ad, i, onScreen, onShow }: { ad: Ad; i: number; onScreen: boolean; onShow: () => void }) {
   const s = POSTER_STYLES[i % POSTER_STYLES.length]!;
+  const thumb = ad.thumb;
+  const video = str(ad.video);
   return (
     <li className="group">
       <button
@@ -135,19 +144,34 @@ function Poster({ ad, i, onScreen, onShow }: { ad: Ad; i: number; onScreen: bool
         onClick={onShow}
         aria-pressed={onScreen}
         aria-label={`Put ${ad.title} on the screen`}
-        className={`relative flex aspect-[4/5] w-full flex-col overflow-clip rounded-lg border p-4 text-left shadow-xl shadow-black/50 transition-[translate,border-color,box-shadow] duration-300 hover:-translate-y-1 sm:p-5 ${onScreen ? "border-gold-hi shadow-[0_0_30px_rgb(241_220_154/0.22)]" : "border-gold/40"} ${s.bg} ${s.ink}`}
+        className={`relative flex aspect-[4/5] w-full flex-col overflow-clip rounded-lg border p-4 text-left shadow-xl shadow-black/50 transition-[translate,border-color,box-shadow] duration-300 hover:-translate-y-1 sm:p-5 ${onScreen ? "border-gold-hi shadow-[0_0_30px_rgb(241_220_154/0.22)]" : "border-gold/40"} ${thumb ? "bg-black text-paper" : `${s.bg} ${s.ink}`}`}
       >
+        {thumb && (
+          <>
+            <img src={thumb} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+            <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.55),transparent_30%,transparent_45%,rgb(0_0_0/0.85))]" />
+          </>
+        )}
         {/* A sheen that sweeps across on hover. */}
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(105deg,transparent_35%,rgb(255_255_255/0.18)_50%,transparent_65%)] transition-transform duration-700 group-hover:translate-x-full" />
-        <span className={`font-serif text-base italic leading-snug ${s.accent}`}>as the {ad.roles.join(" & ").toLowerCase()}</span>
-        <span className="mt-auto block font-display text-[clamp(1.35rem,2.1vw,2.1rem)] font-extrabold uppercase leading-[0.88] tracking-tight [font-stretch:75%]">
+        <span className={`relative font-serif text-base italic leading-snug ${thumb ? "text-gold-hi" : s.accent}`}>as the {ad.roles.join(" & ").toLowerCase()}</span>
+        {/* The play badge: it's a video, at a glance. */}
+        {video && (
+          <span
+            aria-hidden="true"
+            className={`absolute left-1/2 top-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border transition-transform duration-300 group-hover:scale-110 ${onScreen ? "border-gold-hi bg-gold-hi text-ink" : "border-current bg-black/25"}`}
+          >
+            <Play className="ml-0.5 size-4.5" />
+          </span>
+        )}
+        <span className="relative mt-auto block font-display text-[clamp(1.35rem,2.1vw,2.1rem)] font-extrabold uppercase leading-[0.88] tracking-tight [font-stretch:75%]">
           {ad.title}
         </span>
-        <span className="mt-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
+        <span className="relative mt-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
           <span className="opacity-70">
+            {video ? "Reel · " : ""}
             <T value={ad.runtime} />
           </span>
-          {str(ad.video) && !onScreen && <span className="rounded-full border border-current px-1.5 py-px text-[9px] font-semibold">▶ Watch</span>}
           {onScreen && <span className="rounded-full bg-gold-hi px-1.5 py-px text-[9px] font-semibold text-ink">On screen</span>}
         </span>
       </button>
@@ -156,7 +180,8 @@ function Poster({ ad, i, onScreen, onShow }: { ad: Ad; i: number; onScreen: bool
 }
 
 /**
- * The ads' own little cinema, shaped for reels: a portrait (9:16) screen the chosen ad is projected onto, beam and all.
+ * The ads play in a reel frame: a phone drawn in the site's black and gold, with the video's 9:16 screen between a
+ * thin top bar and a credits bar, lit by the projector above. The video itself loads only when play is pressed.
  * Until an ad's video link is in src/content/ojt.ts, the screen shows its full poster: title, logline and credits.
  * The beam is one gradient whose opacity flickers (no repainting), and it stops while off-screen.
  */
@@ -165,26 +190,56 @@ function Projection({ ad, i }: { ad: Ad; i: number }) {
   const inView = useInView(ref);
   const reduce = useReducedMotion();
   const video = str(ad.video);
+  const host = videoHost(video);
   return (
     <div ref={ref} id="ads-screen" data-paused={!inView} className="relative mx-auto w-full max-w-[19rem] scroll-mt-28 pt-14 lg:max-w-[20rem]">
       <span aria-hidden="true" className="absolute left-1/2 top-0 size-2.5 -translate-x-1/2 rounded-full bg-gold-hi shadow-[0_0_22px_7px_rgb(241_220_154/0.5)]" />
-      <div className="relative aspect-[9/16] overflow-hidden rounded-[10px] border border-white/10 bg-black shadow-[0_40px_90px_-30px_rgb(0_0_0/0.9)]">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={ad.title}
-            initial={reduce ? false : { opacity: 0 }}
-            animate={{ opacity: reduce ? 1 : [0, 1, 0.5, 1] }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, times: [0, 0.35, 0.55, 1] }}
-            className="absolute inset-0"
-          >
-            {video ? (
-              <VideoPlayer video={video} title={ad.title} poster={<AdCard ad={ad} i={i} />} />
-            ) : (
-              <AdCard ad={ad} i={i} />
+      {/* The phone: a gold hairline bezel around a black screen. */}
+      <div className="relative rounded-[2.1rem] border border-gold/45 bg-[#0b0b0c] p-[7px] shadow-[0_40px_90px_-30px_rgb(0_0_0/0.9)]">
+        <div className="overflow-hidden rounded-[1.65rem] bg-black">
+          <div className="relative flex h-9 items-center justify-between px-4 font-mono text-[10px] uppercase tracking-[0.14em] text-paper/75">
+            <span>Reels</span>
+            {/* The camera cut-out. */}
+            <span aria-hidden="true" className="absolute left-1/2 top-2 h-[18px] w-[4.5rem] -translate-x-1/2 rounded-full bg-[#111113] ring-1 ring-white/5" />
+            <span className="led">
+              {String(i + 1).padStart(2, "0")}/{String(ads.length).padStart(2, "0")}
+            </span>
+          </div>
+          <div className="relative aspect-[9/16] overflow-hidden bg-black">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={ad.title}
+                initial={reduce ? false : { opacity: 0 }}
+                animate={{ opacity: reduce ? 1 : [0, 1, 0.5, 1] }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.45, times: [0, 0.35, 0.55, 1] }}
+                className="absolute inset-0"
+              >
+                {video ? (
+                  <VideoPlayer key={video} video={video} title={ad.title} poster={<AdCard ad={ad} i={i} />} playAt="top-[36%]" />
+                ) : (
+                  <AdCard ad={ad} i={i} />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-2.5">
+            <p className="min-w-0 truncate font-serif text-sm italic text-gold-hi">
+              {ad.title} <span className="not-italic text-dim">·</span> <T value={ad.runtime} />
+            </p>
+            {host && (
+              <a
+                href={video}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-paper/80 underline-offset-4 hover:text-gold-hi hover:underline"
+              >
+                On {host} <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                <span className="sr-only">(opens the original post in a new tab)</span>
+              </a>
             )}
-          </motion.div>
-        </AnimatePresence>
+          </div>
+        </div>
       </div>
       {/* The projector's beam, from the lens down onto the screen, fading out before the picture's lower half. */}
       <span
@@ -195,34 +250,41 @@ function Projection({ ad, i }: { ad: Ad; i: number }) {
   );
 }
 
-/** An ad's full poster on the screen: title, logline and credits. */
+/** An ad's full poster on the screen: its thumbnail (when there is one), title, logline and credits. */
 function AdCard({ ad, i }: { ad: Ad; i: number }) {
   const s = POSTER_STYLES[i % POSTER_STYLES.length]!;
+  const thumb = ad.thumb;
   return (
-              <div className={`absolute inset-0 flex h-full flex-col p-6 ${s.bg} ${s.ink}`}>
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] opacity-75">
-                  Now projecting · <T value={ad.runtime} />
-                </p>
-                <div className="mt-auto">
-                  <p className={`font-serif text-lg italic ${s.accent}`}>
-                    {profile.name} as the {ad.roles.join(" & ").toLowerCase()}
-                  </p>
-                  <h5 className="mt-2 font-display text-[clamp(2.4rem,9vw,3.4rem)] font-extrabold uppercase leading-[0.86] tracking-tight [font-stretch:75%]">
-                    {ad.title}
-                  </h5>
-                  <span className={`mt-4 block h-px w-12 ${s.rule}`} />
-                  <p className="mt-3 text-sm leading-snug opacity-85">
-                    <T value={ad.logline} />
-                  </p>
-                  <p className="mt-4 font-mono text-[10px] uppercase leading-relaxed tracking-[0.12em] opacity-70">
-                    <T value={ad.cast} />
-                    {ad.credits
-                      .filter((c) => !isEmpty(c.name))
-                      .map((c) => ` · ${c.role} ${str(c.name)}`)
-                      .join("")}
-                  </p>
-                </div>
-              </div>
+    <div className={`absolute inset-0 flex h-full flex-col p-6 ${thumb ? "bg-black text-paper" : `${s.bg} ${s.ink}`}`}>
+      {thumb && (
+        <>
+          <img src={thumb} alt="" decoding="async" className="absolute inset-0 size-full object-cover" />
+          <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.5),transparent_25%,transparent_40%,rgb(0_0_0/0.92)_78%)]" />
+        </>
+      )}
+      <p className="relative font-mono text-[10px] uppercase tracking-[0.18em] opacity-75">
+        Now projecting · <T value={ad.runtime} />
+      </p>
+      <div className="relative mt-auto">
+        <p className={`font-serif text-lg italic ${thumb ? "text-gold-hi" : s.accent}`}>
+          {profile.name} as the {ad.roles.join(" & ").toLowerCase()}
+        </p>
+        <h5 className="mt-2 font-display text-[clamp(2.4rem,9vw,3.4rem)] font-extrabold uppercase leading-[0.86] tracking-tight [font-stretch:75%]">
+          {ad.title}
+        </h5>
+        <span className={`mt-4 block h-px w-12 ${thumb ? "bg-gold" : s.rule}`} />
+        <p className="mt-3 text-sm leading-snug opacity-85">
+          <T value={ad.logline} />
+        </p>
+        <p className="mt-4 font-mono text-[10px] uppercase leading-relaxed tracking-[0.12em] opacity-70">
+          <T value={ad.cast} />
+          {ad.credits
+            .filter((c) => !isEmpty(c.name))
+            .map((c) => ` · ${c.role} ${str(c.name)}`)
+            .join("")}
+        </p>
+      </div>
+    </div>
   );
 }
 

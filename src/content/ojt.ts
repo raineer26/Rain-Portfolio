@@ -200,6 +200,8 @@ export type Ad = {
   runtime: Text;
   cast: Text;
   video: Text;
+  /** A still from the video (9:16 WebP in public/ojt/ads), shown on the poster card and behind the play button. */
+  thumb?: string;
   credits: Credit[];
 };
 
