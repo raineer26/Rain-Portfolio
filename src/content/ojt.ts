@@ -36,14 +36,14 @@ export const internship = {
   supervisor: tbd("Supervisor's name and title, only if they agree to be named (see permissions.supervisorName)", "Site internship supervisor") as Text,
   // From the weekly reports.
   responsibilities: [
-    draft("Designed revision prototypes for the Luxe Prime Realty and Dynamic Tree websites, built them in code and presented them to the company"),
+    draft("Designed revision prototypes for the Luxe Prime Realty and Dynamic Tree websites, built them in code and formally presented them"),
     draft("Merged the sister brands' websites into the main APG site and unified shared features, like the AI chatbot and the header"),
     draft("Audited the website admin console and its user manual, tested ten admin pages and wrote up each bug with a fix"),
-    draft("Revised the APG Attendance System's interface across several releases, and resolved merge conflicts for a teammate's feature"),
+    draft("Revised the APG Attendance System's interface across three releases, and resolved merge conflicts for a teammate's feature"),
     draft("Acted in the company's marketing videos, including the lead in \"Trust Fall\", and helped with scripts, voice-overs and edit reviews"),
-    draft("Posted property and hiring listings every day, answered client inquiries and set up group chats for new clients"),
-    draft("Onboarded new IT interns, wrote handover notes for the next batch and co-led the IT team's daily stand-ups"),
-    draft("Office support: company IDs and their registration, an official business card, posters and guest reception"),
+    draft("Posted property and hiring listings daily, answered client inquiries and set up group chats for new clients"),
+    draft("Onboarded two new IT interns, documented the interns' duties for the weeks ahead and co-led the IT team's daily stand-ups"),
+    draft("Office support: company IDs and their registration, an official business card, a poster and guest reception"),
   ] as Text[],
   // Named in the weekly reports.
   tools: ["Figma Make", "React", "TypeScript", "Vite", "Node.js", "Express", "SQLite", "GitHub", "OpenCode", "Claude", "Jira", "HyperFrames", "Google Docs", "Viber"] as Text[],
@@ -54,8 +54,8 @@ export const internship = {
     draft("Testing a system the way its users would, and writing each problem up with a fix a developer can act on"),
     draft("Working in a shared codebase: branches, pull requests, merge conflicts and versioned releases"),
     draft("Scoping a system from a real office problem, then building, testing and documenting it"),
-    draft("Onboarding newer interns and keeping a team's stand-ups short and useful"),
-    draft("Performing on camera, and giving specific notes on video edits and pubmats"),
+    draft("Onboarding newer interns and helping run a team's daily stand-ups"),
+    draft("Performing on camera, and giving feedback on video edits and pubmats"),
   ] as Text[],
 };
 
@@ -72,35 +72,35 @@ export const roles: Role[] = [
   },
   {
     title: "UI/UX designer",
-    summary: draft("Redesigned the group's brand websites and the attendance system's screens, prototype first, then code."),
+    summary: draft("Redesigned the group's brand websites, prototype first, then code, and revised the attendance system's screens."),
     at: "websites",
     floor: "04",
     icon: "pen",
   },
   {
     title: "Actor, marketing ads",
-    summary: draft("The lead in \"Trust Fall\" and in the Virtual Office ads, plus script readings, voice-overs and edit reviews."),
+    summary: draft("The lead in \"Trust Fall\" and one of the leads in the Virtual Office ads, plus script readings, voice-overs and edit reviews."),
     at: "ads",
     floor: "04",
     icon: "film",
   },
   {
     title: "QA tester",
-    summary: draft("Audited the website admin console and its manual across ten admin pages, then re-tested every fix."),
+    summary: draft("Audited the website admin console and its manual across ten admin pages, then re-tested the affected pages."),
     at: "qa",
     floor: "04",
     icon: "bug",
   },
   {
     title: "Listings and front desk",
-    summary: draft("Posted property and hiring listings every day, answered client inquiries, and welcomed guests and applicants."),
+    summary: draft("Posted property and hiring listings daily, answered client inquiries, and welcomed guests and applicants."),
     at: "contact",
     floor: "02",
     icon: "bell",
   },
   {
     title: "Design feedback",
-    summary: draft("The marketing team's second opinion on video edits, subtitles and pubmats before they went out."),
+    summary: draft("A second opinion on the team's video edits and pubmats before they went out, and a pass on one ad's subtitles."),
     at: "feedback",
     floor: "04",
     icon: "chat",
@@ -113,8 +113,8 @@ export const timeline: { when: Text; what: Text }[] = [
   { when: "Jun 29 – Jul 11", what: draft("Settled in: daily listings and inquiries, and the first website redesign prototypes") },
   { when: "Jul 13 – Aug 9", what: draft("Built the Luxe Prime Realty and Dynamic Tree redesigns, and shot my first ad") },
   { when: "Aug 10 – Sep 6", what: draft("Presented both redesigns to the company, between class suspensions") },
-  { when: "Sep 7 – Oct 11", what: draft("On camera: the lead in \"Trust Fall\" and the Virtual Office ads") },
-  { when: "Oct 12 – Nov 1", what: draft("Audited the admin console, onboarded new interns and wrote their handover notes") },
+  { when: "Sep 7 – Oct 11", what: draft("On camera: the lead in \"Trust Fall\" and one of the leads in a Virtual Office ad") },
+  { when: "Oct 12 – Nov 1", what: draft("Audited the admin console, documented the interns' duties and onboarded two new interns") },
   { when: "Nov 2 – Nov 19", what: draft("Shipped attendance system releases and built two HR systems from scratch") },
 ];
 
@@ -152,7 +152,7 @@ export const webProjects: WebProject[] = [
     screenshot: "/ojt/web-dynamic-tree.webp",
     full: "/ojt/web-dynamic-tree-full.webp",
     contribution: draft(
-      "Overhauled the entire UI/UX design of the website: a revision prototype first, then the code, then a formal presentation to the company in August.",
+      "Overhauled the entire UI/UX design of the website: a revision prototype first, then the code, then a formal presentation in August.",
     ),
     credits: [],
   },
@@ -203,7 +203,7 @@ export const webProjects: WebProject[] = [
     screenshot: "/ojt/systems/onboard-interns.webp",
     summary: draft("HR's intern records in one place: requirements, OJT hours and private phone links."),
     contribution: draft(
-      "Designed and built HR's intern onboarding system from scratch, replacing a Google Sheet and Drive folders. Each intern has one record: profile, the five requirements (scanned and physical copies tracked separately), OJT hours with pace and an estimated end date, the APG ID card and a full history. Interns send their details and scans from their phone through a private link or QR code, and a Needs attention strip shows who owes papers or is falling behind.",
+      "Designed and built HR's intern onboarding system from scratch, to replace a Google Sheet and Drive folders. Each intern has one record: profile, the five requirements (scanned and physical copies tracked separately), OJT hours with pace and an estimated end date, the APG ID card and a full history. Interns send their details and scans from their phone through a private link or QR code, and a Needs attention strip shows who owes papers or is falling behind.",
     ),
     gallery: [
       { src: "/ojt/systems/onboard-interns.webp", alt: "APG Onboard: the Interns list with Needs attention" },
@@ -224,7 +224,7 @@ export const webProjects: WebProject[] = [
     screenshot: "/ojt/systems/certify-editor.webp",
     summary: draft("Certificates from APG's own designs, filled in from each intern's record."),
     contribution: draft(
-      "Designed and built the certificate maker that pairs with Onboard under one HR sign-in. I rebuilt five of APG's certificate designs from the company's Canva artwork; names, school, course, dates and hours fill in from the intern's record, and certificates are issued one at a time or as a whole batch, then filed back on the record.",
+      "Designed and built the certificate maker that pairs with Onboard under one HR sign-in. I rebuilt APG's Canva certificate design and made five designs in all; names, school, course, dates and hours fill in from the intern's record, and certificates are issued one at a time or as a whole batch, then filed back on the record.",
     ),
     gallery: [
       { src: "/ojt/systems/certify-editor.webp", alt: "APG Certify: a Certificate of Completion in the editor" },
@@ -241,9 +241,9 @@ export const webProjects: WebProject[] = [
     kind: "UI/UX overhaul",
     url: "",
     screenshot: "/ojt/systems/attendance-scan.webp",
-    summary: draft("The front-desk RFID kiosk: a second UI overhaul and three releases."),
+    summary: draft("The RFID attendance kiosk: a second UI overhaul and three releases."),
     contribution: draft(
-      "Reviewed a teammate's revisions and suggested features, then took over the interface: batches of fixes, a second UI overhaul of the kiosk, admin and live attendance screens, and three releases.",
+      "Reviewed a teammate's revisions and suggested features, then revised the interface: batches of fixes, a second UI overhaul of the kiosk, admin and live attendance screens, and three releases.",
     ),
     gallery: [
       { src: "/ojt/systems/attendance-scan.webp", alt: "Alpha Premier Attendance: a time-in recorded at the kiosk" },
@@ -325,7 +325,7 @@ export const ads: Ad[] = [
  *  one was fixed; the list marks them fixed because the report records a re-test of every issue. */
 export const qaLog: { issue: Text; where: string; status: "Fixed" | "Verified" }[] = [
   { issue: draft("No way to see the password while typing it"), where: "Sign-in page", status: "Fixed" },
-  { issue: draft("Messages showed the wrong time"), where: "Live chat", status: "Fixed" },
+  { issue: draft("Message times displayed incorrectly"), where: "Live chat", status: "Fixed" },
   { issue: draft("Logging out and deleting ran with no confirmation"), where: "Admin console", status: "Fixed" },
   { issue: draft("Only a small part of each card was clickable"), where: "Management pages", status: "Fixed" },
   { issue: draft("\"Reply by email\" opened nothing"), where: "Inquiries", status: "Fixed" },
@@ -403,5 +403,5 @@ export const callingCardPhoto = "/ojt/photo-card.webp";
 export const portraitPhoto = "/ojt/portrait.webp";
 
 export const heroLede: Text = draft(
-  "486 hours inside a real estate and virtual office group: brand websites redesigned and built, an admin console tested, attendance system releases shipped, and the lead in the company's ads.",
+  "486 hours inside a real estate and virtual office group: brand websites redesigned and built, an admin console tested, attendance system releases shipped, and lead roles in the company's ads.",
 );
