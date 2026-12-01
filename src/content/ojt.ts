@@ -7,19 +7,15 @@
 import { draft, tbd, type Tbd, type Text } from "./tbd";
 
 // Not rendered: tracked so `npm run check:content` keeps them visible until they're settled.
+// Settled (Dec 1, 2026): the team approved showing the company name, logo, website and system screenshots, and the ads.
 export const permissions: Record<string, Tbd> = {
   reportPhotos: tbd(
     "The weekly reports' photo pages show coworkers and the office (logo wall, boardroom, shoots). OK to use any of them, and which? Everyone visible has to agree.",
   ),
   supervisorName: tbd("OK to name your site supervisor (the reports list Ms. Jean Ashley S. Chico)?"),
-  companyName: tbd("Permission to show the company name"),
-  logo: tbd("Permission to use the company logo"),
-  screenshots: tbd("Permission to show website and system screenshots"),
-  ads: tbd("Permission to post the marketing ads publicly"),
   approvedBy: tbd("Who approved, and how (for example, a chat from your supervisor)"),
   consentTel: tbd("Ma'am Tel's consent (ads 2 and 3)"),
   consentBea: tbd("Ma'am Bea's consent (ad 3)"),
-  consentMark: tbd("Sir Mark's consent (color-graded photos)"),
   idCard: tbd("OK to show your company ID? It carries the company logo (QR code and signature are already blurred)"),
   portrait: tbd("OK to show the floor 01 portrait? It was taken inside the office (cropped so the company sign and unit number don't show)"),
 };
@@ -55,7 +51,7 @@ export const internship = {
     draft("Onboarded new IT interns, wrote handover notes for the next batch and co-led the IT team's daily stand-ups"),
     draft("Office support: company IDs and their registration, an official business card, posters and guest reception"),
   ] as Text[],
-  // Named in the weekly reports. Add any editing or grading apps you used (see colorGradeApp).
+  // Named in the weekly reports.
   tools: ["Figma Make", "React", "TypeScript", "Vite", "Node.js", "Express", "SQLite", "GitHub", "OpenCode", "Claude", "Jira", "HyperFrames", "Google Docs", "Viber"] as Text[],
   // From the weekly reports.
   skillsDeveloped: [
@@ -268,16 +264,6 @@ export const feedbackNotes: { kind: "Pubmat" | "Video"; note: Text }[] = [
   { kind: "Video", note: tbd("A piece of feedback you gave", "Add captions. Most people watch on mute.") },
   { kind: "Pubmat", note: tbd("A piece of feedback you gave", "Line the logo up with the text edge.") },
 ];
-
-/** Color grading: pairs of original and graded photos. The sample uses your own portrait. */
-export const colorGrades: { before: Text; after: Text; label: string }[] = [
-  {
-    before: tbd("Sir Mark photo 1, original", "/ojt/sample/grade-before.webp"),
-    after: tbd("Sir Mark photo 1, graded", "/ojt/sample/grade-after.webp"),
-    label: "Portrait",
-  },
-];
-export const colorGradeApp: Text = tbd("App used for color grading", "Adobe Lightroom");
 
 /** The OJT demo reel. Until the video exists, the screen shows a title card. */
 export const demoReel = {

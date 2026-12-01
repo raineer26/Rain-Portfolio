@@ -1,14 +1,13 @@
 // Floor 04 · Screens & Scenes: sample OJT works. A screening room for the demo reel, the websites on workstation monitors,
-// "now showing" posters for the ads, a darkroom for color grading, the QA log and the design-feedback board.
+// "now showing" posters for the ads, the QA log and the design-feedback board.
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { T } from "@/components/tbd";
 import { str, type Text } from "@/content/tbd";
 import { profile } from "@/content/profile";
-import { ads, colorGradeApp, colorGrades, demoReel, feedbackNotes, qaLog, type Ad } from "@/content/ojt";
+import { ads, demoReel, feedbackNotes, qaLog, type Ad } from "@/content/ojt";
 import { FloorHeader, Label } from "./kit";
 import Workstations from "./Workstations";
-import BeforeAfter from "./BeforeAfter";
 import { Reveal } from "../lib/motion";
 
 function VideoPlayer({ video, title }: { video: string; title: string }) {
@@ -200,36 +199,6 @@ function NowShowing() {
   );
 }
 
-function Darkroom() {
-  const grade = colorGrades[0];
-  if (!grade) return null;
-  const before = str(grade.before);
-  const after = str(grade.after);
-  return (
-    <div id="grading" className="scroll-mt-24 grid items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-      <div className="mx-auto w-full max-w-md">
-        {before && after ? (
-          <BeforeAfter before={before} after={after} label={grade.label} />
-        ) : (
-          <p>
-            <T value={grade.before} />
-          </p>
-        )}
-      </div>
-      <div>
-        <Label>Color grading</Label>
-        <h4 className="display text-[clamp(2rem,4vw,3.4rem)]">
-          The <span className="accent font-normal">darkroom</span>
-        </h4>
-        <p className="mt-5 max-w-md leading-relaxed text-muted">
-          Drag the handle to compare. I graded photos for the team in <T value={colorGradeApp} />: lifting skin tones, warming the
-          whites and adding contrast without crushing the shadows.
-        </p>
-      </div>
-    </div>
-  );
-}
-
 function QaRow({ row, i }: { row: (typeof qaLog)[number]; i: number }) {
   const ref = useRef<HTMLLIElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.8 });
@@ -329,7 +298,6 @@ const FLOOR_PARTS = [
   ["reel", "Demo reel"],
   ["websites", "Websites"],
   ["ads", "Reels"],
-  ["grading", "Color grading"],
   ["qa", "QA log"],
   ["feedback", "Feedback"],
 ] as const;
@@ -370,7 +338,6 @@ export default function Works() {
       <div className="container-x mt-20 grid gap-28 lg:mt-12">
         <NowShowing />
 
-        <Darkroom />
         <QaLog />
         <FeedbackBoard />
       </div>
