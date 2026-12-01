@@ -9,6 +9,7 @@ import { portraitPhoto, roles } from "@/content/ojt";
 import { Flap, Floor, FloorHeader, Label, Marquee, ScrollWords } from "./kit";
 import { Reveal, useLayerWhile, useProgress } from "../lib/motion";
 import { BtnGlass } from "./Glass";
+import ResumeMenu from "./Resume";
 
 function Portrait() {
   const ref = useRef<HTMLDivElement>(null);
@@ -94,9 +95,7 @@ export default function Lobby() {
             className="font-display text-[clamp(1.6rem,2.9vw,2.5rem)] font-semibold leading-[1.18] tracking-tight"
           />
           <div className="mt-8 flex flex-wrap gap-3">
-            <a className="btn btn-gold" href={profile.resume.href} download><BtnGlass gold />
-              Download resume (PDF)
-            </a>
+            <ResumeMenu className="btn btn-gold" label="My resume" glass={<BtnGlass gold />} />
             <a className="btn btn-line" href="#contact"><BtnGlass />
               Get my card
             </a>

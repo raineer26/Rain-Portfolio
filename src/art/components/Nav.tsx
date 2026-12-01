@@ -6,6 +6,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ROOMS, site, type RoomId } from "../site";
 import { pauseScroll, scrollToId, useRoom } from "../lib/motion";
 import { pic } from "../pic";
+import { ResumeMenu } from "./Resume";
 
 // Where each room sits on the floor plan (a 6-column grid on wide screens, 2 columns on phones).
 const PLAN: Record<RoomId, string> = {
@@ -104,9 +105,9 @@ export default function Nav() {
           <a href={site.ojt} className="link-draw hidden items-center gap-1 px-2 py-2 text-sm text-muted hover:text-cream md:inline-flex">
             OJT <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </a>
-          <a href={site.resume} download className="btn btn-line hidden !min-h-10 !px-4 text-sm sm:inline-flex">
-            Résumé
-          </a>
+          <div className="hidden sm:block">
+            <ResumeMenu className="btn btn-line !min-h-10 !px-4 text-sm" />
+          </div>
           <Dialog.Root open={open} onOpenChange={setOpen}>
             <Dialog.Trigger className="btn btn-lilac !min-h-10 !px-4 text-sm" aria-label="Open the museum map">
               <MapIcon className="size-4" aria-hidden="true" /> Map
@@ -144,9 +145,7 @@ export default function Nav() {
                     <a href={site.ojt} className="btn btn-line">
                       OJT portfolio <ArrowUpRight className="size-4" aria-hidden="true" />
                     </a>
-                    <a href={site.resume} download className="btn btn-lilac">
-                      Download résumé
-                    </a>
+                    <ResumeMenu className="btn btn-lilac" label="My résumé" up />
                   </div>
                 </div>
               </Dialog.Content>

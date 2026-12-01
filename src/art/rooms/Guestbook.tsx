@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Note, Reveal } from "../components/Art";
 import { site } from "../site";
+import { ResumeLinks } from "../components/Resume";
 
 const EMAILJS = { service: "service_qx2lv2g", template: "template_m7x5axk", key: "wpvnngz6B2O97-J5l" };
 
@@ -94,9 +95,7 @@ export default function Guestbook() {
               </li>
             ))}
             <li>
-              <a href={site.resume} download className="link-draw inline-flex items-center gap-1.5 text-lg">
-                Download my résumé (PDF)
-              </a>
+              <ResumeLinks className="text-lg" />
             </li>
           </ul>
         </Reveal>

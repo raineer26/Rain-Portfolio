@@ -12,6 +12,7 @@ import { CeilingGrid, Plant } from "./kit";
 import { useLayerWhile, useProgress, useViewport, useZoomLayer } from "../lib/motion";
 import { useFloor } from "../lib/scroll";
 import { BtnGlass } from "./Glass";
+import ResumeMenu from "./Resume";
 
 type Geo = ReturnType<typeof geometry>;
 
@@ -86,9 +87,7 @@ function Intro({ geo, still = false, spread }: { geo: Geo; still?: boolean; spre
           <a className="btn btn-gold" href="#about"><BtnGlass gold refract />
             {still ? "Enter the lobby" : "Skip to the lobby"}
           </a>
-          <a className="btn btn-line bg-ink/80" href={profile.resume.href} download><BtnGlass refract />
-            Download resume
-          </a>
+          <ResumeMenu className="btn btn-line bg-ink/80" glass={<BtnGlass refract />} />
         </div>
       </div>
     </div>

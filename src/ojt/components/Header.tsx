@@ -5,6 +5,7 @@ import { profile } from "@/content/profile";
 import { FLOORS, pauseScroll, scrollToId, useFloor } from "../lib/scroll";
 import { BtnGlass } from "./Glass";
 import ScrollLine from "./ScrollLine";
+import ResumeMenu from "./Resume";
 
 /** A regular hexagon, so a 60° turn lands exactly where it started. */
 const RING = "43,22 32.5,40.19 11.5,40.19 1,22 11.5,3.81 32.5,3.81";
@@ -114,9 +115,9 @@ export default function Header() {
         <Badge />
         <div className="flex items-center gap-2 sm:gap-3">
           <Readout />
-          <a className="btn btn-line hidden md:inline-flex" href={profile.resume.href} download><BtnGlass />
-            Resume
-          </a>
+          <div className="hidden md:block">
+            <ResumeMenu className="btn btn-line" glass={<BtnGlass />} />
+          </div>
           <Dialog.Root open={open} onOpenChange={setOpen}>
             <Dialog.Trigger className="btn btn-gold px-4 xl:hidden" aria-label="Open the building directory"><BtnGlass gold />
               Floors
@@ -151,9 +152,9 @@ export default function Header() {
                     </li>
                   ))}
                 </ul>
-                <a className="btn btn-gold mt-8" href={profile.resume.href} download onClick={() => setOpen(false)}><BtnGlass gold />
-                  Download resume (PDF)
-                </a>
+                <div className="mt-8">
+                  <ResumeMenu className="btn btn-gold" label="My resume" glass={<BtnGlass gold />} up wide />
+                </div>
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>
