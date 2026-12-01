@@ -4,9 +4,10 @@
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Download, Eye } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { portraitPhoto } from "@/content/ojt";
 import { experience, profile, tools } from "@/content/profile";
 import { isTbd, str } from "@/content/tbd";
-import { Picture, Reveal } from "../components/Art";
+import { Reveal } from "../components/Art";
 import { pic } from "../pic";
 import { materials } from "../site";
 import { CAP, CAP_LILAC, CAP_PAPER, Mark, OJT, Sticker, Tape } from "./kit";
@@ -228,7 +229,10 @@ export default function About() {
           <Reveal className="relative w-36 [grid-area:photo] max-md:-mt-10 sm:w-48 md:mx-auto md:w-[min(17rem,72%)]">
             <div className="relative rotate-3 bg-[#f4f0e6] p-2 pb-9 shadow-[0_24px_50px_rgb(0_0_0/0.4)] md:p-3 md:pb-12">
               <Tape className="-top-2.5 left-1/2 -translate-x-1/2 -rotate-2" />
-              <Picture src={profile.photo} alt="Raineer Rosado" sizes="(min-width: 768px) 17rem, 60vw" className="block aspect-[4/5] w-full object-cover object-top" />
+              {/* The same portrait as the OJT portfolio, moved in a little closer. */}
+              <span className="block aspect-[4/5] overflow-hidden bg-[#d9d2c3]">
+                <img src={portraitPhoto} alt="Raineer Rosado" width={760} height={950} loading="lazy" decoding="async" className="block size-full origin-[52%_55%] scale-[1.22] object-cover" />
+              </span>
               <p className="absolute inset-x-0 bottom-1.5 text-center font-hand text-[1.1rem] font-bold text-[#2a2830] md:bottom-2.5 md:text-[1.4rem]">hi, I'm Rain</p>
             </div>
           </Reveal>
