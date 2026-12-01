@@ -1,4 +1,4 @@
-// The scrapbook: the digital side of the creative work (game cards, brands, posters, maps and stories, 3D), pasted
+// The scrapbook: the rest of the digital work (brands, posters, 3D and a comic), pasted
 // onto a page with tape. Index tabs pick a spread, so the page never becomes one long scroll; a click on any piece
 // opens it large (the same closer look the old collection had).
 import { useState, type CSSProperties } from "react";
@@ -7,31 +7,20 @@ import { Picture } from "../components/Art";
 import { useLightbox } from "../components/Lightbox";
 import { CAP, CAP_PAPER, Kicker, Tape } from "./kit";
 
-const SPREADS: { label: string; rooms: Room[]; blurb: string; columns: string; sizes: string }[] = [
-  {
-    label: "Game cards",
-    rooms: ["folklore"],
-    blurb: "Card art for Gora Na Explorer, a board game about Filipino folklore: the characters, their skills and the rarer finds.",
-    columns: "columns-2 sm:columns-3 lg:columns-5",
-    sizes: "(min-width: 1024px) 17vw, (min-width: 640px) 30vw, 44vw",
-  },
+type Spread = { label: string; rooms: Room[]; blurb: string; columns: string; sizes: string };
+const SPREADS: Spread[] = [
   {
     label: "Brands",
     rooms: ["brand", "concept"],
-    blurb: "Logos, packaging and the moodboards and wireframes behind them.",
+    blurb: "Logos, and the moodboards and wireframes behind them.",
     columns: "columns-2 lg:columns-4",
     sizes: "(min-width: 1024px) 22vw, 44vw",
   },
-  { label: "Posters", rooms: ["posters"], blurb: "Posters and a banner.", columns: "columns-2 lg:columns-3", sizes: "(min-width: 1024px) 30vw, 44vw" },
-  {
-    label: "Maps & stories",
-    rooms: ["maps", "story"],
-    blurb: "The game's board, drawn twice, and stories told in panels.",
-    columns: "columns-1 sm:columns-2",
-    sizes: "(min-width: 640px) 44vw, 90vw",
-  },
-  { label: "3D", rooms: ["sculpture"], blurb: "Models built in 3ds Max.", columns: "columns-1 sm:columns-2 lg:columns-3", sizes: "(min-width: 1024px) 30vw, (min-width: 640px) 44vw, 90vw" },
+  { label: "Posters", rooms: ["posters"], blurb: "Posters, mostly made to be read from across a room.", columns: "columns-2 lg:columns-3", sizes: "(min-width: 1024px) 30vw, 44vw" },
+  { label: "3D & comics", rooms: ["sculpture", "story"], blurb: "Models built in 3ds Max, and a comic.", columns: "columns-1 sm:columns-2", sizes: "(min-width: 640px) 44vw, 90vw" },
 ];
+// The game art, the Friize cans and the storyboard have sections of their own, so they are left out here.
+const elsewhere = (id: string) => id.startsWith("friize-") || id.startsWith("storyboard-") || id === "gora-banner";
 // Each piece sits a little crooked, the way things are pasted in by hand. Hovering straightens it.
 /** How many pieces a spread shows before "show all". */
 const FIRST = 10;
@@ -41,7 +30,7 @@ export default function Scrapbook() {
   const [at, setAt] = useState(0);
   const open = useLightbox();
   const spread = SPREADS[at]!;
-  const list = works.filter((w) => spread.rooms.includes(w.room));
+  const list = works.filter((w) => spread.rooms.includes(w.room) && !elsewhere(w.id));
   // A long spread starts with its first rows; one key lays out the rest.
   const [all, setAll] = useState(false);
   const shown = all ? list : list.slice(0, FIRST);
@@ -52,7 +41,7 @@ export default function Scrapbook() {
         <h2 className="display mt-3 text-[clamp(2.1rem,5vw,4rem)]">
           Cut, pasted and <span className="serif-i text-lilac-hi">coloured in</span>
         </h2>
-        <p className="mt-4 max-w-xl text-muted">The digital side: game art, brand work and posters. Pick a tab, and click any piece for a closer look.</p>
+        <p className="mt-4 max-w-xl text-muted">Everything else: brand work, posters, 3D models and a comic. Pick a tab, and click any piece for a closer look.</p>
 
         <div className="relative mt-12">
           {/* Index tabs along the top edge of the page. */}
