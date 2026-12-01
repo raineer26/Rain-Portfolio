@@ -320,8 +320,8 @@ export const ads: Ad[] = [
   },
 ];
 
-/** QA: from the admin console audit and re-test (weekly report, week 19). No internal URLs or data. Confirm each
- *  one was fixed; the list marks them fixed because the report records a re-test of every issue. */
+/** QA: from the admin console audit and re-test (weekly report, week 19). No internal URLs or data. The owner
+ *  confirmed (Dec 1, 2026) that the team fixed these, so the labels stand. */
 export const qaLog: { issue: Text; where: string; status: "Fixed" | "Verified" }[] = [
   { issue: draft("No way to see the password while typing it"), where: "Sign-in page", status: "Fixed" },
   { issue: draft("Message times displayed incorrectly"), where: "Live chat", status: "Fixed" },
