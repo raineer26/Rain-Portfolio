@@ -14,6 +14,9 @@ export default defineConfig(({ mode }) => {
   root: path.resolve(__dirname, 'ojt'),
   base: site ? '/ojt/' : '/',
   publicDir: site ? false : path.resolve(__dirname, 'public'),
+  // Its own dependency cache: sharing node_modules/.vite with the personal site's dev server made each server
+  // invalidate the other's pre-bundled dependencies ("504 Outdated Optimize Dep", blank page) when both ran.
+  cacheDir: path.resolve(__dirname, 'node_modules/.vite-ojt'),
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
