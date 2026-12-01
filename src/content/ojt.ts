@@ -222,7 +222,7 @@ export const ads: Ad[] = [
     logline: tbd("One line about the ad", "A business address and a front desk, without the rent."),
     runtime: tbd("Length", "1:00"),
     cast: tbd("Co-actors (with their consent)", "With Ma'am Tel"),
-    video: tbd("Promo with Ma'am Tel: video link"),
+    video: "https://youtube.com/shorts/SN8wAkr0wuQ",
     credits: [editedBy()],
   },
   {
