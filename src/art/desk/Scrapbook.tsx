@@ -5,7 +5,7 @@ import { useState, type CSSProperties } from "react";
 import { works, type Room } from "../catalog";
 import { Picture } from "../components/Art";
 import { useLightbox } from "../components/Lightbox";
-import { Kicker, Tape } from "./kit";
+import { CAP, CAP_PAPER, Kicker, Tape } from "./kit";
 
 const SPREADS: { label: string; rooms: Room[]; blurb: string; columns: string; sizes: string }[] = [
   {
@@ -33,6 +33,8 @@ const SPREADS: { label: string; rooms: Room[]; blurb: string; columns: string; s
   { label: "3D", rooms: ["sculpture"], blurb: "Models built in 3ds Max.", columns: "columns-1 sm:columns-2 lg:columns-3", sizes: "(min-width: 1024px) 30vw, (min-width: 640px) 44vw, 90vw" },
 ];
 // Each piece sits a little crooked, the way things are pasted in by hand. Hovering straightens it.
+/** How many pieces a spread shows before "show all". */
+const FIRST = 10;
 const TILT = [-2.2, 1.4, -1, 2.4, -1.8, 0.8, 1.9, -2.6];
 
 export default function Scrapbook() {
@@ -40,6 +42,9 @@ export default function Scrapbook() {
   const open = useLightbox();
   const spread = SPREADS[at]!;
   const list = works.filter((w) => spread.rooms.includes(w.room));
+  // A long spread starts with its first rows; one key lays out the rest.
+  const [all, setAll] = useState(false);
+  const shown = all ? list : list.slice(0, FIRST);
   return (
     <section id="scrapbook" className="scroll-mt-16 bg-[color:var(--desk)] bg-[repeating-linear-gradient(91deg,var(--grain)_0_2px,transparent_2px_11px)] py-20 md:py-28">
       <div className="wrap">
@@ -60,7 +65,10 @@ export default function Scrapbook() {
                 id={`scrap-tab-${i}`}
                 aria-selected={i === at}
                 aria-controls="scrap-page"
-                onClick={() => setAt(i)}
+                onClick={() => {
+                  setAt(i);
+                  setAll(false);
+                }}
                 className={`shrink-0 rounded-t-xl border border-b-0 px-4 pb-3 pt-2.5 font-hand text-[1.2rem] font-bold leading-none transition-[translate,background-color] duration-200 ${
                   i === at ? "relative z-10 border-hair bg-hall text-cream" : "translate-y-1.5 border-hair bg-wall text-cream/75 hover:translate-y-0.5 hover:text-cream"
                 }`}
@@ -83,7 +91,7 @@ export default function Scrapbook() {
               </p>
             </div>
             <ul key={at} className={`mt-8 animate-[fade-in_0.35s_ease-out] gap-5 sm:gap-6 ${spread.columns}`}>
-              {list.map((w, i) => (
+              {shown.map((w, i) => (
                 <li key={w.id} className="mb-5 break-inside-avoid pt-2 sm:mb-6">
                   <button
                     type="button"
@@ -102,6 +110,13 @@ export default function Scrapbook() {
                 </li>
               ))}
             </ul>
+            {list.length > FIRST && (
+              <div className="mt-4 flex justify-center">
+                <button type="button" onClick={() => setAll((v) => !v)} aria-expanded={all} className={`${CAP} ${CAP_PAPER} px-5`}>
+                  {all ? "Show fewer" : `Show all ${list.length}`}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>
