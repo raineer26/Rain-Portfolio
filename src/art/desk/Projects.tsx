@@ -375,7 +375,7 @@ export type View = "tour" | "grid";
 export function ViewToggle({ view, onChange }: { view: View; onChange: (v: View) => void }) {
   const key = (v: View, label: string, Icon: typeof LayoutGrid) => (
     <button type="button" aria-pressed={view === v} onClick={() => onChange(v)} className={`${CAP} ${view === v ? CAP_LILAC : CAP_PAPER} px-3.5`}>
-      <Icon className="size-4" aria-hidden="true" /> {label}
+      <Icon className="size-4" aria-hidden="true" /> <span className="max-[420px]:sr-only">{label}</span>
     </button>
   );
   return (
@@ -422,18 +422,21 @@ function Slide({ p, i, tp, width, inert = false }: { p: Project; i: number; tp: 
   const n = ALL.length;
   const lp = useTransform(tp, [(i - 0.3) / (n - 1), (i + 0.3) / (n - 1)], [0, 1]);
   return (
-    <li className="h-full shrink-0" style={{ width }} aria-hidden={inert || undefined}>
-      <div className="wrap grid h-full content-center items-center gap-5 pb-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:gap-12">
-        <Shot p={p} lp={lp} />
+    <li className="h-full shrink-0 overflow-hidden" style={{ width }} aria-hidden={inert || undefined}>
+      <div className="wrap grid h-full min-h-0 content-center items-center gap-3.5 pb-3 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:gap-12 md:pb-5">
+        {/* On an upright screen the window is sized from the height left over, so the text always fits below it. */}
+        <div className="mx-auto w-full max-md:max-w-[min(100%,44svh)]">
+          <Shot p={p} lp={lp} />
+        </div>
         <div className="min-w-0">
           <p className="font-mono text-[11px] tabular-nums text-dim">
             {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")} · {p.group}
           </p>
-          <Kicker className="mt-2">{p.kind}</Kicker>
-          <h3 className="display mt-2 text-[clamp(1.7rem,3.3vw,3rem)]">{p.name}</h3>
-          <p className="mt-3 line-clamp-4 text-muted max-md:line-clamp-3 max-md:text-[0.95rem]">{p.about}</p>
+          <Kicker className="mt-1.5 md:mt-2">{p.kind}</Kicker>
+          <h3 className="display mt-1.5 text-[clamp(1.4rem,3.3vw,3rem)] md:mt-2">{p.name}</h3>
+          <p className="mt-2 line-clamp-4 text-muted max-md:line-clamp-3 max-md:text-[0.9rem] max-md:leading-snug md:mt-3 [@media(max-height:700px)]:line-clamp-2">{p.about}</p>
           {p.tech.length > 0 && (
-            <ul className="mt-3 flex flex-wrap gap-1.5">
+            <ul className="mt-2.5 flex flex-wrap gap-1.5 [@media(max-height:620px)]:hidden">
               {p.tech.map((t) => (
                 <li key={t} className="rounded-md border border-hair px-2 py-0.5 font-mono text-[11px] text-cream">
                   {t}
@@ -442,7 +445,7 @@ function Slide({ p, i, tp, width, inert = false }: { p: Project; i: number; tp: 
             </ul>
           )}
           {!inert && (
-            <div className="mt-5 flex flex-wrap gap-2.5">
+            <div className="mt-3.5 flex flex-wrap gap-2.5 md:mt-5">
               <button type="button" onClick={() => open(p.id)} className={`${CAP} ${CAP_LILAC} px-4`}>
                 <Maximize2 className="size-4" aria-hidden="true" /> Case study
               </button>
@@ -482,9 +485,9 @@ export function ProjectsTour({ tp, width, toggle }: { tp: MotionValue<number>; w
   });
   return (
     <div className="flex h-full flex-col bg-hall pt-16">
-      <div className="wrap flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-1">
-        <h2 className="min-w-0">
-          <Sticker name="featured_projects" alt="Featured Projects" eager className="-ml-1 w-44 -rotate-1 sm:w-60" />
+      <div className="wrap flex shrink-0 items-center justify-between gap-3 pb-2">
+        <h2 className="min-w-0 shrink">
+          <Sticker name="featured_projects" alt="Featured Projects" eager className="-ml-1 w-36 -rotate-1 sm:w-60" />
         </h2>
         {toggle}
       </div>
@@ -502,7 +505,7 @@ export function ProjectsTour({ tp, width, toggle }: { tp: MotionValue<number>; w
         ))}
       </motion.ul>
       {/* Where we are in the row. */}
-      <ol className="wrap flex shrink-0 gap-1.5 pb-5" aria-label={`Project ${at + 1} of ${n}`}>
+      <ol className="wrap flex shrink-0 gap-1.5 pb-3 md:pb-5" aria-label={`Project ${at + 1} of ${n}`}>
         {ALL.map((p, i) => (
           <li key={p.id} className={`h-1 flex-1 rounded-full transition-colors duration-200 ${i === at ? "bg-lilac" : i < at ? "bg-lilac/40" : "bg-cream/15"}`} />
         ))}
