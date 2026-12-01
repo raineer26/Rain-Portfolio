@@ -1,17 +1,16 @@
-// Art of Rain: a night museum of illustration, brands and screens. Home is the walk through the museum;
-// /collection is the full catalogue (the old /works address goes there too).
+// Art of Rain. Home is the desk: projects inside the laptop, then the sketchbook, the scrapbook, About and Contact.
+// The night museum it replaced is still at /museum, with its catalogue at /collection (not linked from the desk).
 import { MotionConfig } from "framer-motion";
 import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Nav from "./components/Nav";
 import { LightboxProvider } from "./components/Lightbox";
-import Home from "./pages/Home";
+import Desk from "./pages/Desk";
 import { startSmoothScroll } from "./lib/motion";
 
 const Collection = lazy(() => import("./pages/Collection"));
 const Closed = lazy(() => import("./pages/Closed"));
-// A design mockup of the next direction (a desk at night). Not linked from the site.
-const Desk = lazy(() => import("./pages/Desk"));
+const Museum = lazy(() => import("./pages/Home"));
 
 /** New page: start at the top, unless the address names a room. */
 function ScrollReset() {
@@ -25,9 +24,9 @@ function ScrollReset() {
   return null;
 }
 
-/** The museum's top bar, everywhere except the desk mockup (it has its own). */
+/** The museum's top bar, on the museum's own pages only (the desk has its keys). */
 function SiteNav() {
-  return useLocation().pathname === "/desk" ? null : <Nav />;
+  return useLocation().pathname === "/" ? null : <Nav />;
 }
 
 export default function App() {
@@ -47,9 +46,10 @@ export default function App() {
           <main id="main">
             <Suspense fallback={<div className="min-h-svh" />}>
               <Routes>
-                <Route path="/" element={<Home />} />
+                <Route path="/" element={<Desk />} />
+                <Route path="/museum" element={<Museum />} />
                 <Route path="/collection" element={<Collection />} />
-                <Route path="/desk" element={<Desk />} />
+                <Route path="/desk" element={<Navigate to="/" replace />} />
                 <Route path="/works" element={<Navigate to="/collection" replace />} />
                 <Route path="*" element={<Closed />} />
               </Routes>

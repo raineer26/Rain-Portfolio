@@ -43,7 +43,7 @@ export default function Collection() {
         <p className="mt-4 max-w-xl text-muted">
           {works.length} pieces: cards, maps, logos, packaging, posters, storyboards, 3D and graphite. The web projects are in
           the{" "}
-          <Link to="/#digital" className="link-draw text-cream">
+          <Link to="/museum#digital" className="link-draw text-cream">
             digital wing
           </Link>
           .

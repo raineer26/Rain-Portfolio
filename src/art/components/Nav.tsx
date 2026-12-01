@@ -52,7 +52,7 @@ function FloorPlan({ onGo }: { onGo: (id: RoomId) => void }) {
 function HereSign() {
   const here = useRoom();
   const i = ROOMS.findIndex((r) => r.id === here);
-  const home = useLocation().pathname === "/";
+  const home = useLocation().pathname === "/museum";
   if (!home || i <= 0) return null;
   return (
     <p aria-hidden="true" className="hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-dim lg:flex">
@@ -66,7 +66,7 @@ export default function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pending = useRef<RoomId | null>(null);
-  const home = useLocation().pathname === "/";
+  const home = useLocation().pathname === "/museum";
 
   useEffect(() => {
     const marker = document.createElement("div");
@@ -93,7 +93,7 @@ export default function Nav() {
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${scrolled ? "border-b border-hair bg-night/90" : "border-b border-transparent"}`}
     >
       <div className="mx-auto flex min-h-16 max-w-[90rem] items-center justify-between gap-3 px-4 pt-[env(safe-area-inset-top)] sm:px-8">
-        <Link to="/" className="group flex min-h-11 items-center gap-2.5 no-underline" onClick={() => home && window.scrollTo({ top: 0 })}>
+        <Link to="/museum" className="group flex min-h-11 items-center gap-2.5 no-underline" onClick={() => home && window.scrollTo({ top: 0 })}>
           <img src={pic("/web_logo.png").src} alt="" width={36} height={36} className="size-9 transition-transform duration-300 group-hover:-rotate-12" />
           <span className="display text-[1.35rem] text-cream">{site.brand}</span>
         </Link>
@@ -122,7 +122,7 @@ export default function Nav() {
                   e.preventDefault();
                   pending.current = null;
                   if (home) window.setTimeout(() => scrollToId(id), 50);
-                  else window.location.assign(`/#${id}`);
+                  else window.location.assign(`/museum#${id}`);
                 }}
               >
                 <div className="mx-auto max-w-5xl">
