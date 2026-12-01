@@ -31,6 +31,14 @@ export function scrollToId(id: string) {
   else el.scrollIntoView({ behavior: instant ? "instant" : "smooth" });
 }
 
+/** Be at a section at once, with no travel (used when the page has just changed length under the visitor). */
+export function jumpToId(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (lenis) lenis.scrollTo(el, { immediate: true, force: true });
+  else el.scrollIntoView({ behavior: "instant", block: "start" });
+}
+
 export function scrollToTop() {
   if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
   else window.scrollTo({ top: 0, behavior: "instant" });

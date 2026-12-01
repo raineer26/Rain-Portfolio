@@ -11,7 +11,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSP
 import { works } from "../catalog";
 import { pic } from "../pic";
 import { site } from "../site";
-import { pauseScroll, scrollToId, useMediaQuery, useProgress } from "../lib/motion";
+import { jumpToId, pauseScroll, scrollToId, useMediaQuery, useProgress } from "../lib/motion";
 import { CAP, CAP_LILAC, CAP_PAPER, DAY_VARS, Mark, NIGHT_VARS, OJT, SHADOW, Sticker, Tag, ThemeProvider, CAP_FLASH } from "../desk/kit";
 import { CaseStudies, PROJECT_COUNT, ProjectsMore, ProjectsTop, ProjectsTour, SITES, ViewToggle, type View } from "../desk/Projects";
 
@@ -575,7 +575,15 @@ function DeskScene({ day, onLamp, view, onView }: { day: boolean; onLamp: () => 
   // 0 on the first project, 1 on the last: it starts once the camera has arrived.
   const arrived = ZOOM_SVH * (ARRIVE + 0.03);
   const tp = useTransform(smooth, (p01) => (tour ? Math.min(1, Math.max(0, (p01 * total - arrived) / (total - arrived))) : 0));
-  const toggle = <ViewToggle view={view} onChange={onView} />;
+  // Switching between the tour and the grid changes how long the scene is, so the same scroll position would mean a
+  // different moment of it. Before the switch, the camera's spring is put where it will be at the start of the
+  // projects in the new length; the page is then moved there before it is drawn again (in DeskPage). Nothing swings.
+  const change = (v: View) => {
+    const next = ZOOM_SVH + (v === "tour" && !reduce ? (PROJECT_COUNT - 1) * SLIDE_SVH : 0);
+    smooth.jump((ZOOM_SVH * (ARRIVE + 0.04)) / next);
+    onView(v);
+  };
+  const toggle = <ViewToggle view={view} onChange={change} />;
 
   const side = (i: number) => SITES.slice(i * 3, i * 3 + 3);
   const preview = (
@@ -873,16 +881,23 @@ export default function DeskPage() {
     }
   });
   const view: View = chosen ?? (wide ? "tour" : "grid");
+  const switched = useRef(false);
   const [onView] = useState(() => (v: View) => {
+    switched.current = true;
     setChosen(v);
     try {
       localStorage.setItem(VIEW_KEY, v);
     } catch {
       /* private mode: the choice just isn't remembered */
     }
-    // The page changes length: stay at the start of the projects.
-    requestAnimationFrame(() => document.getElementById("projects")?.scrollIntoView({ behavior: "instant", block: "start" }));
   });
+  // The page has changed length: be at the start of the projects before the new page is drawn, so it never shows
+  // from the wrong place.
+  useLayoutEffect(() => {
+    if (!switched.current) return;
+    switched.current = false;
+    jumpToId("projects");
+  }, [view]);
   // The page behind everything (it shows when the scroll bounces at either end) follows the theme.
   useEffect(() => {
     const ground = day ? "#e9e1d2" : "";
