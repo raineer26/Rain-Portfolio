@@ -58,7 +58,7 @@ export function Sticker({ name, alt, className = "", eager = false }: { name: st
       loading={eager ? "eager" : "lazy"}
       decoding="async"
       draggable={false}
-      className={`block h-auto [filter:drop-shadow(0_3px_0_rgb(0_0_0/0.22))_drop-shadow(0_12px_18px_rgb(0_0_0/0.28))] ${className}`}
+      className={`block h-auto [filter:drop-shadow(0_3px_0_rgb(0_0_0/0.25))] ${className}`}
     />
   );
 }
