@@ -127,19 +127,32 @@ export type Credit = { role: string; name: Text; github?: Text };
 
 export type WebProject = {
   name: string;
+  type: "Website" | "System";
   kind: string;
+  /** The live site (websites only). */
   url: string;
   screenshot: string;
   /** Tall full-page capture that scrolls inside the monitor. */
   full?: string;
+  /** One short line for the grid card. */
+  summary: Text;
   contribution: Text;
+  /** More screens for the spotlight (systems). Every one uses made-up demo data. */
+  gallery?: { src: string; alt: string }[];
+  /** The system's ad and tutorial (YouTube or Instagram links). */
+  video?: Text;
+  tutorial?: Text;
+  /** Public source code. */
+  repo?: string;
   credits: Credit[];
 };
 
 export const webProjects: WebProject[] = [
   {
     name: "Dynamic Tree Multimedia Services",
+    type: "Website",
     kind: "Full redesign",
+    summary: draft("Redesigned end to end: a prototype, then the code, then a presentation to the company."),
     url: "https://dynamic-tree.alphapremiergroup.com/",
     screenshot: "/ojt/web-dynamic-tree.webp",
     full: "/ojt/web-dynamic-tree-full.webp",
@@ -150,7 +163,9 @@ export const webProjects: WebProject[] = [
   },
   {
     name: "Luxe Prime Realty",
+    type: "Website",
     kind: "Full redesign",
+    summary: draft("Redesigned and rebuilt to match the revised main site, then refined in November."),
     url: "https://luxe-prime.alphapremiergroup.com/",
     screenshot: "/ojt/web-luxe-prime.webp",
     full: "/ojt/web-luxe-prime-full.webp",
@@ -161,7 +176,9 @@ export const webProjects: WebProject[] = [
   },
   {
     name: "Alpha Premier Realty",
+    type: "Website",
     kind: "Redesign, co-designed",
+    summary: draft("Redesigned on the recommendations of the CEO and the IT Department head."),
     url: "https://realty.alphapremiergroup.com/",
     screenshot: "/ojt/web-alpha-premier-realty.webp",
     full: "/ojt/web-alpha-premier-realty-full.webp",
@@ -172,7 +189,9 @@ export const webProjects: WebProject[] = [
   },
   {
     name: "Swift Clear",
+    type: "Website",
     kind: "Polish and completion",
+    summary: draft("Made a hard-to-read light-mode site readable and lively, and finished its content."),
     url: "https://swiftclear.alphapremiergroup.com/",
     screenshot: "/ojt/web-swift-clear.webp",
     full: "/ojt/web-swift-clear-full.webp",
@@ -182,14 +201,65 @@ export const webProjects: WebProject[] = [
     credits: [{ role: "Started the redesign", name: "Narciso", github: tbd("Narciso's GitHub username") }],
   },
   {
-    name: "Attendance system",
-    kind: "Internal system",
+    name: "APG Onboard",
+    type: "System",
+    kind: "HR system, built from scratch",
     url: "",
-    screenshot: "",
+    screenshot: "/ojt/systems/onboard-interns.webp",
+    summary: draft("HR's intern records in one place: requirements, OJT hours and private phone links."),
     contribution: draft(
-      "Reviewed a teammate's revisions and suggested features, then took over the interface: batches of fixes, a second UI overhaul of the kiosk, admin and live attendance screens, and three releases. Shown here as a mock with sample data, since the real records are private.",
+      "Designed and built HR's intern onboarding system from scratch, replacing a Google Sheet and Drive folders. Each intern has one record: profile, the five requirements (scanned and physical copies tracked separately), OJT hours with pace and an estimated end date, the APG ID card and a full history. Interns send their details and scans from their phone through a private link or QR code, and a Needs attention strip shows who owes papers or is falling behind.",
     ),
+    gallery: [
+      { src: "/ojt/systems/onboard-interns.webp", alt: "APG Onboard: the Interns list with Needs attention" },
+      { src: "/ojt/systems/onboard-record.webp", alt: "APG Onboard: an intern's record with the ID card and five requirements" },
+      { src: "/ojt/systems/onboard-ojt.webp", alt: "APG Onboard: OJT hours, pace and the estimated end date" },
+      { src: "/ojt/systems/onboard-phone.webp", alt: "APG Onboard: the intern's private link on a phone" },
+    ],
+    video: tbd("APG Onboard ad: YouTube link"),
+    tutorial: tbd("APG Onboard tutorial: YouTube link"),
+    repo: "https://github.com/raineer26/apg-onboarding-system",
     credits: [],
+  },
+  {
+    name: "APG Certify",
+    type: "System",
+    kind: "HR system, built from scratch",
+    url: "",
+    screenshot: "/ojt/systems/certify-editor.webp",
+    summary: draft("Certificates from APG's own designs, filled in from each intern's record."),
+    contribution: draft(
+      "Designed and built the certificate maker that pairs with Onboard under one HR sign-in. I rebuilt five of APG's certificate designs from the company's Canva artwork; names, school, course, dates and hours fill in from the intern's record, and certificates are issued one at a time or as a whole batch, then filed back on the record.",
+    ),
+    gallery: [
+      { src: "/ojt/systems/certify-editor.webp", alt: "APG Certify: a Certificate of Completion in the editor" },
+      { src: "/ojt/systems/certify-home.webp", alt: "APG Certify: the certificate designs and the certificates made" },
+    ],
+    video: tbd("APG Certify ad: YouTube link"),
+    tutorial: tbd("APG Certify tutorial: YouTube link"),
+    repo: "https://github.com/raineer26/apg-onboarding-system",
+    credits: [],
+  },
+  {
+    name: "Alpha Premier Attendance",
+    type: "System",
+    kind: "UI/UX overhaul",
+    url: "",
+    screenshot: "/ojt/systems/attendance-scan.webp",
+    summary: draft("The front-desk RFID kiosk: a second UI overhaul and three releases."),
+    contribution: draft(
+      "Reviewed a teammate's revisions and suggested features, then took over the interface: batches of fixes, a second UI overhaul of the kiosk, admin and live attendance screens, and three releases.",
+    ),
+    gallery: [
+      { src: "/ojt/systems/attendance-scan.webp", alt: "Alpha Premier Attendance: a time-in recorded at the kiosk" },
+      { src: "/ojt/systems/attendance-kiosk.webp", alt: "Alpha Premier Attendance: the kiosk waiting for a card" },
+      { src: "/ojt/systems/attendance-live.webp", alt: "Alpha Premier Attendance: today's timing on the live viewer" },
+      { src: "/ojt/systems/attendance-admin.webp", alt: "Alpha Premier Attendance: managing attendance" },
+      { src: "/ojt/systems/attendance-payroll.webp", alt: "Alpha Premier Attendance: payroll" },
+    ],
+    video: tbd("Attendance ad: YouTube link"),
+    repo: "https://github.com/Deign86/alpha-premier-attendance",
+    credits: [{ role: "Original system", name: "Deign", github: "Deign86" }],
   },
 ];
 
