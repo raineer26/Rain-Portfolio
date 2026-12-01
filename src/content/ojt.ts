@@ -204,6 +204,7 @@ export type Ad = {
 };
 
 // The co-intern who edited the ads (named by the owner, Dec 1, 2026).
+// The ads play from the company's Instagram posts: copies on YouTube were blocked by music claims.
 const editedBy = (): Credit => ({ role: "Edited by", name: "Lorraine Isabel B. Cabigon" });
 
 export const ads: Ad[] = [
@@ -213,8 +214,7 @@ export const ads: Ad[] = [
     logline: tbd("One line about the ad", "One trust fall, and an office team that always catches you."),
     runtime: tbd("Length", "0:45"),
     cast: tbd("Co-actors (with their consent)", "With the APG team"),
-    // The company's Instagram post: its upload carries the licensed music (the YouTube copy was blocked by a music claim).
-    video: "https://www.instagram.com/reel/Dfl0aSOzEFM/",
+        video: "https://www.instagram.com/reel/Dfl0aSOzEFM/",
     credits: [editedBy()],
   },
   {
@@ -223,7 +223,7 @@ export const ads: Ad[] = [
     logline: tbd("One line about the ad", "A business address and a front desk, without the rent."),
     runtime: tbd("Length", "1:00"),
     cast: tbd("Co-actors (with their consent)", "With Ma'am Tel"),
-    video: "https://youtube.com/shorts/SN8wAkr0wuQ",
+    video: "https://www.instagram.com/reel/DeIyjDyTEyV/",
     credits: [editedBy()],
   },
   {
@@ -241,7 +241,7 @@ export const ads: Ad[] = [
     logline: tbd("One line about the ad", "Twenty seconds, one message: your business, professionally addressed."),
     runtime: tbd("Length", "0:20"),
     cast: tbd("Co-actors (with their consent)", "Solo"),
-    video: tbd("Short reel ad: video link"),
+    video: "https://www.instagram.com/reel/DfrGUfjBiM2/",
     credits: [editedBy()],
   },
 ];
