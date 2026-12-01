@@ -143,7 +143,7 @@ export default function About() {
   // Only what's been confirmed: placeholder entries in the shared profile are left out.
   const jobs = experience.filter((e) => !isTbd(e.title));
   return (
-    <section id="about" className="relative scroll-mt-16 overflow-hidden bg-hall py-20 md:py-28">
+    <section id="about" className="relative scroll-mt-16 overflow-hidden bg-hall py-14 md:py-28">
       {/* A faint grid, as before (plain lines: a mask over a section this size is slow to draw on phones). */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--color-hair)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-hair)_1px,transparent_1px)] opacity-50 [background-size:60px_60px]" />
       <div className="wrap relative">
@@ -152,13 +152,13 @@ export default function About() {
             <h2>
               <Sticker name="about_me" alt="About me" className="-ml-1 w-44 -rotate-1 sm:w-52" />
             </h2>
-            <p className="mt-5 font-display text-[clamp(2.5rem,6.4vw,5rem)] font-black uppercase leading-[0.9] tracking-tight text-cream">
+            <p className="mt-4 font-display text-[clamp(2.1rem,6.4vw,5rem)] font-black uppercase leading-[0.9] tracking-tight text-cream">
               IT student,
               <br />
               <span className="text-lilac-hi">creative designer</span>
             </p>
             <Reveal>
-              <p className="mt-7 leading-relaxed text-cream/85">
+              <p className="mt-5 leading-relaxed text-cream/85 max-md:text-[0.95rem] md:mt-7">
                 I'm an <Mark>IT student</Mark> drawn to the <Mark>creative side</Mark> of technology. I love exploring digital illustration, user interface design, and character concept art. For me, the most exciting part of any project is figuring out the visuals, the mood, and the storytelling elements that <Mark>make an experience feel alive</Mark>.
               </p>
               <p className="mt-4 border-l-2 border-lilac/50 pl-4 text-[0.95rem] leading-relaxed text-muted">
@@ -194,8 +194,10 @@ export default function About() {
           </div>
         </div>
 
-        <div className="mt-14 grid items-start gap-10 md:mt-20 md:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] md:gap-14">
-          <div>
+        {/* Wide: the index card and the keys on the left, the photo on the right. Phone: the card across the top, then
+            the keys and a smaller photo side by side, the photo tipped over the card's corner. */}
+        <div className="mt-12 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-6 [grid-template-areas:'card_card''keys_photo'] md:mt-20 md:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] md:items-start md:gap-x-14 md:gap-y-8 md:[grid-template-areas:'card_photo''keys_photo']">
+          <div className="[grid-area:card]">
             {jobs.map((job) => (
               <Reveal
                 key={str(job.title)}
@@ -212,7 +214,8 @@ export default function About() {
                 </a>
               </Reveal>
             ))}
-            <div className="mt-8 flex flex-wrap gap-3">
+          </div>
+          <div className="flex flex-col items-start gap-3 [grid-area:keys] md:flex-row md:flex-wrap">
               <a href={profile.resume.href} target="_blank" rel="noreferrer" className={`${CAP} ${CAP_LILAC} px-4`}>
                 <Eye className="size-4" aria-hidden="true" /> View my résumé
                 <span className="sr-only"> (opens in a new tab)</span>
@@ -220,14 +223,13 @@ export default function About() {
               <a href={profile.resume.href} download className={`${CAP} ${CAP_PAPER} px-4`}>
                 <Download className="size-4" aria-hidden="true" /> Download (PDF)
               </a>
-            </div>
           </div>
           {/* A print taped to the page. */}
-          <Reveal className="relative mx-auto w-[min(17rem,72%)]">
-            <div className="relative rotate-3 bg-[#f4f0e6] p-3 pb-12 shadow-[0_24px_50px_rgb(0_0_0/0.4)]">
+          <Reveal className="relative w-36 [grid-area:photo] max-md:-mt-10 sm:w-48 md:mx-auto md:w-[min(17rem,72%)]">
+            <div className="relative rotate-3 bg-[#f4f0e6] p-2 pb-9 shadow-[0_24px_50px_rgb(0_0_0/0.4)] md:p-3 md:pb-12">
               <Tape className="-top-2.5 left-1/2 -translate-x-1/2 -rotate-2" />
               <Picture src={profile.photo} alt="Raineer Rosado" sizes="(min-width: 768px) 17rem, 60vw" className="block aspect-[4/5] w-full object-cover object-top" />
-              <p className="absolute inset-x-0 bottom-2.5 text-center font-hand text-[1.4rem] font-bold text-[#2a2830]">hi, I'm Rain</p>
+              <p className="absolute inset-x-0 bottom-1.5 text-center font-hand text-[1.1rem] font-bold text-[#2a2830] md:bottom-2.5 md:text-[1.4rem]">hi, I'm Rain</p>
             </div>
           </Reveal>
         </div>
