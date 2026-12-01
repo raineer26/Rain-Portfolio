@@ -63,9 +63,13 @@ export function Sticker({ name, alt, className = "", eager = false }: { name: st
   );
 }
 
-/** A word run over with a highlighter: a solid stroke under it, so the letters stay easy to read. */
+/** A word run over with a highlighter: a soft blue stroke across its lower half, light enough to read through. */
 export function Mark({ children }: { children: ReactNode }) {
-  return <span className="bg-[linear-gradient(transparent_66%,var(--color-lilac)_66%_97%,transparent_97%)] px-0.5 font-semibold text-cream">{children}</span>;
+  return (
+    <span className="bg-[linear-gradient(transparent_52%,color-mix(in_oklab,var(--color-lilac)_38%,transparent)_52%_96%,transparent_96%)] px-0.5 font-semibold text-cream">
+      {children}
+    </span>
+  );
 }
 
 /** A small paper tag stuck to the thing it names. */
