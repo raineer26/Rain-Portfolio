@@ -39,7 +39,9 @@ function Typed({ text }: { text: string }) {
   }, [seen, reduce, text]);
   const shown = reduce ? text.length : n;
   return (
-    <p ref={ref} className="text-[0.95rem] leading-relaxed text-cream" aria-label={text}>
+    <p ref={ref} className="text-[0.95rem] leading-relaxed text-cream">
+      {/* Read out whole; the typing is for the eyes. */}
+      <span className="sr-only">{text}</span>
       <span aria-hidden="true">{text.slice(0, shown)}</span>
       {/* The rest holds the bubble's size, so it doesn't grow as the words arrive. */}
       <span aria-hidden="true" className="invisible">{text.slice(shown)}</span>
