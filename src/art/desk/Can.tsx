@@ -129,11 +129,12 @@ export default function Friize() {
     <section id="friize" className="scroll-mt-16 overflow-hidden bg-[color:var(--desk)] bg-[repeating-linear-gradient(91deg,var(--grain)_0_2px,transparent_2px_11px)] py-20 md:py-24">
       <div className="wrap grid items-center gap-12 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-16">
         <div className="relative py-6">
-          {/* The flavour's colour, glowing behind the can. Only its opacity-free colour changes, on a small blurred disc. */}
+          {/* The flavour's colour, glowing behind the can: a soft gradient (no blur filter), faded in when it changes. */}
           <span
+            key={flavour.id}
             aria-hidden="true"
-            className="absolute left-1/2 top-1/2 size-[min(70vw,24rem)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-35 blur-3xl transition-colors duration-700"
-            style={{ backgroundColor: flavour.glow } as CSSProperties}
+            className="absolute left-1/2 top-1/2 size-[min(92vw,32rem)] -translate-x-1/2 -translate-y-1/2 animate-[fade-in_0.7s_ease-out] rounded-full opacity-45"
+            style={{ background: `radial-gradient(circle, ${flavour.glow} 0%, transparent 62%)` } as CSSProperties}
           />
           <Can flavour={at} />
           <p className="mt-7 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-dim">Drag the can to turn it</p>

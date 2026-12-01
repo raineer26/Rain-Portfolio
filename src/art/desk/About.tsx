@@ -144,8 +144,8 @@ export default function About() {
   const jobs = experience.filter((e) => !isTbd(e.title));
   return (
     <section id="about" className="relative scroll-mt-16 overflow-hidden bg-hall py-20 md:py-28">
-      {/* A faint grid, as before. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--color-hair)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-hair)_1px,transparent_1px)] opacity-60 [background-size:60px_60px] [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]" />
+      {/* A faint grid, as before (plain lines: a mask over a section this size is slow to draw on phones). */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--color-hair)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-hair)_1px,transparent_1px)] opacity-50 [background-size:60px_60px]" />
       <div className="wrap relative">
         <div className="grid gap-10 md:grid-cols-2 md:gap-14">
           <div>
