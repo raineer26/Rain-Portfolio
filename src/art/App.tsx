@@ -10,6 +10,8 @@ import { startSmoothScroll } from "./lib/motion";
 
 const Collection = lazy(() => import("./pages/Collection"));
 const Closed = lazy(() => import("./pages/Closed"));
+// A design mockup of the next direction (a desk at night). Not linked from the site.
+const Desk = lazy(() => import("./pages/Desk"));
 
 /** New page: start at the top, unless the address names a room. */
 function ScrollReset() {
@@ -21,6 +23,11 @@ function ScrollReset() {
     } else window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname, hash]);
   return null;
+}
+
+/** The museum's top bar, everywhere except the desk mockup (it has its own). */
+function SiteNav() {
+  return useLocation().pathname === "/desk" ? null : <Nav />;
 }
 
 export default function App() {
@@ -36,12 +43,13 @@ export default function App() {
             Skip to content
           </a>
           <ScrollReset />
-          <Nav />
+          <SiteNav />
           <main id="main">
             <Suspense fallback={<div className="min-h-svh" />}>
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/collection" element={<Collection />} />
+                <Route path="/desk" element={<Desk />} />
                 <Route path="/works" element={<Navigate to="/collection" replace />} />
                 <Route path="*" element={<Closed />} />
               </Routes>
