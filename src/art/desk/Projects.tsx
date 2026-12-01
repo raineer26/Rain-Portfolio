@@ -1,7 +1,8 @@
 // Inside the laptop: the Projects page. Systems first, then websites; every card opens its case study
 // (screens or the whole page, what I did, the stack, and links to the live site, the code and the videos).
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from "lucide-react";
+import { motion, useMotionValueEvent, useTransform, type MotionValue } from "framer-motion";
+import { ArrowUpRight, ChevronLeft, ChevronRight, GalleryHorizontal, LayoutGrid, Maximize2, Play, X } from "lucide-react";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { webProjects } from "@/content/ojt";
 import { str } from "@/content/tbd";
@@ -75,6 +76,8 @@ const mine: Project[] = screens.map((s) => ({
 export const SYSTEMS = fromOjt.filter((p) => p.group === "System");
 export const SITES = [...fromOjt.filter((p) => p.group === "Website"), ...mine];
 const ALL = [...SYSTEMS, ...SITES];
+/** How many projects there are (the tour gives each one a screen). */
+export const PROJECT_COUNT = ALL.length;
 
 const Case = createContext<(id: string) => void>(() => {});
 
@@ -108,7 +111,7 @@ function Card({ p, lazy = true, inert = false }: { p: Project; lazy?: boolean; i
  * The first screen of the Projects page: what the camera arrives on. As a `ghost` it keeps the same layout but shows
  * only its cards: on a portrait screen, ghosts stand to either side of the real one to fill the laptop's screen.
  */
-export function ProjectsTop({ items = SYSTEMS, ghost = false }: { items?: Project[]; ghost?: boolean }) {
+export function ProjectsTop({ items = SYSTEMS, ghost = false, toggle }: { items?: Project[]; ghost?: boolean; toggle?: ReactNode }) {
   return (
     <div className="flex h-full flex-col bg-hall pt-16" aria-hidden={ghost || undefined}>
       <div className="flex h-9 shrink-0 items-center gap-2 border-y border-hair px-4">
@@ -123,9 +126,12 @@ export function ProjectsTop({ items = SYSTEMS, ghost = false }: { items?: Projec
       </div>
       <div className="wrap flex min-h-0 flex-1 flex-col justify-center py-5">
         <div className={ghost ? "invisible" : ""}>
-          <h2>
-            <Sticker name="featured_projects" alt="Featured Projects" eager className="-ml-2 w-[min(34rem,78%)] -rotate-1" />
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <h2 className="w-full min-w-0 sm:w-auto sm:flex-1">
+              <Sticker name="featured_projects" alt="Featured Projects" eager className="-ml-2 w-[min(34rem,88%)] -rotate-1 sm:w-[min(34rem,100%)]" />
+            </h2>
+            {toggle}
+          </div>
           <p className="mt-4 max-w-xl text-muted max-md:text-[0.95rem]">
             I'm an IT student. These are the systems I built and the websites I designed and coded, most of them in use at a real company.
           </p>
@@ -358,5 +364,149 @@ export function CaseStudies({ children }: { children: ReactNode }) {
         </Dialog.Portal>
       </Dialog.Root>
     </Case.Provider>
+  );
+}
+
+// ---------- Two ways to look through the projects ----------
+
+export type View = "tour" | "grid";
+
+/** Tour (one project per screen, sliding sideways as you scroll) or Grid (all of them at once). */
+export function ViewToggle({ view, onChange }: { view: View; onChange: (v: View) => void }) {
+  const key = (v: View, label: string, Icon: typeof LayoutGrid) => (
+    <button type="button" aria-pressed={view === v} onClick={() => onChange(v)} className={`${CAP} ${view === v ? CAP_LILAC : CAP_PAPER} px-3.5`}>
+      <Icon className="size-4" aria-hidden="true" /> {label}
+    </button>
+  );
+  return (
+    <div role="group" aria-label="How to show the projects" className="flex shrink-0 gap-2">
+      {key("tour", "Tour", GalleryHorizontal)}
+      {key("grid", "Grid", LayoutGrid)}
+    </div>
+  );
+}
+
+/** A project's screen in a browser window. A website's whole page rolls past while its slide is in the middle. */
+function Shot({ p, lp }: { p: Project; lp: MotionValue<number> }) {
+  // How tall the full-page capture is relative to its width; set once the image loads.
+  const [ratio, setRatio] = useState(2.6);
+  const y = useTransform(lp, [0.5, 1], ["0%", `-${Math.max(0, (1 - 0.625 / ratio) * 100)}%`]);
+  return (
+    <div className="rounded-xl border border-hair bg-[#111014] p-1.5 shadow-[0_30px_60px_rgb(0_0_0/0.45)]">
+      <div className="flex h-5 items-center gap-1.5 px-1.5">
+        <span className="size-2 rounded-full bg-white/20" />
+        <span className="size-2 rounded-full bg-white/20" />
+        <span className="size-2 rounded-full bg-white/20" />
+      </div>
+      <div className="relative aspect-[16/10] overflow-hidden rounded-md bg-wall">
+        {p.full ? (
+          <motion.img
+            src={p.full}
+            alt=""
+            loading="lazy"
+            onLoad={(e) => setRatio(e.currentTarget.naturalHeight / e.currentTarget.naturalWidth)}
+            style={{ y }}
+            className="absolute inset-x-0 top-0 h-auto w-full"
+          />
+        ) : (
+          <img src={p.shot} alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-top" />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** One project, filling the screen: its window on one side, what it is and what I did on the other. */
+function Slide({ p, i, tp, width, inert = false }: { p: Project; i: number; tp: MotionValue<number>; width: number; inert?: boolean }) {
+  const open = useContext(Case);
+  const n = ALL.length;
+  const lp = useTransform(tp, [(i - 0.3) / (n - 1), (i + 0.3) / (n - 1)], [0, 1]);
+  return (
+    <li className="h-full shrink-0" style={{ width }} aria-hidden={inert || undefined}>
+      <div className="wrap grid h-full content-center items-center gap-5 pb-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:gap-12">
+        <Shot p={p} lp={lp} />
+        <div className="min-w-0">
+          <p className="font-mono text-[11px] tabular-nums text-dim">
+            {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")} · {p.group}
+          </p>
+          <Kicker className="mt-2">{p.kind}</Kicker>
+          <h3 className="display mt-2 text-[clamp(1.7rem,3.3vw,3rem)]">{p.name}</h3>
+          <p className="mt-3 line-clamp-4 text-muted max-md:line-clamp-3 max-md:text-[0.95rem]">{p.about}</p>
+          {p.tech.length > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-1.5">
+              {p.tech.map((t) => (
+                <li key={t} className="rounded-md border border-hair px-2 py-0.5 font-mono text-[11px] text-cream">
+                  {t}
+                </li>
+              ))}
+            </ul>
+          )}
+          {!inert && (
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <button type="button" onClick={() => open(p.id)} className={`${CAP} ${CAP_LILAC} px-4`}>
+                <Maximize2 className="size-4" aria-hidden="true" /> Case study
+              </button>
+              {p.url && (
+                <a href={p.url} target="_blank" rel="noopener noreferrer" className={`${CAP} ${CAP_PAPER} px-4`}>
+                  Live site <ArrowUpRight className="size-4" aria-hidden="true" />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/**
+ * The tour: what the camera arrives on when it is chosen. Every project gets the whole screen in turn, and the row
+ * slides sideways as the page scrolls (`tp` runs from 0 on the first project to 1 on the last).
+ */
+export function ProjectsTour({ tp, width, toggle }: { tp: MotionValue<number>; width: number; toggle: ReactNode }) {
+  const n = ALL.length;
+  // The row doesn't glide evenly: it rests on each project for most of that project's scroll, then moves on to the
+  // next, so every one gets a clear look (and a website's page has time to roll past).
+  const rest = (v: number) => {
+    const u = v * (n - 1);
+    const i = Math.floor(u);
+    const t = Math.min(1, Math.max(0, (u - i - 0.3) / 0.4));
+    return i + t * t * (3 - 2 * t);
+  };
+  const x = useTransform(tp, (v) => -rest(v) * width);
+  const [at, setAt] = useState(0);
+  useMotionValueEvent(tp, "change", (v) => {
+    const k = Math.round(rest(v));
+    if (k !== at) setAt(k);
+  });
+  return (
+    <div className="flex h-full flex-col bg-hall pt-16">
+      <div className="wrap flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-1">
+        <h2 className="min-w-0">
+          <Sticker name="featured_projects" alt="Featured Projects" eager className="-ml-1 w-44 -rotate-1 sm:w-60" />
+        </h2>
+        {toggle}
+      </div>
+      <motion.ul style={{ x }} className="relative flex min-h-0 flex-1 [will-change:transform]">
+        {/* Before the first project: the last two, as pictures. They fill the laptop's screen on an upright phone. */}
+        <li aria-hidden="true" className="absolute right-full top-0 h-full">
+          <ul className="flex h-full">
+            {ALL.slice(-2).map((p, k) => (
+              <Slide key={p.id} p={p} i={n - 2 + k} tp={tp} width={width} inert />
+            ))}
+          </ul>
+        </li>
+        {ALL.map((p, i) => (
+          <Slide key={p.id} p={p} i={i} tp={tp} width={width} />
+        ))}
+      </motion.ul>
+      {/* Where we are in the row. */}
+      <ol className="wrap flex shrink-0 gap-1.5 pb-5" aria-label={`Project ${at + 1} of ${n}`}>
+        {ALL.map((p, i) => (
+          <li key={p.id} className={`h-1 flex-1 rounded-full transition-colors duration-200 ${i === at ? "bg-lilac" : i < at ? "bg-lilac/40" : "bg-cream/15"}`} />
+        ))}
+      </ol>
+    </div>
   );
 }
