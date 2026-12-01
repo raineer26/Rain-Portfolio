@@ -219,7 +219,7 @@ export const ads: Ad[] = [
     runtime: "1:03",
     cast: tbd("Co-actors (with their consent)", "With the APG team"),
     video: "https://www.instagram.com/reel/Dfl0aSOzEFM/",
-    // Stills taken from the edited videos (the moment of the trust fall; both actors at the APG sign; the duo pose).
+    // Stills taken from the edited videos (the moment of the trust fall; "Is it legal? Yes!"; the duo pose).
     thumb: "/ojt/ads/trust-fall.webp",
     thumbAt: "50% 100%",
     credits: [editedBy()],
