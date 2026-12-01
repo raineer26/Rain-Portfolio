@@ -15,6 +15,10 @@ const SPREADS: Spread[] = [
   { label: "3D & comics", rooms: ["sculpture", "story"] },
 ];
 // The game art, the Friize cans and the storyboard have sections of their own, so they are left out here.
+// Pieces with no background of their own lie straight on the page: no frame, no mount. Two would vanish that way, so
+// they get a plain tile: my own mark is black line (lost on the night page), Xandata's lettering is white (lost by day).
+const BARE = new Set(["mathpulse-logo", "gora-logo", "friize-logo", "castle", "ministop", "room"]);
+const TILE: Record<string, string> = { "aor-logo": "#f4f0e6", "xandata-logo": "#17141d" };
 const elsewhere = (id: string) => id.startsWith("friize-") || id.startsWith("storyboard-") || id === "gora-banner";
 
 export default function Scrapbook() {
@@ -24,6 +28,8 @@ export default function Scrapbook() {
   const spread = SPREADS[tab]!;
   const list = works.filter((w) => spread.rooms.includes(w.room) && !elsewhere(w.id));
   const piece = list[at] ?? list[0]!;
+  const bare = BARE.has(piece.id);
+  const tile = TILE[piece.id];
   const step = (d: number) => setAt((i) => (i + d + list.length) % list.length);
   return (
     <section id="scrapbook" className="scroll-mt-16 bg-[color:var(--desk)] bg-[repeating-linear-gradient(91deg,var(--grain)_0_2px,transparent_2px_11px)] py-14 md:py-20">
@@ -64,12 +70,25 @@ export default function Scrapbook() {
               key={piece.id}
               type="button"
               onClick={() => open(list, list.indexOf(piece))}
-              className="group relative block max-w-full -rotate-1 animate-[fade-in_0.3s_ease-out] bg-[#f4f0e6] p-2 shadow-[0_18px_40px_rgb(0_0_0/0.35)] transition-transform duration-300 hover:rotate-0 sm:p-2.5"
+              style={tile ? { backgroundColor: tile } : undefined}
+              className={`group relative block max-w-full animate-[fade-in_0.3s_ease-out] transition-transform duration-300 ${
+                bare
+                  ? "hover:scale-[1.02]"
+                  : tile
+                    ? "rounded-2xl p-5 shadow-[0_18px_40px_rgb(0_0_0/0.35)] ring-1 ring-white/10 hover:scale-[1.02] sm:p-8"
+                    : "-rotate-1 bg-[#f4f0e6] p-2 shadow-[0_18px_40px_rgb(0_0_0/0.35)] hover:rotate-0 sm:p-2.5"
+              }`}
               aria-label={`${piece.title}: open it full size`}
             >
-              <Tape className="-top-2.5 left-1/2 -translate-x-1/2 rotate-2" />
-              {/* Never taller than the screen allows, whatever the piece's shape. The grey mount shows both black and white logos. */}
-              <Picture src={piece.src} alt="" eager sizes="(min-width: 768px) 46vw, 88vw" className="block h-auto max-h-[34svh] w-auto max-w-full bg-[#9a96a3] object-contain md:max-h-[min(56svh,30rem)]" />
+              {!bare && !tile && <Tape className="-top-2.5 left-1/2 -translate-x-1/2 rotate-2" />}
+              {/* Never taller than the screen allows, whatever the piece's shape. */}
+              <Picture
+                src={piece.src}
+                alt=""
+                eager
+                sizes="(min-width: 768px) 46vw, 88vw"
+                className={`block h-auto max-h-[34svh] w-auto max-w-full object-contain md:max-h-[min(56svh,30rem)] ${bare ? "drop-shadow-[0_14px_14px_rgb(0_0_0/0.35)]" : tile ? "" : "bg-[#e6dfd0]"}`}
+              />
               <span className="absolute bottom-3 right-3 grid size-8 place-items-center rounded-full bg-black/60 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
                 <Maximize2 className="size-4" aria-hidden="true" />
               </span>
@@ -93,9 +112,12 @@ export default function Scrapbook() {
                     onClick={() => setAt(i)}
                     aria-pressed={i === at}
                     aria-label={w.title}
-                    className={`block size-16 overflow-hidden bg-[#f4f0e6] p-1 shadow-[0_6px_14px_rgb(0_0_0/0.3)] transition-[translate,outline-color] duration-200 hover:-translate-y-0.5 md:size-auto md:w-full ${i === at ? "outline outline-2 outline-offset-2 outline-lilac" : "outline outline-2 outline-offset-2 outline-transparent"}`}
+                    style={TILE[w.id] ? { backgroundColor: TILE[w.id] } : undefined}
+                    className={`block size-16 overflow-hidden transition-[translate,outline-color] duration-200 hover:-translate-y-0.5 md:size-auto md:w-full ${
+                      BARE.has(w.id) ? "" : TILE[w.id] ? "rounded-lg p-1.5 ring-1 ring-white/10" : "bg-[#f4f0e6] p-1 shadow-[0_6px_14px_rgb(0_0_0/0.3)]"
+                    } ${i === at ? "outline outline-2 outline-offset-2 outline-lilac" : "outline outline-2 outline-offset-2 outline-transparent"}`}
                   >
-                    <Picture src={w.src} alt="" sizes="96px" className="block aspect-square w-full bg-[#9a96a3] object-cover" />
+                    <Picture src={w.src} alt="" sizes="96px" className={`block aspect-square w-full ${BARE.has(w.id) || TILE[w.id] ? "object-contain" : "bg-[#e6dfd0] object-cover"}`} />
                   </button>
                 </li>
               ))}
