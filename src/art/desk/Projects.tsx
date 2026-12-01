@@ -373,15 +373,21 @@ export type View = "tour" | "grid";
 
 /** Tour (one project per screen, sliding sideways as you scroll) or Grid (all of them at once). */
 export function ViewToggle({ view, onChange }: { view: View; onChange: (v: View) => void }) {
-  const key = (v: View, label: string, Icon: typeof LayoutGrid) => (
-    <button type="button" aria-pressed={view === v} onClick={() => onChange(v)} className={`${CAP} ${view === v ? CAP_LILAC : CAP_PAPER} px-3.5`}>
+  // A flat pill, not keycaps: it changes the view, it doesn't take you anywhere, so it shouldn't read as navigation.
+  const side = (v: View, label: string, Icon: typeof LayoutGrid) => (
+    <button
+      type="button"
+      aria-pressed={view === v}
+      onClick={() => onChange(v)}
+      className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors duration-200 ${view === v ? "bg-lilac text-night" : "text-muted hover:text-cream"}`}
+    >
       <Icon className="size-4" aria-hidden="true" /> <span className="max-[420px]:sr-only">{label}</span>
     </button>
   );
   return (
-    <div role="group" aria-label="How to show the projects" className="flex shrink-0 gap-2">
-      {key("tour", "Tour", GalleryHorizontal)}
-      {key("grid", "Grid", LayoutGrid)}
+    <div role="group" aria-label="How to show the projects" className="inline-flex shrink-0 gap-1 rounded-full border border-hair bg-night/60 p-1">
+      {side("tour", "Tour", GalleryHorizontal)}
+      {side("grid", "Grid", LayoutGrid)}
     </div>
   );
 }
@@ -484,10 +490,11 @@ export function ProjectsTour({ tp, width, toggle }: { tp: MotionValue<number>; w
     if (k !== at) setAt(k);
   });
   return (
-    <div className="flex h-full flex-col bg-hall pt-16">
+    <div className="flex h-full flex-col bg-hall pt-16 md:pt-24">
+      {/* The title row sits clear of the keys above it. */}
       <div className="wrap flex shrink-0 items-center justify-between gap-3 pb-2">
         <h2 className="min-w-0 shrink">
-          <Sticker name="featured_projects" alt="Featured Projects" eager className="-ml-1 w-36 -rotate-1 sm:w-60" />
+          <Sticker name="featured_projects" alt="Featured Projects" eager className="-ml-1 w-36 -rotate-1 sm:w-60 md:w-[21rem]" />
         </h2>
         {toggle}
       </div>
