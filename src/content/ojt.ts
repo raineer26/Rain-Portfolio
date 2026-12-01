@@ -203,8 +203,8 @@ export type Ad = {
   credits: Credit[];
 };
 
-// No sample name: a made-up editor would read as a real person. The credit stays hidden until a real name is filled in.
-const editedBy = (): Credit => ({ role: "Edited by", name: tbd("Who edited this ad (first name), or remove the credit") });
+// The co-intern who edited the ads (named by the owner, Dec 1, 2026).
+const editedBy = (): Credit => ({ role: "Edited by", name: "Lorraine Isabel B. Cabigon" });
 
 export const ads: Ad[] = [
   {
