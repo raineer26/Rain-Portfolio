@@ -1,0 +1,179 @@
+// Friize: the soda brand. The four labels I designed, each wrapped round a can that turns. Pick a flavour and the
+// can spins into it; drag it to turn it yourself.
+// The can is CSS 3D: the flat label cut into upright strips set in a ring (no WebGL to download). Only one
+// transform changes while it turns.
+import { animate, motion, useInView, useMotionValue, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { byId, type Work } from "../catalog";
+import { Picture } from "../components/Art";
+import { useLightbox } from "../components/Lightbox";
+import { CAP, CAP_PAPER, Kicker } from "./kit";
+
+const FLAVOURS = [
+  { id: "grape", name: "Galactic Grape", line: "A cosmic burst of bold, juicy grape.", glow: "#7a5cff", work: "friize-grape" },
+  { id: "lemon", name: "Lunar Lemonade", line: "A moonlit sip of zesty freshness.", glow: "#f2d230", work: "friize-lemon" },
+  { id: "lime", name: "Cosmic Lime", line: "Zesty lime with a meteoric fizz.", glow: "#8fd13a", work: "friize-lime" },
+  { id: "orange", name: "Solar Orange", line: "Ignite your thirst with a solar burst.", glow: "#ff8a2a", work: "friize-orange" },
+] as const;
+
+/** How many strips make the can's wall. More is rounder; 28 is round enough at this size. */
+const N = 28;
+/** The label is 1600 x 835: once wrapped, the can is this many times taller than it is wide. */
+const TALL = (835 / 1600) * Math.PI;
+
+function Cylinder({ label }: { label: string }) {
+  // Each strip is a slice of the label, turned to its place on the ring and pushed out by the radius.
+  const strip = `calc(var(--d) * ${(Math.tan(Math.PI / N) * 1.03).toFixed(4)})`;
+  return (
+    <>
+      {Array.from({ length: N }, (_, i) => (
+        <span
+          key={i}
+          className="absolute left-1/2 top-0 h-full [backface-visibility:hidden]"
+          style={{
+            width: strip,
+            marginLeft: `calc(${strip} / -2)`,
+            backgroundImage: `url(${label})`,
+            backgroundSize: `${N * 100}% 100%`,
+            backgroundPosition: `${(i / (N - 1)) * 100}% 0`,
+            transform: `rotateY(${(i * 360) / N}deg) translateZ(calc(var(--d) / 2))`,
+          }}
+        />
+      ))}
+    </>
+  );
+}
+
+function Can({ flavour, onTurned }: { flavour: number; onTurned?: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useInView(ref, { margin: "100px" });
+  const reduce = useReducedMotion();
+  // Start with the logo towards us (it sits a little left of the middle of the label).
+  const spin = useMotionValue(-150);
+  const [shown, setShown] = useState(flavour);
+  const idle = useRef<{ stop: () => void } | null>(null);
+  const drag = useRef<{ x: number; at: number } | null>(null);
+
+  // It turns slowly by itself while it's on screen (and never with reduced motion).
+  const drift = () => {
+    idle.current?.stop();
+    if (!reduce && seen) idle.current = animate(spin, spin.get() + 360, { duration: 16, ease: "linear", repeat: Infinity });
+  };
+  useEffect(() => {
+    drift();
+    return () => idle.current?.stop();
+  }, [seen, reduce]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A new flavour: one quick turn, and the label changes while the back of the can faces us.
+  useEffect(() => {
+    if (flavour === shown) return;
+    if (reduce) {
+      setShown(flavour);
+      return;
+    }
+    idle.current?.stop();
+    const from = spin.get();
+    const swap = window.setTimeout(() => setShown(flavour), 260);
+    const turn = animate(spin, from + 360, { duration: 0.9, ease: [0.3, 0.1, 0.2, 1], onComplete: () => { onTurned?.(); drift(); } });
+    return () => {
+      window.clearTimeout(swap);
+      turn.stop();
+    };
+  }, [flavour]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <div
+      ref={ref}
+      className="relative mx-auto cursor-grab touch-pan-y select-none active:cursor-grabbing [perspective:1100px] [--d:clamp(9rem,24vw,13.5rem)]"
+      style={{ width: "var(--d)", height: `calc(var(--d) * ${TALL.toFixed(3)})` }}
+      onPointerDown={(e) => {
+        idle.current?.stop();
+        drag.current = { x: e.clientX, at: spin.get() };
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={(e) => drag.current && spin.set(drag.current.at + (e.clientX - drag.current.x) * 0.9)}
+      onPointerUp={() => {
+        drag.current = null;
+        drift();
+      }}
+      onPointerCancel={() => {
+        drag.current = null;
+        drift();
+      }}
+      role="img"
+      aria-label={`A can of Friize ${FLAVOURS[shown]!.name}, turning. Drag to turn it.`}
+    >
+      {/* Seen from a little above, so the lid shows. */}
+      <div className="absolute inset-0 [transform-style:preserve-3d] [transform:rotateX(-13deg)]">
+        <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={{ rotateY: spin }}>
+          <Cylinder label={`/art/can/${FLAVOURS[shown]!.id}.webp`} />
+          {/* The lid and the base: discs laid flat. */}
+          <span className="absolute left-0 top-0 block aspect-square w-full rounded-full bg-[radial-gradient(circle,#f1f1f4_0_18%,#b9bcc4_19%_55%,#8c8f98_56%_78%,#d9dbe0_79%_100%)] [transform:translateY(-50%)_rotateX(90deg)]" />
+          <span className="absolute bottom-0 left-0 block aspect-square w-full rounded-full bg-[#55575e] [transform:translateY(50%)_rotateX(90deg)]" />
+        </motion.div>
+      </div>
+      {/* Light on the metal: brighter on the left shoulder, falling away to the right. It doesn't turn with the can. */}
+      <span aria-hidden="true" className="pointer-events-none absolute -inset-x-[1%] inset-y-[1.5%] rounded-[6%/3%] bg-[linear-gradient(90deg,rgb(0_0_0/0.5),rgb(0_0_0/0)_18%,rgb(255_255_255/0.22)_30%,rgb(255_255_255/0)_46%,rgb(0_0_0/0)_66%,rgb(0_0_0/0.55))]" />
+      <span aria-hidden="true" className="pointer-events-none absolute -bottom-[7%] left-1/2 h-[9%] w-[130%] -translate-x-1/2 rounded-[50%] bg-black/45 blur-md" />
+    </div>
+  );
+}
+
+export default function Friize() {
+  const [at, setAt] = useState(0);
+  const open = useLightbox();
+  const flavour = FLAVOURS[at]!;
+  const labels = FLAVOURS.map((f) => byId(f.work)).filter(Boolean) as Work[];
+  const lineUp = byId("friize-mockup");
+  return (
+    <section id="friize" className="scroll-mt-16 overflow-hidden bg-[color:var(--desk)] bg-[repeating-linear-gradient(91deg,var(--grain)_0_2px,transparent_2px_11px)] py-20 md:py-24">
+      <div className="wrap grid items-center gap-12 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-16">
+        <div className="relative py-6">
+          {/* The flavour's colour, glowing behind the can. Only its opacity-free colour changes, on a small blurred disc. */}
+          <span
+            aria-hidden="true"
+            className="absolute left-1/2 top-1/2 size-[min(70vw,24rem)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-35 blur-3xl transition-colors duration-700"
+            style={{ backgroundColor: flavour.glow } as CSSProperties}
+          />
+          <Can flavour={at} />
+          <p className="mt-7 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-dim">Drag the can to turn it</p>
+        </div>
+
+        <div>
+          <Kicker>Brand and packaging</Kicker>
+          <h2 className="mt-4">
+            <Picture src="/logo_friize.png" alt="Friize" sizes="260px" className="h-auto w-56 sm:w-64" />
+          </h2>
+          <p className="mt-5 max-w-md text-muted">A soda from outer space: I designed the logo and the label for each of its four flavours. Pick one and the can turns into it.</p>
+
+          <div className="mt-7 grid grid-cols-2 gap-2.5 sm:max-w-md" role="group" aria-label="Choose a flavour">
+            {FLAVOURS.map((f, i) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setAt(i)}
+                aria-pressed={i === at}
+                className={`flex min-h-12 items-center gap-2.5 rounded-xl border px-3 text-left transition-colors duration-200 ${i === at ? "border-lilac bg-night/50" : "border-hair hover:border-lilac/60"}`}
+              >
+                <span aria-hidden="true" className="size-4 shrink-0 rounded-full ring-2 ring-white/20" style={{ backgroundColor: f.glow }} />
+                <span className="font-display text-[1.05rem] font-semibold leading-tight text-cream">{f.name}</span>
+              </button>
+            ))}
+          </div>
+          <p key={at} className="mt-5 min-h-8 animate-[fade-in_0.4s_ease-out] font-hand text-[1.5rem] font-bold leading-tight text-cream">“{flavour.line}”</p>
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="button" onClick={() => open(labels, at)} className={`${CAP} ${CAP_PAPER} px-4`}>
+              See the flat label
+            </button>
+            {lineUp && (
+              <button type="button" onClick={() => open([lineUp], 0)} className={`${CAP} ${CAP_PAPER} px-4`}>
+                See the line-up
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
