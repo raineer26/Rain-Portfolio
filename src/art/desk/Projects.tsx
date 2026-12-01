@@ -1,0 +1,362 @@
+// Inside the laptop: the Projects page. Systems first, then websites; every card opens its case study
+// (screens or the whole page, what I did, the stack, and links to the live site, the code and the videos).
+import * as Dialog from "@radix-ui/react-dialog";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from "lucide-react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { webProjects } from "@/content/ojt";
+import { str } from "@/content/tbd";
+import { screens } from "../catalog";
+import { pauseScroll } from "../lib/motion";
+import { CAP, CAP_LILAC, CAP_PAPER, Kicker, OJT, Sticker, useTheme } from "./kit";
+
+export type Project = {
+  id: string;
+  name: string;
+  group: "System" | "Website";
+  kind: string;
+  /** Where it was made, or my role on it. */
+  where: string;
+  about: string;
+  tech: string[];
+  shot: string;
+  /** Tall capture of the whole page (websites). */
+  full?: string;
+  /** More screens (systems). Every one uses made-up demo data. */
+  gallery?: { src: string; alt: string }[];
+  video?: string;
+  tutorial?: string;
+  url?: string;
+  repo?: string;
+  credit?: string;
+  ojt: boolean;
+};
+
+// The stacks of the systems, from their repositories.
+const STACK: Record<string, string[]> = {
+  "APG Onboard": ["React", "TypeScript", "Express", "SQLite"],
+  "APG Certify": ["React", "TypeScript", "Express", "SQLite"],
+  "Alpha Premier Attendance": ["Tauri", "React", "TypeScript", "SQLite"],
+};
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// The OJT work comes from the OJT portfolio's own content, so the two sites never disagree.
+const fromOjt: Project[] = webProjects.map((w) => ({
+  id: slug(w.name),
+  name: w.name,
+  group: w.type,
+  kind: w.kind,
+  where: "OJT · Alpha Premier Group",
+  about: str(w.contribution),
+  tech: STACK[w.name] ?? [],
+  shot: w.screenshot,
+  full: w.full,
+  gallery: w.gallery,
+  video: str(w.video) || undefined,
+  tutorial: str(w.tutorial) || undefined,
+  url: w.url || undefined,
+  repo: w.repo,
+  credit: w.credits.map((c) => `${c.role}: ${str(c.name)}`).join(" · ") || undefined,
+  ojt: true,
+}));
+const mine: Project[] = screens.map((s) => ({
+  id: s.id,
+  name: s.title,
+  group: "Website",
+  kind: s.kind,
+  where: s.role,
+  about: s.note,
+  tech: s.tech,
+  shot: s.shot,
+  full: s.full,
+  url: s.url,
+  ojt: false,
+}));
+
+export const SYSTEMS = fromOjt.filter((p) => p.group === "System");
+export const SITES = [...fromOjt.filter((p) => p.group === "Website"), ...mine];
+const ALL = [...SYSTEMS, ...SITES];
+
+const Case = createContext<(id: string) => void>(() => {});
+
+/** A project card. `inert` cards are pictures only (the ones that fill the laptop's screen from the side). */
+function Card({ p, lazy = true, inert = false }: { p: Project; lazy?: boolean; inert?: boolean }) {
+  const open = useContext(Case);
+  const body = (
+    <>
+      <span className="relative block aspect-[16/10] overflow-hidden rounded-lg border border-hair bg-wall transition-[translate,border-color] duration-300 group-hover:-translate-y-0.5 group-hover:border-lilac">
+        <img src={p.shot} alt="" loading={lazy ? "lazy" : "eager"} decoding="async" className="absolute inset-0 size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]" />
+        {p.video && !inert && (
+          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-white">
+            <Play className="size-3" aria-hidden="true" /> Video
+          </span>
+        )}
+      </span>
+      <span className="mt-3 block font-mono text-[10px] uppercase tracking-[0.14em] text-lilac">{p.kind}</span>
+      <span className="mt-1 block font-display text-xl font-semibold leading-tight tracking-tight text-cream">{p.name}</span>
+      <span className="mt-1 block font-mono text-[11px] text-dim">{p.tech.length ? p.tech.join(" · ") : p.where}</span>
+    </>
+  );
+  if (inert) return <div>{body}</div>;
+  return (
+    <button type="button" onClick={() => open(p.id)} className="group block w-full text-left" aria-label={`${p.name}: open the case study`}>
+      {body}
+    </button>
+  );
+}
+
+/**
+ * The first screen of the Projects page: what the camera arrives on. As a `ghost` it keeps the same layout but shows
+ * only its cards: on a portrait screen, ghosts stand to either side of the real one to fill the laptop's screen.
+ */
+export function ProjectsTop({ items = SYSTEMS, ghost = false }: { items?: Project[]; ghost?: boolean }) {
+  return (
+    <div className="flex h-full flex-col bg-hall pt-16" aria-hidden={ghost || undefined}>
+      <div className="flex h-9 shrink-0 items-center gap-2 border-y border-hair px-4">
+        {!ghost && (
+          <>
+            <span className="size-2.5 rounded-full bg-cream/25" />
+            <span className="size-2.5 rounded-full bg-cream/25" />
+            <span className="size-2.5 rounded-full bg-cream/25" />
+            <span className="ml-3 font-mono text-[11px] text-dim">rain / projects</span>
+          </>
+        )}
+      </div>
+      <div className="wrap flex min-h-0 flex-1 flex-col justify-center py-5">
+        <div className={ghost ? "invisible" : ""}>
+          <h2>
+            <Sticker name="featured_projects" alt="Featured Projects" eager className="-ml-2 w-[min(34rem,78%)] -rotate-1" />
+          </h2>
+          <p className="mt-4 max-w-xl text-muted max-md:text-[0.95rem]">
+            I'm an IT student. These are the systems I built and the websites I designed and coded, most of them in use at a real company.
+          </p>
+        </div>
+        <div className="mt-6 grid gap-5 max-md:grid-cols-2 md:grid-cols-3">
+          {items.slice(0, 3).map((p, i) => (
+            <div key={p.id} className={i === 2 ? "max-md:hidden" : ""}>
+              <Card p={p} lazy={false} inert={ghost} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The rest of the Projects page: it simply continues below once the camera is inside. */
+export function ProjectsMore() {
+  return (
+    <section className="bg-hall pb-24 pt-4" aria-label="More projects">
+      <div className="wrap">
+        <div className="md:hidden">
+          <Card p={SYSTEMS[2]!} />
+        </div>
+        <div className="mt-14 flex flex-wrap items-end justify-between gap-3 border-b border-hair pb-3">
+          <Kicker>Websites · {SITES.length}</Kicker>
+          <p className="font-mono text-[11px] text-dim">Click any project for its screens, my role and the links.</p>
+        </div>
+        <div className="mt-7 grid grid-cols-2 gap-x-5 gap-y-9 md:grid-cols-3">
+          {SITES.map((p) => (
+            <Card key={p.id} p={p} />
+          ))}
+        </div>
+        <p className="mt-12 max-w-xl text-muted">
+          The systems and the first four websites are from my internship. The whole story (the hours, the roles, the ads I acted in) is in the{" "}
+          <a href={OJT} className="font-semibold text-lilac-hi underline decoration-lilac/50 underline-offset-4 hover:decoration-lilac">
+            OJT portfolio
+          </a>
+          .
+        </p>
+      </div>
+    </section>
+  );
+}
+
+// ---------- The case study ----------
+
+const youtubeId = (url: string) => url.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:shorts\/|embed\/|watch\?(?:.*&)?v=))([\w-]{11})/)?.[1] ?? "";
+
+type Slide = { kind: "video" } | { kind: "image"; src: string; alt: string };
+
+/** A website scrolls inside its frame; a system shows its video (loaded only when played) and screens to flip through. */
+function Media({ p }: { p: Project }) {
+  const slides: Slide[] = [...(p.video ? [{ kind: "video" } as const] : []), ...(p.gallery ?? []).map((g) => ({ kind: "image" as const, ...g }))];
+  const [at, setAt] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const frame = "rounded-[14px] border border-hair bg-[#111014] p-2 shadow-[0_30px_60px_rgb(0_0_0/0.45)]";
+  if (slides.length === 0) {
+    return (
+      <div>
+        <div className={frame}>
+          <div data-lenis-prevent className="relative aspect-[16/10] overflow-y-auto overscroll-contain rounded-md bg-wall [scrollbar-color:var(--color-lilac)_transparent]">
+            <img src={p.full ?? p.shot} alt={`${p.name}: the whole page`} className="block h-auto w-full" />
+          </div>
+        </div>
+        <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.14em] text-dim">Scroll inside the screen to see the whole page</p>
+      </div>
+    );
+  }
+  const slide = slides[at] ?? slides[0]!;
+  const id = p.video ? youtubeId(p.video) : "";
+  return (
+    <div>
+      <div className={frame}>
+        <div className="relative aspect-video overflow-hidden rounded-md bg-black">
+          {slide.kind === "image" ? (
+            <img src={slide.src} alt={slide.alt} className="absolute inset-0 size-full object-contain" />
+          ) : playing && id ? (
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
+              title={`${p.name}: the ad`}
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowFullScreen
+              className="absolute inset-0 size-full border-0"
+            />
+          ) : (
+            <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 block size-full" aria-label={`Play the ${p.name} ad`}>
+              <img src={p.shot} alt="" className="absolute inset-0 size-full object-cover object-top opacity-55" />
+              <span className="absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-lilac text-night shadow-[0_0_40px_rgb(160_150_255/0.45)] transition-transform duration-200 group-hover:scale-110">
+                <Play className="ml-1 size-7" aria-hidden="true" />
+              </span>
+            </button>
+          )}
+        </div>
+      </div>
+      {slides.length > 1 && (
+        <ul className="mt-3 flex flex-wrap gap-2" aria-label="Screens">
+          {slides.map((s, j) => (
+            <li key={j}>
+              <button
+                type="button"
+                aria-pressed={j === at}
+                aria-label={s.kind === "video" ? "The ad" : s.alt}
+                onClick={() => setAt(j)}
+                className={`relative block h-12 w-20 overflow-hidden rounded-md border transition-colors duration-150 sm:h-14 sm:w-24 ${j === at ? "border-lilac" : "border-hair hover:border-lilac/60"}`}
+              >
+                <img src={s.kind === "video" ? p.shot : s.src} alt="" loading="lazy" className="size-full bg-black object-cover object-top" />
+                {s.kind === "video" && (
+                  <span className="absolute inset-0 grid place-items-center bg-black/55 text-white">
+                    <Play className="size-5" aria-hidden="true" />
+                  </span>
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function Out({ href, children, lilac = false }: { href: string; children: ReactNode; lilac?: boolean }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={`${CAP} ${lilac ? CAP_LILAC : CAP_PAPER} px-4`}>
+      {children} <ArrowUpRight className="size-4" aria-hidden="true" />
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
+
+/** Holds which case study is open, and draws it full screen. Left and right arrows step through every project. */
+export function CaseStudies({ children }: { children: ReactNode }) {
+  const [at, setAt] = useState<number | null>(null);
+  const { vars } = useTheme();
+  const open = at !== null;
+  const p = at !== null ? ALL[at] : undefined;
+  const step = (d: number) => setAt((i) => (i === null ? i : (i + d + ALL.length) % ALL.length));
+  const [show] = useState(() => (id: string) => {
+    const i = ALL.findIndex((x) => x.id === id);
+    if (i >= 0) setAt(i);
+  });
+  useEffect(() => {
+    pauseScroll(open);
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft") step(-1);
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [open]);
+
+  return (
+    <Case.Provider value={show}>
+      {children}
+      <Dialog.Root open={open} onOpenChange={(o) => !o && setAt(null)}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70" />
+          <Dialog.Content
+            data-lenis-prevent
+            style={vars}
+            className="fixed inset-0 z-50 animate-[fade-in_0.25s_ease-out] overflow-y-auto overscroll-contain bg-night pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(0.9rem,env(safe-area-inset-top))] text-cream"
+          >
+            {p && at !== null && (
+              <div className="wrap">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+                    <span className="text-lilac">Case study</span> · {String(at + 1).padStart(2, "0")} / {String(ALL.length).padStart(2, "0")}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <button type="button" onClick={() => step(-1)} className={`${CAP} ${CAP_PAPER} w-10 md:w-11`} aria-label="Previous project">
+                      <ChevronLeft className="size-5" aria-hidden="true" />
+                    </button>
+                    <button type="button" onClick={() => step(1)} className={`${CAP} ${CAP_PAPER} w-10 md:w-11`} aria-label="Next project">
+                      <ChevronRight className="size-5" aria-hidden="true" />
+                    </button>
+                    <Dialog.Close className={`${CAP} ${CAP_PAPER} w-10 md:w-11`} aria-label="Close the case study">
+                      <X className="size-5" aria-hidden="true" />
+                    </Dialog.Close>
+                  </div>
+                </div>
+                <div className="mt-6 grid items-start gap-8 lg:mt-9 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-12">
+                  <Media key={p.id} p={p} />
+                  <div>
+                    <Kicker>
+                      {p.group} · {p.kind}
+                    </Kicker>
+                    <Dialog.Title className="display mt-3 text-[clamp(2rem,4vw,3.3rem)]">{p.name}</Dialog.Title>
+                    <Dialog.Description className="mt-4 leading-relaxed text-muted">{p.about}</Dialog.Description>
+                    <dl className="mt-6 grid gap-3 border-t border-hair pt-5 text-sm">
+                      <div className="grid grid-cols-[5.5rem_1fr] gap-3">
+                        <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">{p.ojt ? "Made at" : "My role"}</dt>
+                        <dd>{p.where}</dd>
+                      </div>
+                      {p.tech.length > 0 && (
+                        <div className="grid grid-cols-[5.5rem_1fr] gap-3">
+                          <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">Built with</dt>
+                          <dd className="flex flex-wrap gap-1.5">
+                            {p.tech.map((t) => (
+                              <span key={t} className="rounded-md border border-hair px-2 py-0.5 font-mono text-[11px]">
+                                {t}
+                              </span>
+                            ))}
+                          </dd>
+                        </div>
+                      )}
+                      {p.credit && (
+                        <div className="grid grid-cols-[5.5rem_1fr] gap-3">
+                          <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">Credit</dt>
+                          <dd>{p.credit}</dd>
+                        </div>
+                      )}
+                    </dl>
+                    <div className="mt-7 flex flex-wrap gap-3">
+                      {p.url && (
+                        <Out href={p.url} lilac>
+                          Visit the live site
+                        </Out>
+                      )}
+                      {p.tutorial && <Out href={p.tutorial}>Watch the tutorial</Out>}
+                      {p.repo && <Out href={p.repo}>Source on GitHub</Out>}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </Case.Provider>
+  );
+}
