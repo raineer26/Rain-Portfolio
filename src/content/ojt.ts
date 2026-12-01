@@ -202,6 +202,8 @@ export type Ad = {
   video: Text;
   /** A still from the video (9:16 WebP in public/ojt/ads), shown on the poster card and behind the play button. */
   thumb?: string;
+  /** Which part of the still the 4:5 poster card keeps (CSS object-position), when the middle isn't the best crop. */
+  thumbAt?: string;
   credits: Credit[];
 };
 
@@ -214,18 +216,22 @@ export const ads: Ad[] = [
     title: "Trust Fall",
     roles: ["Actor", "Scriptwriter"],
     logline: tbd("One line about the ad", "One trust fall, and an office team that always catches you."),
-    runtime: tbd("Length", "0:45"),
+    runtime: "1:03",
     cast: tbd("Co-actors (with their consent)", "With the APG team"),
-        video: "https://www.instagram.com/reel/Dfl0aSOzEFM/",
+    video: "https://www.instagram.com/reel/Dfl0aSOzEFM/",
+    // Stills taken from the edited videos (the moment of the trust fall; both actors at the APG sign; the duo pose).
+    thumb: "/ojt/ads/trust-fall.webp",
+    thumbAt: "50% 100%",
     credits: [editedBy()],
   },
   {
     title: "Virtual Office",
     roles: ["Actor"],
     logline: tbd("One line about the ad", "A business address and a front desk, without the rent."),
-    runtime: tbd("Length", "1:00"),
+    runtime: "1:51",
     cast: tbd("Co-actors (with their consent)", "With Ma'am Tel"),
     video: "https://www.instagram.com/reel/DeIyjDyTEyV/",
+    thumb: "/ojt/ads/virtual-office.webp",
     credits: [editedBy()],
   },
   {
@@ -241,9 +247,11 @@ export const ads: Ad[] = [
     title: "The 20-Second Reel",
     roles: ["Actor"],
     logline: tbd("One line about the ad", "Twenty seconds, one message: your business, professionally addressed."),
-    runtime: tbd("Length", "0:20"),
-    cast: tbd("Co-actors (with their consent)", "Solo"),
+    runtime: "0:20",
+    cast: tbd("Co-actors (with their consent)", "With Sir Lord"),
     video: "https://www.instagram.com/reel/DfrGUfjBiM2/",
+    thumb: "/ojt/ads/twenty-second-reel.webp",
+    thumbAt: "50% 0%",
     credits: [editedBy()],
   },
 ];

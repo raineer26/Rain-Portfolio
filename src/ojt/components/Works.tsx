@@ -148,18 +148,18 @@ function Poster({ ad, i, onScreen, onShow }: { ad: Ad; i: number; onScreen: bool
       >
         {thumb && (
           <>
-            <img src={thumb} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+            <img src={thumb} alt="" loading="lazy" decoding="async" style={{ objectPosition: ad.thumbAt }} className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
             <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.55),transparent_30%,transparent_45%,rgb(0_0_0/0.85))]" />
           </>
         )}
         {/* A sheen that sweeps across on hover. */}
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(105deg,transparent_35%,rgb(255_255_255/0.18)_50%,transparent_65%)] transition-transform duration-700 group-hover:translate-x-full" />
-        <span className={`relative font-serif text-base italic leading-snug ${thumb ? "text-gold-hi" : s.accent}`}>as the {ad.roles.join(" & ").toLowerCase()}</span>
+        <span className={`relative font-serif text-base italic leading-snug ${thumb ? "pr-10 text-gold-hi" : s.accent}`}>as the {ad.roles.join(" & ").toLowerCase()}</span>
         {/* The play badge: it's a video, at a glance. */}
         {video && (
           <span
             aria-hidden="true"
-            className={`absolute left-1/2 top-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border transition-transform duration-300 group-hover:scale-110 ${onScreen ? "border-gold-hi bg-gold-hi text-ink" : "border-current bg-black/25"}`}
+            className={`absolute grid place-items-center rounded-full border transition-transform duration-300 group-hover:scale-110 ${thumb ? "right-3 top-3 size-9 sm:right-4 sm:top-4" : "left-1/2 top-1/2 size-11 -translate-x-1/2 -translate-y-1/2"} ${onScreen ? "border-gold-hi bg-gold-hi text-ink" : "border-current bg-black/25"}`}
           >
             <Play className="ml-0.5 size-4.5" />
           </span>
@@ -167,8 +167,8 @@ function Poster({ ad, i, onScreen, onShow }: { ad: Ad; i: number; onScreen: bool
         <span className="relative mt-auto block font-display text-[clamp(1.35rem,2.1vw,2.1rem)] font-extrabold uppercase leading-[0.88] tracking-tight [font-stretch:75%]">
           {ad.title}
         </span>
-        <span className="relative mt-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
-          <span className="opacity-70">
+        <span className="relative mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em]">
+          <span className="whitespace-nowrap opacity-70">
             {video ? "Reel · " : ""}
             <T value={ad.runtime} />
           </span>
@@ -216,7 +216,7 @@ function Projection({ ad, i }: { ad: Ad; i: number }) {
                 className="absolute inset-0"
               >
                 {video ? (
-                  <VideoPlayer key={video} video={video} title={ad.title} poster={<AdCard ad={ad} i={i} />} playAt="top-[36%]" />
+                  <VideoPlayer key={video} video={video} title={ad.title} poster={<AdCard ad={ad} i={i} />} playAt="top-[47%]" />
                 ) : (
                   <AdCard ad={ad} i={i} />
                 )}
@@ -262,9 +262,12 @@ function AdCard({ ad, i }: { ad: Ad; i: number }) {
           <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.5),transparent_25%,transparent_40%,rgb(0_0_0/0.92)_78%)]" />
         </>
       )}
-      <p className="relative font-mono text-[10px] uppercase tracking-[0.18em] opacity-75">
-        Now projecting · <T value={ad.runtime} />
-      </p>
+      {/* Over a still, the video's own captions take the top of the frame. */}
+      {!thumb && (
+        <p className="relative font-mono text-[10px] uppercase tracking-[0.18em] opacity-75">
+          Now projecting · <T value={ad.runtime} />
+        </p>
+      )}
       <div className="relative mt-auto">
         <p className={`font-serif text-lg italic ${thumb ? "text-gold-hi" : s.accent}`}>
           {profile.name} as the {ad.roles.join(" & ").toLowerCase()}
