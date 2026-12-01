@@ -49,7 +49,7 @@ export type Experience = { title: Text; org: Text; dates: Text; summary: Text };
 export const experience: Experience[] = [
   {
     title: "OJT, IT Department",
-    org: tbd("Company name, once permission is confirmed", "Alpha Premier Group"),
+    org: "Alpha Premier Group",
     dates: "June 29 to November 19, 2026",
     // From the weekly reports.
     summary: draft(
@@ -69,7 +69,7 @@ export type Certification = { name: Text; issuer: Text; date: Text; file?: strin
 export const certifications: Certification[] = [
   {
     name: "Certificate of Completion, On-the-Job Training",
-    issuer: tbd("Company name", "Alpha Premier Group"),
+    issuer: "Alpha Premier Group",
     date: tbd("Date on the certificate", "November 2026"),
   },
   {

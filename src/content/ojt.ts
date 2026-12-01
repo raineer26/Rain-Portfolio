@@ -7,16 +7,11 @@
 import { draft, tbd, type Tbd, type Text } from "./tbd";
 
 // Not rendered: tracked so `npm run check:content` keeps them visible until they're settled.
-// Settled (Dec 1, 2026): the team approved showing the company name, logo, website and system screenshots, the ads,
-// the company ID and the office portrait.
+// Settled (Dec 1, 2026): the team approved showing the company name, logo, website and system screenshots, the ads
+// (with the coworkers who act in them), the company ID and the office portrait. The photo pages of the weekly reports
+// are not used on the site, so they need no one's consent.
 export const permissions: Record<string, Tbd> = {
-  reportPhotos: tbd(
-    "The weekly reports' photo pages show coworkers and the office (logo wall, boardroom, shoots). OK to use any of them, and which? Everyone visible has to agree.",
-  ),
   supervisorName: tbd("OK to name your site supervisor (the reports list Ms. Jean Ashley S. Chico)?"),
-  approvedBy: tbd("Who approved, and how (for example, a chat from your supervisor)"),
-  consentTel: tbd("Ma'am Tel's consent (ads 2 and 3)"),
-  consentBea: tbd("Ma'am Bea's consent (ad 3)"),
 };
 
 /** Company ID, with the QR code and signature blurred (made from Downloads/rosado id.png). */
@@ -28,7 +23,7 @@ export const idCard = {
 };
 
 export const internship = {
-  company: tbd("Company name, once permission is confirmed", "Alpha Premier Group") as Text,
+  company: "Alpha Premier Group" as Text,
   companyBackground: tbd(
     "What the company does, in a few sentences",
     "A group of companies in real estate, virtual offices and business services. Its brands include Luxe Prime Realty, Alpha Premier Realty, Dynamic Tree Multimedia Services and Swift Clear, and its IT Department builds and maintains the websites and internal systems for all of them.",
@@ -387,20 +382,13 @@ export const reflections: { prompt: string; answer: Text }[] = [
 // Tentative: kept out of the site until confirmed, so no unfinished section ships.
 export const tentative = {
   photoshoots: tbd("Photoshoots: can you get copies, and who took them?"),
-  systemProposal: tbd(
-    "System proposal: APG Onboard and APG Certify (built in report week 24 and presented to HR as a proposal). Include them, and can they be public?",
-  ),
-  moreAds: tbd(
-    "The reports also mention the Alpha Premier Realty video (your first shoot), the \"Boy Abunda\" Virtual Office ad and the Presello ad. Which of these are among your four ads, and should any be added?",
-  ),
+  // Settled (Dec 1, 2026): APG Onboard and APG Certify are on the site with their videos, and the four ads above are
+  // the ones the owner chose.
   uneditedClips: tbd("Unedited clips: include or drop?"),
 };
 
-// Footer line; becomes plain text once permission is confirmed.
-export const permissionNotice: Text = tbd(
-  "Permission line naming who approved",
-  "Company names, websites and marketing materials appear with permission from Alpha Premier Group.",
-);
+// Footer line (permission confirmed by the team, Dec 1, 2026).
+export const permissionNotice: Text = "Company names, websites and marketing materials appear with permission from Alpha Premier Group.";
 
 // External resources, credited in the footer (Privacy & Ethics criterion).
 export const credits = [
