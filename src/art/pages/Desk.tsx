@@ -73,7 +73,7 @@ function useSize(ref: RefObject<HTMLElement | null>): Size {
 function arrange({ w: vw, h: vh }: Size) {
   const portrait = vw < vh;
   // The keys run along the top: the desk's things start below them.
-  const top = 78;
+  const top = vw < 768 ? 62 : 78;
   if (!portrait) {
     const X = vw / 100;
     const Y = (vh - top) / 100;
@@ -86,6 +86,7 @@ function arrange({ w: vw, h: vh }: Size) {
     const sketchW = Math.min(18 * X, 40 * Y);
     return {
       portrait,
+      idBig: Math.min(0.2 * vw, 0.36 * vh),
       screen,
       pane: screen,
       bezel: { x: screen.x - sw * 0.02, y: screen.y - sw * 0.028, w: sw * 1.04, h: screen.h + sw * 0.045 },
@@ -107,50 +108,46 @@ function arrange({ w: vw, h: vh }: Size) {
       hint: { x: mat.x + mat.w / 2, y: mat.y + mat.h + 0.8 * Y },
     };
   }
-  // Portrait: the laptop in the middle, the sketchbook tucked under its left corner, the ID pinned top right,
-  // and the scrapbook, the coffee and the resume below.
+  // Portrait: the laptop in the middle, the ID pinned top right, the sketchbook and the scrapbook lying over the
+  // laptop's lower corners, the resume sliding off the bottom and the coffee out of the way in the corner.
   const bot = 18;
   const H = vh - top - bot;
   const idW = Math.min(0.21 * vw, 0.17 * H * 0.635, 150);
   const tw = Math.min(vw - idW - 0.16 * vw, 0.15 * H * 3.62, 460);
   const titleH = tw / 3.62 + 64;
-  const lapW = Math.min(0.8 * vw, (0.36 * H) / 0.92, 620);
+  const lapW = Math.min(0.86 * vw, (0.42 * H) / 0.92, 640);
   const sw = lapW * 0.93;
   const sh = sw * 0.625;
   const deckH = lapW * 0.28;
-  const sx = (vw - sw) / 2 + 0.03 * vw;
-  const sy = top + titleH + 0.03 * H;
+  const sx = (vw - sw) / 2;
+  const sy = top + titleH + 0.045 * H;
   const lapBottom = sy + sh + sw * 0.02 + deckH;
-  const rest = vh - bot - lapBottom;
-  const sketchW = Math.min(0.3 * vw, 0.2 * H * 0.75, 200);
+  const sketchW = Math.min(0.33 * vw, 0.23 * H * 0.75, 220);
   const sketchH = (sketchW * 4) / 3;
-  const sketch = { x: Math.max(0.035 * vw, sx - sw * 0.04 - sketchW * 0.7), y: lapBottom - sketchH * 0.36, w: sketchW };
-  const scrapW = Math.min(0.44 * vw, rest * 0.68, 300);
-  const scrap = { x: vw - scrapW - 0.05 * vw, y: lapBottom + rest * 0.1, w: scrapW };
-  const resumeW = Math.min(0.27 * vw, 150);
-  const mugW = Math.min(0.17 * vw, 84);
-  const stickerW = Math.min(0.15 * vw, 72);
-  const stickerY = sketch.y + sketchH + 12;
-  // The page inside the laptop keeps the shape of the visitor's screen, like a phone preview in a browser's tools.
-  const paneH = sh * 0.9;
-  const paneW = (paneH * vw) / vh;
+  const scrapW = Math.min(0.45 * vw, 0.3 * H, 320);
+  const resumeW = Math.min(0.27 * vw, 160);
+  const mugW = Math.min(0.16 * vw, 84);
+  // The page inside the laptop keeps the shape of the visitor's screen and the full height of the laptop's;
+  // more projects carry on to either side of it, so the laptop's screen is full.
+  const paneW = (sh * vw) / vh;
   return {
     portrait,
+    idBig: Math.min(0.52 * vw, 0.3 * vh),
     screen: { x: sx, y: sy, w: sw, h: sh },
-    pane: { x: sx + (sw - paneW) / 2, y: sy + (sh - paneH) / 2, w: paneW, h: paneH },
+    pane: { x: sx + (sw - paneW) / 2, y: sy, w: paneW, h: sh },
     bezel: { x: sx - sw * 0.022, y: sy - sw * 0.03, w: sw * 1.044, h: sh + sw * 0.05 },
     deck: { x: sx - sw * 0.04, y: sy + sh + sw * 0.02, w: sw * 1.08, h: deckH },
-    mat: { x: sx - sw * 0.08, y: sy - sw * 0.06, w: sw * 1.16, h: sh + deckH + sw * 0.12 },
+    mat: { x: sx - sw * 0.07, y: sy - sw * 0.06, w: sw * 1.14, h: sh + deckH + sw * 0.12 },
     title: { x: 0.06 * vw, y: top, w: tw },
-    sketch,
-    scrap,
+    sketch: { x: 0.035 * vw, y: lapBottom - sketchH * 0.42, w: sketchW },
+    scrap: { x: vw - scrapW - 0.035 * vw, y: lapBottom - scrapW * 0.75 * 0.32, w: scrapW },
     id: { x: vw - idW - 0.05 * vw, y: top + idW * 0.42, w: idW },
-    mug: { x: sketch.x + sketchW + 0.04 * vw, y: lapBottom + rest * 0.46, w: mugW },
+    mug: { x: vw - mugW - 0.1 * vw, y: vh - bot - mugW - 0.02 * H, w: mugW },
     mouse: null,
-    resume: { x: scrap.x - resumeW * 0.3, y: vh - resumeW * 1.414 * 0.6, w: resumeW },
+    resume: { x: 0.3 * vw, y: vh - resumeW * 1.414 * 0.62, w: resumeW },
     pencil: null,
     lamp: null,
-    stickers: stickerY + stickerW < vh - 8 ? [{ x: 0.07 * vw, y: stickerY, w: stickerW }] : [],
+    stickers: [],
     hint: null,
   };
 }
@@ -206,25 +203,34 @@ function Card({ p, lazy = true }: { p: Project; lazy?: boolean }) {
   );
 }
 
-/** The first screen of the Projects page: what the camera arrives on. */
-function ProjectsTop() {
+/**
+ * The first screen of the Projects page: what the camera arrives on. As a `ghost` it keeps the same layout but shows
+ * only its cards: on a portrait screen, ghosts stand to either side of the real one to fill the laptop's screen.
+ */
+function ProjectsTop({ items = SYSTEMS, ghost = false }: { items?: Project[]; ghost?: boolean }) {
   return (
-    <div className="flex h-full flex-col bg-hall pt-16">
+    <div className="flex h-full flex-col bg-hall pt-16" aria-hidden={ghost || undefined}>
       <div className="flex h-9 shrink-0 items-center gap-2 border-y border-hair px-4">
-        <span className="size-2.5 rounded-full bg-cream/25" />
-        <span className="size-2.5 rounded-full bg-cream/25" />
-        <span className="size-2.5 rounded-full bg-cream/25" />
-        <span className="ml-3 font-mono text-[11px] text-dim">rain / projects</span>
+        {!ghost && (
+          <>
+            <span className="size-2.5 rounded-full bg-cream/25" />
+            <span className="size-2.5 rounded-full bg-cream/25" />
+            <span className="size-2.5 rounded-full bg-cream/25" />
+            <span className="ml-3 font-mono text-[11px] text-dim">rain / projects</span>
+          </>
+        )}
       </div>
       <div className="wrap flex min-h-0 flex-1 flex-col justify-center py-5">
-        <h2>
-          <Sticker name="featured_projects" alt="Featured Projects" eager className="-ml-2 w-[min(34rem,78%)] -rotate-1" />
-        </h2>
-        <p className="mt-4 max-w-xl text-muted max-md:text-[0.95rem]">
-          I'm an IT student. These are the systems I built and the websites I designed and coded, most of them in use at a real company.
-        </p>
+        <div className={ghost ? "invisible" : ""}>
+          <h2>
+            <Sticker name="featured_projects" alt="Featured Projects" eager className="-ml-2 w-[min(34rem,78%)] -rotate-1" />
+          </h2>
+          <p className="mt-4 max-w-xl text-muted max-md:text-[0.95rem]">
+            I'm an IT student. These are the systems I built and the websites I designed and coded, most of them in use at a real company.
+          </p>
+        </div>
         <div className="mt-6 grid gap-5 max-md:grid-cols-2 md:grid-cols-3">
-          {SYSTEMS.map((p, i) => (
+          {items.slice(0, 3).map((p, i) => (
             <div key={p.name} className={i === 2 ? "max-md:hidden" : ""}>
               <Card p={p} lazy={false} />
             </div>
@@ -360,28 +366,46 @@ function Lamp({ day, onClick }: { day: boolean; onClick: () => void }) {
 
 /**
  * The company ID, hanging from a pushpin on a stretchy lanyard: the way into the OJT portfolio. Pull it anywhere on
- * the desk and it grows for a closer look; a few seconds after you let go, the lanyard reels it back.
+ * the desk and it grows big enough to read. Let go and it swings for a moment, like something flicked, then the
+ * lanyard snaps it back with a bounce.
  */
-function Badge({ spot, tilt, stage, short }: { spot: Spot; tilt: number; stage: RefObject<HTMLElement | null>; short: boolean }) {
+function Badge({ spot, tilt, stage, short, big }: { spot: Spot; tilt: number; stage: RefObject<HTMLElement | null>; short: boolean; big: number }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
+  const scale = useMotionValue(1);
+  const rotate = useMotionValue(tilt);
   const [out, setOut] = useState(false);
   const moved = useRef(false);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const pin = { x: spot.x + spot.w / 2, y: spot.y - spot.w * 0.34 };
   const x2 = useTransform(x, (v) => pin.x + v);
-  const y2 = useTransform(y, (v) => spot.y + v + 2);
-  const reel = () => {
-    const spring = { type: "spring", stiffness: 110, damping: 13 } as const;
-    animate(x, 0, spring);
-    animate(y, 0, spring);
-    setOut(false);
-    window.setTimeout(() => (moved.current = false), 500);
+  const y2 = useTransform(() => spot.y + y.get() + 2 - (scale.get() - 1) * spot.w * 0.78);
+  const grab = () => {
+    moved.current = true;
+    window.clearTimeout(timer.current);
+    setOut(true);
+    animate(scale, big, { type: "spring", stiffness: 240, damping: 17 });
+    animate(rotate, 0, { type: "spring", stiffness: 200, damping: 14 });
+  };
+  const release = () => {
+    // Flicked: a quick dip and a swing that dies away...
+    animate(scale, [big, big * 0.93, big * 1.03, big], { duration: 0.55, ease: "easeOut" });
+    animate(rotate, [0, -9, 7, -4, 2, 0], { duration: 1.1, ease: "easeOut" });
+    // ...then the lanyard pulls it home, overshooting a little before it settles.
+    timer.current = window.setTimeout(() => {
+      const home = { type: "spring", stiffness: 150, damping: 11, mass: 0.9 } as const;
+      animate(x, 0, home);
+      animate(y, 0, home);
+      animate(scale, 1, { type: "spring", stiffness: 170, damping: 15 });
+      animate(rotate, [0, tilt + 14, tilt - 8, tilt + 3, tilt], { duration: 1.2, ease: "easeOut" });
+      setOut(false);
+      window.setTimeout(() => (moved.current = false), 700);
+    }, 1150);
   };
   return (
     <>
-      <svg aria-hidden="true" className={`pointer-events-none absolute inset-0 size-full overflow-visible ${out ? "z-30" : ""}`}>
+      <svg aria-hidden="true" className={`pointer-events-none absolute inset-0 size-full overflow-visible ${out ? "z-40" : ""}`}>
         <motion.line x1={pin.x} y1={pin.y} x2={x2} y2={y2} stroke="#23212a" strokeWidth={Math.max(5, spot.w * 0.09)} strokeLinecap="round" />
         <circle cx={pin.x} cy={pin.y} r={Math.max(5, spot.w * 0.07)} fill="#b9b6bf" stroke="#55525c" strokeWidth="1.5" />
       </svg>
@@ -392,28 +416,21 @@ function Badge({ spot, tilt, stage, short }: { spot: Spot; tilt: number; stage: 
         dragConstraints={stage}
         dragElastic={0.12}
         dragMomentum={false}
-        style={{ ...place(spot), x, y, touchAction: "none" }}
-        animate={{ scale: out ? 1.4 : 1, rotate: out ? 0 : tilt }}
-        whileHover={out ? undefined : { scale: 1.05, rotate: tilt - 3 }}
-        transition={{ type: "spring", stiffness: 260, damping: 22 }}
-        onDragStart={() => {
-          moved.current = true;
-          window.clearTimeout(timer.current);
-          setOut(true);
-        }}
-        onDragEnd={() => {
-          timer.current = window.setTimeout(reel, 2600);
-        }}
+        style={{ ...place(spot), x, y, scale, rotate, touchAction: "none" }}
+        onDragStart={grab}
+        onDragEnd={release}
         onClick={(e) => {
           // A pull is not a click: only a plain tap opens the OJT portfolio.
           if (moved.current) e.preventDefault();
         }}
-        className={`absolute block cursor-grab rounded-md active:cursor-grabbing ${out ? "z-30" : ""}`}
+        className={`group/id absolute block cursor-grab rounded-md active:cursor-grabbing ${out ? "z-40" : "z-20"}`}
         aria-label="Open my OJT portfolio (or pull the ID for a closer look)"
       >
-        <span aria-hidden="true" className="absolute -top-[3%] left-[38%] z-10 h-[6%] w-[24%] rounded-sm bg-[linear-gradient(180deg,#d9d6d0,#8d8a94)]" />
-        <img src="/ojt/id-card.webp" alt="" width={638} height={1004} draggable={false} className={`relative block h-auto w-full rounded-md ring-1 ring-white/10 ${SHADOW}`} />
-        <Tag className="-bottom-3 left-1/2 -translate-x-1/2 -rotate-2">{short ? "my OJT →" : "OJT portfolio →"}</Tag>
+        <span className="block transition-transform duration-200 group-hover/id:-rotate-2 group-hover/id:scale-[1.04]">
+          <span aria-hidden="true" className="absolute -top-[3%] left-[38%] z-10 h-[6%] w-[24%] rounded-sm bg-[linear-gradient(180deg,#d9d6d0,#8d8a94)]" />
+          <img src="/ojt/id-card.webp" alt="" width={638} height={1004} draggable={false} className={`relative block h-auto w-full rounded-md ring-1 ring-white/10 ${SHADOW}`} />
+          <Tag className="-bottom-3 left-1/2 -translate-x-1/2 -rotate-2">{short ? "my OJT →" : "OJT portfolio →"}</Tag>
+        </span>
       </motion.a>
     </>
   );
@@ -503,7 +520,7 @@ function Desk({
         whileHover={{ ...lift, rotate: -3 }}
         whileTap={{ scale: 0.98 }}
         style={{ ...place(a.sketch), rotate: -6 }}
-        className="absolute block"
+        className={`absolute block ${portrait ? "z-10" : ""}`}
         aria-label="Open the sketchbook"
       >
         <span className={`relative block aspect-[3/4] rounded-r-md rounded-l-sm bg-[#17161b] ring-1 ring-white/10 ${SHADOW}`}>
@@ -526,7 +543,7 @@ function Desk({
         whileHover={lift}
         whileTap={{ scale: 0.98 }}
         style={place(a.scrap)}
-        className="group absolute block"
+        className={`group absolute block ${portrait ? "z-10" : ""}`}
         aria-label="Open the scrapbook"
       >
         <span className="relative block aspect-[4/3]">
@@ -603,7 +620,7 @@ function Desk({
         />
       </div>
 
-      <Badge spot={a.id} tilt={portrait ? 5 : 7} stage={stage} short={portrait} />
+      <Badge spot={a.id} tilt={portrait ? 5 : 7} stage={stage} short={portrait} big={Math.min(2.8, Math.max(1.6, a.idBig / a.id.w))} />
     </motion.div>
   );
 }
@@ -634,22 +651,22 @@ function DeskScene({ day, onLamp }: { day: boolean; onLamp: () => void }) {
   // Moves as one ready-drawn layer while zooming, and is redrawn sharp as it grows and when it stops.
   useZoomLayer(stage, scale, 4);
 
+  const side = (i: number) => SITES.slice(i * 3, i * 3 + 3);
   const preview = (
-    <>
-      {a.portrait && (
-        <>
-          {/* Either side of the phone-shaped preview: the code it's built from. */}
-          <span aria-hidden="true" className="absolute inset-y-[8%] left-[4%] w-[26%] bg-[repeating-linear-gradient(180deg,rgb(160_150_255/0.5)_0_2px,transparent_2px_7px)] [mask-image:linear-gradient(90deg,#000_30%,transparent_95%)]" />
-          <span aria-hidden="true" className="absolute inset-y-[8%] right-[4%] w-[26%] bg-[repeating-linear-gradient(180deg,rgb(242_236_225/0.35)_0_2px,transparent_2px_7px)] [mask-image:linear-gradient(270deg,#000_20%,transparent_90%)]" />
-        </>
-      )}
-      <div
-        className="absolute overflow-hidden"
-        style={{ left: a.pane.x - a.screen.x, top: a.pane.y - a.screen.y, width: size.w, height: size.h, transform: `scale(${a.pane.w / size.w})`, transformOrigin: "0 0" }}
-      >
+    <div
+      className="absolute"
+      style={{ left: a.pane.x - a.screen.x, top: a.pane.y - a.screen.y, width: size.w, height: size.h, transform: `scale(${a.pane.w / size.w})`, transformOrigin: "0 0" }}
+    >
+      {a.portrait &&
+        [-2, -1, 1, 2].map((n) => (
+          <div key={n} className="absolute top-0 h-full w-full" style={{ left: `${n * 100}%` }}>
+            <ProjectsTop ghost items={side(n < 0 ? n + 2 : (n + 1) % 3)} />
+          </div>
+        ))}
+      <div className="absolute inset-0">
         <ProjectsTop />
       </div>
-    </>
+    </div>
   );
 
   if (reduce) {
@@ -793,7 +810,7 @@ const KEYS = [
 ] as const;
 
 const CAP =
-  "relative inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] font-mono text-[11px] font-semibold uppercase tracking-[0.08em] no-underline transition-[translate,box-shadow] duration-100 hover:translate-y-[2px] active:translate-y-[4px]";
+  "relative inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] font-mono text-[10px] font-semibold uppercase tracking-[0.08em] md:h-11 md:text-[11px] no-underline transition-[translate,box-shadow] duration-100 hover:translate-y-[2px] active:translate-y-[4px]";
 const CAP_PAPER =
   "bg-[linear-gradient(180deg,var(--key-hi),var(--key))] text-[color:var(--key-ink)] shadow-[0_4px_0_var(--key-lo),0_9px_14px_rgb(0_0_0/0.35)] hover:shadow-[0_2px_0_var(--key-lo),0_6px_10px_rgb(0_0_0/0.35)] active:shadow-[0_0_0_var(--key-lo),0_2px_4px_rgb(0_0_0/0.35)]";
 const CAP_LILAC =
@@ -827,8 +844,8 @@ function Keys({ day, onToggle, vars }: { day: boolean; onToggle: () => void; var
   const section = (i: number, big = false) => {
     const [id, label] = KEYS[i]!;
     return (
-      <a key={label} href={`#${id}`} onClick={go(id)} className={`${CAP} ${CAP_PAPER} ${big ? "h-16 text-[13px]" : "px-3.5"}`}>
-        <span aria-hidden="true" className={`absolute left-2 top-1.5 opacity-50 ${big ? "text-[10px]" : "text-[8px]"}`}>
+      <a key={label} href={`#${id}`} onClick={go(id)} className={`${CAP} ${CAP_PAPER} ${big ? "h-11 justify-start pl-8 text-[11px]" : "px-3.5"}`}>
+        <span aria-hidden="true" className="absolute left-2 top-1.5 text-[8px] opacity-50">
           {i + 1}
         </span>
         {label}
@@ -836,13 +853,13 @@ function Keys({ day, onToggle, vars }: { day: boolean; onToggle: () => void; var
     );
   };
   const lamp = (
-    <button type="button" onClick={onToggle} aria-pressed={day} aria-label={day ? "Switch to the night desk" : "Switch to the day desk"} className={`${CAP} ${CAP_PAPER} w-11`}>
+    <button type="button" onClick={onToggle} aria-pressed={day} aria-label={day ? "Switch to the night desk" : "Switch to the day desk"} className={`${CAP} ${CAP_PAPER} w-10 md:w-11`}>
       {day ? <Moon className="size-[18px]" aria-hidden="true" /> : <Sun className="size-[18px]" aria-hidden="true" />}
     </button>
   );
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start justify-between gap-2 px-4 pt-3 md:px-6">
-      <a href="#top" onClick={go("top")} aria-label="Art of Rain, back to the desk" className={`${CAP} ${CAP_PAPER} pointer-events-auto w-11 overflow-hidden p-0.5`}>
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start justify-between gap-2 px-3 pt-2.5 md:px-6 md:pt-3">
+      <a href="#top" onClick={go("top")} aria-label="Art of Rain, back to the desk" className={`${CAP} ${CAP_PAPER} pointer-events-auto w-10 overflow-hidden p-0.5 md:w-11`}>
         <img src="/ojt/mark.webp" alt="" width={40} height={40} className="size-full rounded-lg object-cover" />
       </a>
       <div className="pointer-events-auto flex items-center gap-2">
@@ -851,38 +868,33 @@ function Keys({ day, onToggle, vars }: { day: boolean; onToggle: () => void; var
         </nav>
         {lamp}
         {/* The wide key: the OJT portfolio. */}
-        <a href={OJT} className={`${CAP} ${CAP_LILAC} px-4`}>
-          OJT<span className="max-[359px]:hidden">&nbsp;portfolio</span> <CornerDownLeft className="size-4" aria-hidden="true" />
+        <a href={OJT} className={`${CAP} ${CAP_LILAC} px-3 md:px-4`}>
+          OJT<span className="max-[389px]:hidden">&nbsp;portfolio</span> <CornerDownLeft className="size-4" aria-hidden="true" />
         </a>
         {/* Phones: one menu key opens a tray of keys. */}
         <Dialog.Root open={open} onOpenChange={setOpen}>
-          <Dialog.Trigger className={`${CAP} ${CAP_PAPER} w-11 md:hidden`} aria-label="Open the menu">
+          <Dialog.Trigger className={`${CAP} ${CAP_PAPER} w-10 md:hidden`} aria-label="Open the menu">
             <Menu className="size-[18px]" aria-hidden="true" />
           </Dialog.Trigger>
           <Dialog.Portal>
             <Dialog.Overlay className="fixed inset-0 z-50 animate-[fade-in_0.2s_ease-out] bg-black/60" />
             <Dialog.Content
               style={vars}
-              className="fixed inset-x-3 top-3 z-50 animate-[enter-up_0.28s_ease-out] rounded-2xl bg-[#1d1c23] p-3 pb-4 shadow-[0_30px_60px_rgb(0_0_0/0.6)] ring-1 ring-white/10"
+              className="fixed right-3 top-2.5 z-50 w-[13.5rem] animate-[enter-up_0.24s_ease-out] rounded-2xl bg-[#1d1c23] p-2.5 shadow-[0_30px_60px_rgb(0_0_0/0.6)] ring-1 ring-white/10"
             >
               <div className="flex items-center justify-between">
-                <Dialog.Title className="pl-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[#aba4b5]">Menu</Dialog.Title>
-                <Dialog.Close className={`${CAP} ${CAP_PAPER} w-11`} aria-label="Close the menu">
+                <Dialog.Title className="pl-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#aba4b5]">Menu</Dialog.Title>
+                <Dialog.Close className={`${CAP} ${CAP_PAPER} w-10`} aria-label="Close the menu">
                   <X className="size-[18px]" aria-hidden="true" />
                 </Dialog.Close>
               </div>
               <Dialog.Description className="sr-only">Jump to a section of the portfolio.</Dialog.Description>
-              <nav aria-label="Sections" className="mt-3 grid grid-cols-2 gap-2.5">
+              <nav aria-label="Sections" className="mt-2.5 grid gap-2">
                 {KEYS.map((_, i) => section(i, true))}
-              </nav>
-              <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-                <a href={site.resume} target="_blank" rel="noreferrer" className={`${CAP} ${CAP_PAPER} h-12`}>
+                <a href={site.resume} target="_blank" rel="noreferrer" className={`${CAP} ${CAP_PAPER} h-11 justify-start pl-8 text-[11px]`}>
                   Résumé <ArrowUpRight className="size-4" aria-hidden="true" />
                 </a>
-                <a href={OJT} className={`${CAP} ${CAP_LILAC} h-12`}>
-                  OJT portfolio <CornerDownLeft className="size-4" aria-hidden="true" />
-                </a>
-              </div>
+              </nav>
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>
