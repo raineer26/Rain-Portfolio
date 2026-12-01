@@ -107,7 +107,7 @@ function Hand({ set }: { set: (typeof HANDS)[number] }) {
                 {/* The landing: a flash behind the card, two rings and a scatter of sparks. Drawn once per card played. */}
                 {!reduce && (
                   <span key={played!.n} aria-hidden="true" className="pointer-events-none absolute inset-0">
-                    <motion.span className="absolute -inset-[30%] rounded-full" style={{ background: `radial-gradient(circle, ${glow}, transparent 62%)` }} initial={{ opacity: 0 }} animate={{ opacity: [0, 0.9, 0.3] }} transition={{ duration: 0.9, delay: 0.28, times: [0, 0.25, 1] }} />
+                    <motion.span className="absolute -inset-x-[55%] -inset-y-[28%]" style={{ background: `radial-gradient(ellipse closest-side, ${glow}, transparent)` }} initial={{ opacity: 0 }} animate={{ opacity: [0, 0.9, 0.3] }} transition={{ duration: 0.9, delay: 0.28, times: [0, 0.25, 1] }} />
                     {[0, 1].map((k) => (
                       <motion.span key={k} className="absolute inset-0 rounded-[7%/4.5%] border-2" style={{ borderColor: glow }} initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: [0.9, 1.7], opacity: [0.9, 0] }} transition={{ duration: 0.75, delay: 0.3 + k * 0.16, ease: "easeOut" }} />
                     ))}
@@ -119,7 +119,7 @@ function Hand({ set }: { set: (typeof HANDS)[number] }) {
                     })}
                   </span>
                 )}
-                <motion.button layoutId={card.id} type="button" onClick={() => open(hand, hand.indexOf(card))} aria-label={`${card.title}: look closer`} className="absolute inset-0 block overflow-hidden rounded-[5%/3%] shadow-[0_18px_40px_rgb(0_0_0/0.55)]" transition={{ type: "spring", stiffness: 240, damping: 24 }}>
+                <motion.button key={card.id} layoutId={card.id} type="button" onClick={() => open(hand, hand.indexOf(card))} aria-label={`${card.title}: look closer`} className="absolute inset-0 block overflow-hidden rounded-[5%/3%] shadow-[0_18px_40px_rgb(0_0_0/0.55)]" transition={{ type: "spring", stiffness: 240, damping: 24 }}>
                   <Picture src={card.src} alt="" sizes="(min-width: 640px) 200px, 34vw" className="block size-full object-cover" />
                 </motion.button>
               </>
