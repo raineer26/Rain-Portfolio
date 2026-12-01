@@ -361,7 +361,7 @@ function Desk({
   const home = `@${Math.round(a.screen.x)},${Math.round(a.screen.y)},${Math.round(a.screen.w)}`;
   const pool = portrait ? "85% 8%" : "20% 14%";
   return (
-    <motion.div ref={stage} className="absolute inset-0" style={{ scale, transformOrigin: origin }}>
+    <motion.div ref={stage} className="absolute inset-0" style={{ scale, transformOrigin: origin, willChange: canDrag ? undefined : "transform" }}>
       {/* The desk top and its grain. */}
       <div className="absolute inset-0 bg-[color:var(--desk)] bg-[repeating-linear-gradient(91deg,var(--grain)_0_2px,transparent_2px_11px)]" />
       {day ? (
@@ -558,8 +558,11 @@ function DeskScene({ day, onLamp }: { day: boolean; onLamp: () => void }) {
     const e = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     return 1 + (s - 1) * e;
   });
-  // Moves as one ready-drawn layer while zooming, and is redrawn sharp as it grows and when it stops.
-  useZoomLayer(stage, scale, 4);
+  // With a mouse (a computer): the desk moves as a ready-drawn layer and is redrawn sharp as it grows. On touch
+  // screens redrawing the whole desk at several times its size stalls the zoom, so there it stays one layer, drawn
+  // once. Either way the page inside the laptop is a layer of its own (below), so it arrives sharp.
+  const none = useRef<HTMLDivElement>(null);
+  useZoomLayer(canDrag ? stage : none, scale, 4);
 
   const side = (i: number) => SITES.slice(i * 3, i * 3 + 3);
   const preview = (
@@ -573,7 +576,8 @@ function DeskScene({ day, onLamp }: { day: boolean; onLamp: () => void }) {
             <ProjectsTop ghost items={side(n < 0 ? n + 2 : (n + 1) % 3)} />
           </div>
         ))}
-      <div className="absolute inset-0">
+      {/* will-change keeps this drawn at full size while it is shown small, so nothing has to be redrawn on arrival. */}
+      <div className="absolute inset-0 [will-change:transform]">
         <ProjectsTop />
       </div>
     </div>
@@ -606,44 +610,45 @@ function DeskScene({ day, onLamp }: { day: boolean; onLamp: () => void }) {
 // ---------- The sketchbook ----------
 
 /** How many strips a turning sheet is cut into: each one bends a little more than the last, so the paper curves. */
-const STRIPS = 8;
+const STRIPS = { mouse: 8, touch: 5 };
 
 type Turn = { lead: MotionValue<number>; bend: MotionValue<number>; shade: MotionValue<number> };
 
 /** One strip of a turning sheet, holding the next strip at its far edge. */
-function Strip({ k, turn, front, back }: { k: number; turn: Turn; front: ReactNode; back: ReactNode }) {
+function Strip({ k, of, turn, front, back }: { k: number; of: number; turn: Turn; front: ReactNode; back: ReactNode }) {
   return (
     <motion.div
-      style={{ rotateY: k === 0 ? turn.lead : turn.bend, transformOrigin: "0% 50%", left: k === 0 ? 0 : "100%", width: k === 0 ? `${100 / STRIPS}%` : "100%" }}
+      style={{ rotateY: k === 0 ? turn.lead : turn.bend, transformOrigin: "0% 50%", left: k === 0 ? 0 : "100%", width: k === 0 ? `${100 / of}%` : "100%" }}
       className="absolute top-0 h-full [transform-style:preserve-3d]"
     >
       {/* A hair of overlap hides the seams between strips. */}
       <div className="absolute inset-0 [backface-visibility:hidden] [clip-path:inset(0_-1px_0_0)]">
-        <div className="absolute top-0 h-full" style={{ width: `${STRIPS * 100}%`, left: `${-k * 100}%` }}>
+        <div className="absolute top-0 h-full" style={{ width: `${of * 100}%`, left: `${-k * 100}%` }}>
           {front}
         </div>
         <motion.span style={{ opacity: turn.shade }} className="absolute inset-0 bg-black" />
       </div>
       <div className="absolute inset-0 [backface-visibility:hidden] [clip-path:inset(0_0_0_-1px)] [transform:rotateY(180deg)]">
-        <div className="absolute top-0 h-full" style={{ width: `${STRIPS * 100}%`, left: `${-(STRIPS - 1 - k) * 100}%` }}>
+        <div className="absolute top-0 h-full" style={{ width: `${of * 100}%`, left: `${-(of - 1 - k) * 100}%` }}>
           {back}
         </div>
         <motion.span style={{ opacity: turn.shade }} className="absolute inset-0 bg-black" />
       </div>
-      {k < STRIPS - 1 && <Strip k={k + 1} turn={turn} front={front} back={back} />}
+      {k < of - 1 && <Strip k={k + 1} of={of} turn={turn} front={front} back={back} />}
     </motion.div>
   );
 }
 
 /** One sheet: it lifts from its outer edge, curves over the spine and settles flat on the other side. */
-function Leaf({ p, i, n, front, back }: { p: MotionValue<number>; i: number; n: number; front: ReactNode; back: ReactNode }) {
+function Leaf({ p, i, n, strips, front, back }: { p: MotionValue<number>; i: number; n: number; strips: number; front: ReactNode; back: ReactNode }) {
   const from = 0.08 + i * (0.84 / n);
   const t = useTransform(p, [from, from + 0.7 / n], [0, 1]);
   const curl = (v: number) => Math.sin(Math.PI * v);
   const turn: Turn = {
     // The spine strip trails, and every strip after it bends further ahead: the outer edge leads the turn.
     lead: useTransform(t, (v) => -180 * v + 26 * curl(v)),
-    bend: useTransform(t, (v) => -7.8 * curl(v)),
+    // The same total curl whatever the number of strips.
+    bend: useTransform(t, (v) => (-55 / (strips - 1)) * curl(v)),
     shade: useTransform(t, (v) => 0.16 * curl(v)),
   };
   const zIndex = useTransform(t, (v) => (v < 0.5 ? n - i : i + 1));
@@ -658,7 +663,7 @@ function Leaf({ p, i, n, front, back }: { p: MotionValue<number>; i: number; n: 
   return (
     <motion.div style={{ zIndex }} className="absolute left-1/2 top-0 h-full w-1/2 [transform-style:preserve-3d]">
       {lying === "air" ? (
-        <Strip k={0} turn={turn} front={front} back={back} />
+        <Strip k={0} of={strips} turn={turn} front={front} back={back} />
       ) : (
         <div className={`absolute top-0 h-full w-full ${lying === "left" ? "right-full" : "left-0"}`}>{lying === "left" ? back : front}</div>
       )}
@@ -689,6 +694,7 @@ function SketchbookScene({ day }: { day: boolean }) {
   // The spring lets a page finish its curve after the scroll has stopped, instead of freezing mid-air.
   const smooth = useSpring(p, { stiffness: 90, damping: 24, mass: 0.7 });
   const reduce = useReducedMotion();
+  const strips = useMediaQuery("(hover: hover) and (pointer: fine)") ? STRIPS.mouse : STRIPS.touch;
   // Five sheets: with the title page and the last page, that's all eleven sketches.
   const n = 5;
   return (
@@ -712,7 +718,7 @@ function SketchbookScene({ day }: { day: boolean }) {
             <Page id={2 * n} side="right" />
           </div>
           {Array.from({ length: n }, (_, i) => (
-            <Leaf key={i} p={smooth} i={i} n={n} front={<Page id={2 * i} side="right" />} back={<Page id={2 * i + 1} side="left" />} />
+            <Leaf key={i} p={smooth} i={i} n={n} strips={strips} front={<Page id={2 * i} side="right" />} back={<Page id={2 * i + 1} side="left" />} />
           ))}
           {/* The spiral binding down the middle. */}
           <span aria-hidden="true" className="pointer-events-none absolute inset-y-[3%] left-1/2 z-20 w-[1.6%] -translate-x-1/2 bg-[repeating-linear-gradient(180deg,#b9b6bf_0_4px,#55525c_4px_5px,transparent_5px_14px)]" />
