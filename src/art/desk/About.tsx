@@ -1,94 +1,232 @@
-// About: a photo taped down, a few lines, what I work with (the building tools first), my internship on an index
-// card, and the resume to view or download.
+// About, laid out like the first portfolio's: the title card, a big line, the bio with its highlights, a side note
+// and the mascot's speech bubble on the left; a Tools / Skills switch on the right. Below: the internship on an
+// index card, a photo, and the resume.
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Download, Eye } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { experience, profile, tools } from "@/content/profile";
 import { isTbd, str } from "@/content/tbd";
 import { Picture, Reveal } from "../components/Art";
 import { pic } from "../pic";
-import { CAP, CAP_LILAC, CAP_PAPER, Kicker, Mark, OJT, Sticker, Tape } from "./kit";
+import { materials } from "../site";
+import { CAP, CAP_LILAC, CAP_PAPER, Mark, OJT, Sticker, Tape } from "./kit";
 
-function Chips({ label, items }: { label: string; items: string[] }) {
+const QUEST = "Current quest: a UI/UX or front-end role where design, code and storytelling meet.";
+// The levels are my own estimates, carried over from the first portfolio.
+const SKILLS = [
+  ["Digital Illustration", 90],
+  ["Game Card Illustration", 88],
+  ["Character Concept Art", 85],
+  ["Logo & Brand Design", 82],
+  ["UI/UX Design", 80],
+  ["Storyboarding", 78],
+  ["Print & Poster Design", 75],
+  ["Wireframing", 72],
+  ["3D Modeling", 45],
+] as const;
+const ALSO = ["Front-end development", "Quality assurance testing"];
+
+/** The mascot's line, typed out once it scrolls into view. */
+function Typed({ text }: { text: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const seen = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
+  const reduce = useReducedMotion();
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!seen || reduce) return;
+    const t = window.setInterval(() => setN((k) => (k >= text.length ? (window.clearInterval(t), k) : k + 1)), 22);
+    return () => window.clearInterval(t);
+  }, [seen, reduce, text]);
+  const shown = reduce ? text.length : n;
   return (
-    <div className="grid gap-2 sm:grid-cols-[6.5rem_1fr] sm:gap-4">
-      <dt className="pt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-dim">{label}</dt>
-      <dd className="flex flex-wrap gap-1.5">
-        {items.map((t) => (
-          <span key={t} className="rounded-md border border-hair bg-night/40 px-2.5 py-1 font-mono text-[12px] text-cream">
-            {t}
-          </span>
-        ))}
-      </dd>
+    <p ref={ref} className="text-[0.95rem] leading-relaxed text-cream" aria-label={text}>
+      <span aria-hidden="true">{text.slice(0, shown)}</span>
+      {/* The rest holds the bubble's size, so it doesn't grow as the words arrive. */}
+      <span aria-hidden="true" className="invisible">{text.slice(shown)}</span>
+    </p>
+  );
+}
+
+function Panel({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`rounded-2xl border border-hair bg-night/45 p-5 ${className}`}>
+      <h3 className="mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-dim">{title}</h3>
+      {children}
     </div>
   );
 }
 
+const Chips = ({ items }: { items: string[] }) => (
+  <ul className="flex flex-wrap gap-1.5">
+    {items.map((t) => (
+      <li key={t} className="rounded-full border border-hair bg-hall px-3 py-1 font-mono text-[11.5px] text-cream transition-colors duration-200 hover:border-lilac">
+        {t}
+      </li>
+    ))}
+  </ul>
+);
+
+function Tools() {
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useInView(ref);
+  const reduce = useReducedMotion();
+  return (
+    <div ref={ref} className="grid gap-3">
+      {/* The building tools come first. */}
+      <div className="grid gap-3 sm:grid-cols-[1.35fr_1fr]">
+        <Panel title="Dev stack">
+          <Chips items={tools.development} />
+        </Panel>
+        <Panel title="Collaboration">
+          <Chips items={tools.collaboration} />
+        </Panel>
+      </div>
+      <Panel title="Creative suite">
+        <ul className="grid grid-cols-3 place-items-center gap-x-3 gap-y-4 sm:grid-cols-6">
+          {materials.draw.map((tool, i) => (
+            <li key={tool.name} className="group flex flex-col items-center">
+              {/* The icons bob gently, only while they're on screen. */}
+              <motion.img
+                src={pic(tool.icon).src}
+                alt=""
+                width={64}
+                height={64}
+                loading="lazy"
+                animate={seen && !reduce ? { y: [0, -5, 0] } : { y: 0 }}
+                transition={{ duration: 3 + (i % 3) * 0.5, delay: i * 0.2, repeat: seen && !reduce ? Infinity : 0, ease: "easeInOut" }}
+                className="size-14 object-contain transition-transform duration-300 group-hover:scale-110 sm:size-16"
+              />
+              <span className="mt-1.5 font-mono text-[10.5px] text-muted">{tool.name}</span>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+    </div>
+  );
+}
+
+function Skills() {
+  const reduce = useReducedMotion();
+  return (
+    <Panel title="What I'm good at">
+      <ul className="grid gap-2.5">
+        {SKILLS.map(([label, level], i) => (
+          <li key={label}>
+            <div className="mb-1 flex items-baseline justify-between">
+              <span className="text-[0.82rem] font-semibold text-cream">{label}</span>
+              <span className="font-mono text-[10px] tabular-nums text-dim">{level}%</span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-cream/10">
+              {/* The bar grows by scaling, which costs nothing to animate. */}
+              <motion.div
+                className="h-full origin-left rounded-full bg-lilac"
+                style={{ width: `${level}%` }}
+                initial={reduce ? false : { scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.7, delay: i * 0.05, ease: "easeOut" }}
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-[0.82rem] text-muted">
+        And on the IT side: <span className="font-semibold text-cream">{ALSO.join(" and ").toLowerCase()}</span>, from the internship.
+      </p>
+    </Panel>
+  );
+}
+
 export default function About() {
+  const [tab, setTab] = useState<"tools" | "skills">("tools");
   // Only what's been confirmed: placeholder entries in the shared profile are left out.
   const jobs = experience.filter((e) => !isTbd(e.title));
   return (
-    <section id="about" className="scroll-mt-16 bg-hall py-20 md:py-28">
-      <div className="wrap grid items-start gap-14 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-16">
-        {/* The photo: a print taped to the page, with a sticker for company. */}
-        <Reveal className="relative mx-auto w-[min(21rem,82%)] lg:sticky lg:top-24">
-          <div className="relative -rotate-3 bg-[#f4f0e6] p-3 pb-14 shadow-[0_24px_50px_rgb(0_0_0/0.4)]">
-            <Tape className="-top-2.5 left-1/2 -translate-x-1/2 rotate-2" />
-            <Picture src={profile.photo} alt="Raineer Rosado" sizes="(min-width: 1024px) 22vw, 70vw" className="block aspect-[4/5] w-full object-cover object-top" />
-            <p className="absolute inset-x-0 bottom-3 text-center font-hand text-[1.45rem] font-bold text-[#2a2830]">hi, I'm Rain</p>
-          </div>
-          <img src={pic("/cute-icon-2.png").src} alt="" loading="lazy" className="absolute -bottom-7 -right-6 w-24 rotate-12 [filter:drop-shadow(0_6px_8px_rgb(0_0_0/0.35))]" />
-        </Reveal>
-
-        <div>
-          <h2>
-            <Sticker name="about_me" alt="About me" className="-ml-1 w-[min(21rem,72%)] -rotate-2" />
-          </h2>
-          <Reveal>
-            <p className="mt-7 text-[1.2rem] leading-relaxed text-cream">
-              I'm <strong className="font-semibold">Raineer Rosado</strong>, an IT student. I <Mark>build</Mark> what I <Mark>design</Mark>. {str(profile.careerObjective)}
+    <section id="about" className="relative scroll-mt-16 overflow-hidden bg-hall py-20 md:py-28">
+      {/* A faint grid, as before. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--color-hair)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-hair)_1px,transparent_1px)] opacity-60 [background-size:60px_60px] [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]" />
+      <div className="wrap relative">
+        <div className="grid gap-10 md:grid-cols-2 md:gap-14">
+          <div>
+            <h2>
+              <Sticker name="about_me" alt="About me" className="-ml-1 w-44 -rotate-1 sm:w-52" />
+            </h2>
+            <p className="mt-5 font-display text-[clamp(2.5rem,6.4vw,5rem)] font-black uppercase leading-[0.9] tracking-tight text-cream">
+              IT student,
+              <br />
+              <span className="text-lilac-hi">creative designer</span>
             </p>
-          </Reveal>
-
-          <Reveal>
-            <Kicker className="mt-12">What I work with</Kicker>
-            <dl className="mt-4 grid gap-4">
-              <Chips label="Build" items={tools.development} />
-              <Chips label="Design" items={tools.design} />
-              <Chips label="Team" items={tools.collaboration} />
-            </dl>
-          </Reveal>
-
-          {jobs.length > 0 && (
             <Reveal>
-              <Kicker className="mt-12">Experience</Kicker>
-              <ul className="mt-4 grid gap-5">
-                {jobs.map((job) => (
-                  <li
-                    key={str(job.title)}
-                    className="relative rotate-[0.6deg] bg-[#f4f0e6] bg-[repeating-linear-gradient(180deg,transparent_0_27px,rgb(27_26_31/0.1)_27px_28px)] p-5 pt-6 text-[#1b1a1f] shadow-[0_14px_30px_rgb(0_0_0/0.3)] sm:p-6"
-                  >
-                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-2 bg-lilac-lo" />
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#55525c]">{str(job.dates)}</p>
-                    <h3 className="mt-1 font-display text-2xl font-semibold tracking-tight">
-                      {str(job.title)} <span className="font-normal text-[#55525c]">· {str(job.org)}</span>
-                    </h3>
-                    <p className="mt-2 leading-[28px]">{str(job.summary)}</p>
-                    <a href={OJT} className="mt-3 inline-flex min-h-11 items-center gap-1 font-semibold text-[#4338b8] underline decoration-[#4338b8]/40 underline-offset-4 hover:decoration-[#4338b8]">
-                      Open the OJT portfolio <ArrowUpRight className="size-4" aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <p className="mt-7 leading-relaxed text-cream/85">
+                I'm an <Mark>IT student</Mark> drawn to the <Mark>creative side</Mark> of technology. I love exploring digital illustration, user interface design, and character concept art. For me, the most exciting part of any project is figuring out the visuals, the mood, and the storytelling elements that <Mark>make an experience feel alive</Mark>.
+              </p>
+              <p className="mt-4 border-l-2 border-lilac/50 pl-4 text-[0.95rem] leading-relaxed text-muted">
+                And I build what I design. During a 486-hour internship in an IT department I built two HR systems from scratch and worked on four company websites, in React and TypeScript.
+              </p>
             </Reveal>
-          )}
+            {/* The mascot's speech bubble. */}
+            <div className="mt-7 flex items-start gap-3">
+              <img src="/ojt/mark.webp" alt="" width={48} height={48} loading="lazy" className="size-12 shrink-0 rounded-full bg-[#f1ece1]" />
+              <div className="relative rounded-2xl rounded-tl-sm border border-hair bg-night/45 px-5 py-4">
+                <Typed text={QUEST} />
+              </div>
+            </div>
+          </div>
 
-          <Reveal className="mt-10 flex flex-wrap gap-3">
-            <a href={profile.resume.href} target="_blank" rel="noreferrer" className={`${CAP} ${CAP_LILAC} px-4`}>
-              <Eye className="size-4" aria-hidden="true" /> View my résumé
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-            <a href={profile.resume.href} download className={`${CAP} ${CAP_PAPER} px-4`}>
-              <Download className="size-4" aria-hidden="true" /> Download (PDF)
-            </a>
+          <div>
+            <div className="mb-4 inline-flex gap-1 rounded-full border border-hair bg-night/45 p-1" role="group" aria-label="Tools or skills">
+              {(["tools", "skills"] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={tab === t}
+                  onClick={() => setTab(t)}
+                  className={`min-h-9 rounded-full px-5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors duration-200 ${tab === t ? "bg-lilac text-night" : "text-muted hover:text-cream"}`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+            <div key={tab} className="animate-[fade-in_0.25s_ease-out]">
+              {tab === "tools" ? <Tools /> : <Skills />}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-14 grid items-start gap-10 md:mt-20 md:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] md:gap-14">
+          <div>
+            {jobs.map((job) => (
+              <Reveal
+                key={str(job.title)}
+                className="relative -rotate-[0.5deg] bg-[#f4f0e6] bg-[repeating-linear-gradient(180deg,transparent_0_27px,rgb(27_26_31/0.1)_27px_28px)] p-5 pt-6 text-[#1b1a1f] shadow-[0_14px_30px_rgb(0_0_0/0.3)] sm:p-6"
+              >
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-2 bg-lilac-lo" />
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#55525c]">Experience · {str(job.dates)}</p>
+                <h3 className="mt-1 font-display text-2xl font-semibold tracking-tight">
+                  {str(job.title)} <span className="font-normal text-[#55525c]">· {str(job.org)}</span>
+                </h3>
+                <p className="mt-2 leading-[28px]">{str(job.summary)}</p>
+                <a href={OJT} className="mt-3 inline-flex min-h-11 items-center gap-1 font-semibold text-[#4338b8] underline decoration-[#4338b8]/40 underline-offset-4 hover:decoration-[#4338b8]">
+                  Open the OJT portfolio <ArrowUpRight className="size-4" aria-hidden="true" />
+                </a>
+              </Reveal>
+            ))}
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href={profile.resume.href} target="_blank" rel="noreferrer" className={`${CAP} ${CAP_LILAC} px-4`}>
+                <Eye className="size-4" aria-hidden="true" /> View my résumé
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+              <a href={profile.resume.href} download className={`${CAP} ${CAP_PAPER} px-4`}>
+                <Download className="size-4" aria-hidden="true" /> Download (PDF)
+              </a>
+            </div>
+          </div>
+          {/* A print taped to the page. */}
+          <Reveal className="relative mx-auto w-[min(17rem,72%)]">
+            <div className="relative rotate-3 bg-[#f4f0e6] p-3 pb-12 shadow-[0_24px_50px_rgb(0_0_0/0.4)]">
+              <Tape className="-top-2.5 left-1/2 -translate-x-1/2 -rotate-2" />
+              <Picture src={profile.photo} alt="Raineer Rosado" sizes="(min-width: 768px) 17rem, 60vw" className="block aspect-[4/5] w-full object-cover object-top" />
+              <p className="absolute inset-x-0 bottom-2.5 text-center font-hand text-[1.4rem] font-bold text-[#2a2830]">hi, I'm Rain</p>
+            </div>
           </Reveal>
         </div>
       </div>
