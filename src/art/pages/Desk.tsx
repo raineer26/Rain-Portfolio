@@ -13,7 +13,7 @@ import { pic } from "../pic";
 import { site } from "../site";
 import { pauseScroll, scrollToId, useMediaQuery, useProgress, useZoomLayer } from "../lib/motion";
 import { CAP, CAP_LILAC, CAP_PAPER, DAY_VARS, Mark, NIGHT_VARS, OJT, SHADOW, Sticker, Tag, ThemeProvider } from "../desk/kit";
-import { CaseStudies, ProjectsMore, ProjectsTop, SITES } from "../desk/Projects";
+import { CaseStudies, PROJECT_COUNT, ProjectsMore, ProjectsTop, ProjectsTour, SITES, ViewToggle, type View } from "../desk/Projects";
 
 // Below the first screens: loaded on their own, so the desk appears sooner.
 const Game = lazy(() => import("../desk/Game"));
@@ -25,7 +25,9 @@ const Contact = lazy(() => import("../desk/Contact"));
 
 /** How much of the first scroll the camera needs; the pin holds a little longer. */
 const ARRIVE = 0.84;
-const SCENE_SVH = 360;
+/** The scroll the camera takes to get into the laptop, and the scroll each project gets in the tour (in svh). */
+const ZOOM_SVH = 260;
+const SLIDE_SVH = 55;
 
 // ---------- Where everything sits ----------
 
@@ -539,7 +541,7 @@ function Desk({
 }
 
 /** Scroll 1: from the whole desk into the laptop's screen. A light spring keeps the camera gliding. */
-function DeskScene({ day, onLamp }: { day: boolean; onLamp: () => void }) {
+function DeskScene({ day, onLamp, view, onView }: { day: boolean; onLamp: () => void; view: View; onView: (v: View) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const pin = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -556,7 +558,12 @@ function DeskScene({ day, onLamp }: { day: boolean; onLamp: () => void }) {
   const cx = a.pane.x + a.pane.w / 2;
   const cy = a.pane.y + a.pane.h / 2;
   const origin = `${(cx * s - size.w / 2) / (s - 1)}px ${(cy * s - size.h / 2) / (s - 1)}px`;
-  const scale = useTransform(smooth, (v) => {
+  // The scene is the zoom, then (in the tour) the row of projects sliding past inside the screen.
+  const tour = view === "tour" && !reduce;
+  const tourSvh = tour ? (PROJECT_COUNT - 1) * SLIDE_SVH : 0;
+  const total = ZOOM_SVH + tourSvh;
+  const scale = useTransform(smooth, (p01) => {
+    const v = Math.min(1, (p01 * total) / ZOOM_SVH);
     const x = Math.min(1, Math.max(0, (v - 0.06) / (ARRIVE - 0.06)));
     const e = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     return 1 + (s - 1) * e;
@@ -566,6 +573,10 @@ function DeskScene({ day, onLamp }: { day: boolean; onLamp: () => void }) {
   // once. Either way the page inside the laptop is a layer of its own (below), so it arrives sharp.
   const none = useRef<HTMLDivElement>(null);
   useZoomLayer(canDrag ? stage : none, scale, 4);
+  // 0 on the first project, 1 on the last: it starts once the camera has arrived.
+  const arrived = ZOOM_SVH * (ARRIVE + 0.03);
+  const tp = useTransform(smooth, (p01) => (tour ? Math.min(1, Math.max(0, (p01 * total - arrived) / (total - arrived))) : 0));
+  const toggle = <ViewToggle view={view} onChange={onView} />;
 
   const side = (i: number) => SITES.slice(i * 3, i * 3 + 3);
   const preview = (
@@ -574,15 +585,14 @@ function DeskScene({ day, onLamp }: { day: boolean; onLamp: () => void }) {
       style={{ left: a.pane.x - a.screen.x, top: a.pane.y - a.screen.y, width: size.w, height: size.h, transform: `scale(${a.pane.w / size.w})`, transformOrigin: "0 0" }}
     >
       {a.portrait &&
+        !tour &&
         [-2, -1, 1, 2].map((n) => (
           <div key={n} className="absolute top-0 h-full w-full" style={{ left: `${n * 100}%` }}>
             <ProjectsTop ghost items={side(n < 0 ? n + 2 : (n + 1) % 3)} />
           </div>
         ))}
       {/* will-change keeps this drawn at full size while it is shown small, so nothing has to be redrawn on arrival. */}
-      <div className="absolute inset-0 [will-change:transform]">
-        <ProjectsTop />
-      </div>
+      <div className="absolute inset-0 [will-change:transform]">{tour ? <ProjectsTour tp={tp} width={size.w} toggle={toggle} /> : <ProjectsTop toggle={reduce ? undefined : toggle} />}</div>
     </div>
   );
 
@@ -600,9 +610,9 @@ function DeskScene({ day, onLamp }: { day: boolean; onLamp: () => void }) {
     );
   }
   return (
-    <div ref={ref} className="relative" style={{ height: `${SCENE_SVH}svh` }}>
+    <div ref={ref} className="relative" style={{ height: `${100 + total}svh` }}>
       {/* Where "Projects" lands: the moment the camera is inside the screen. */}
-      <span id="projects" aria-hidden="true" className="absolute left-0" style={{ top: `${(SCENE_SVH - 100) * (ARRIVE + 0.04)}svh` }} />
+      <span id="projects" aria-hidden="true" className="absolute left-0" style={{ top: `${ZOOM_SVH * (ARRIVE + 0.04)}svh` }} />
       <div ref={pin} className="sticky top-0 h-svh overflow-hidden bg-night">
         <Desk a={a} day={day} stage={stage} scale={scale} origin={origin} preview={preview} onLamp={onLamp} canDrag={canDrag} />
       </div>
@@ -829,6 +839,7 @@ function Keys({ day, onToggle, vars }: { day: boolean; onToggle: () => void; var
 }
 
 const THEME_KEY = "art-of-rain-desk";
+const VIEW_KEY = "art-of-rain-projects";
 
 export default function DeskPage() {
   // Night unless the visitor chose day last time (kept in their browser only).
@@ -851,6 +862,28 @@ export default function DeskPage() {
       }),
   );
   const vars = day ? { ...NIGHT_VARS, ...DAY_VARS } : NIGHT_VARS;
+  // Projects: the tour on a wide screen, the grid on a small one, unless the visitor has chosen.
+  const wide = useMediaQuery("(min-width: 1024px)");
+  const reduce = useReducedMotion();
+  const [chosen, setChosen] = useState<View | null>(() => {
+    try {
+      const v = localStorage.getItem(VIEW_KEY);
+      return v === "tour" || v === "grid" ? v : null;
+    } catch {
+      return null;
+    }
+  });
+  const view: View = chosen ?? (wide ? "tour" : "grid");
+  const [onView] = useState(() => (v: View) => {
+    setChosen(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      /* private mode: the choice just isn't remembered */
+    }
+    // The page changes length: stay at the start of the projects.
+    requestAnimationFrame(() => document.getElementById("projects")?.scrollIntoView({ behavior: "instant", block: "start" }));
+  });
   // The page behind everything (it shows when the scroll bounces at either end) follows the theme.
   useEffect(() => {
     const ground = day ? "#e9e1d2" : "";
@@ -867,8 +900,9 @@ export default function DeskPage() {
         <CaseStudies>
           <Keys day={day} onToggle={toggle} vars={vars} />
           <div id="top" />
-          <DeskScene day={day} onLamp={toggle} />
-          <ProjectsMore />
+          <DeskScene day={day} onLamp={toggle} view={view} onView={onView} />
+          {/* The tour shows every project itself; the grid continues below the first screen. */}
+          {(view === "grid" || reduce) && <ProjectsMore />}
           <SketchbookScene day={day} />
           <Suspense fallback={<div className="min-h-svh" />}>
             <Game />
