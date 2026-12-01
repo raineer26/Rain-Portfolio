@@ -27,7 +27,7 @@ const Contact = lazy(() => import("../desk/Contact"));
 const ARRIVE = 0.84;
 /** The scroll the camera takes to get into the laptop, and the scroll each project gets in the tour (in svh). */
 const ZOOM_SVH = 260;
-const SLIDE_SVH = 55;
+const SLIDE_SVH = 80;
 
 // ---------- Where everything sits ----------
 

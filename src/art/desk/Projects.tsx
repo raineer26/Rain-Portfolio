@@ -1,7 +1,7 @@
 // Inside the laptop: the Projects page. Systems first, then websites; every card opens its case study
 // (screens or the whole page, what I did, the stack, and links to the live site, the code and the videos).
 import * as Dialog from "@radix-ui/react-dialog";
-import { motion, useMotionValueEvent, useTransform, type MotionValue } from "framer-motion";
+import { motion, useMotionValueEvent, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { ArrowUpRight, ChevronLeft, ChevronRight, GalleryHorizontal, LayoutGrid, Maximize2, Play, X } from "lucide-react";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { webProjects } from "@/content/ojt";
@@ -475,17 +475,20 @@ function Slide({ p, i, tp, width, inert = false }: { p: Project; i: number; tp: 
  */
 export function ProjectsTour({ tp, width, toggle }: { tp: MotionValue<number>; width: number; toggle: ReactNode }) {
   const n = ALL.length;
-  // The row doesn't glide evenly: it rests on each project for most of that project's scroll, then moves on to the
-  // next, so every one gets a clear look (and a website's page has time to roll past).
+  // The row doesn't glide evenly: it rests on each project for a while, then eases across to the next, so every
+  // one gets a clear look (and a website's page has time to roll past). The crossing takes most of a project's
+  // scroll and starts and ends slowly; a soft spring on top lets the row keep gliding after the wheel stops, so a
+  // flick of the wheel is a smooth pass rather than a jump.
+  const glide = useSpring(tp, { stiffness: 46, damping: 19, mass: 1 });
   const rest = (v: number) => {
     const u = v * (n - 1);
     const i = Math.floor(u);
-    const t = Math.min(1, Math.max(0, (u - i - 0.3) / 0.4));
-    return i + t * t * (3 - 2 * t);
+    const t = Math.min(1, Math.max(0, (u - i - 0.16) / 0.68));
+    return i + t * t * t * (t * (6 * t - 15) + 10);
   };
-  const x = useTransform(tp, (v) => -rest(v) * width);
+  const x = useTransform(glide, (v) => -rest(v) * width);
   const [at, setAt] = useState(0);
-  useMotionValueEvent(tp, "change", (v) => {
+  useMotionValueEvent(glide, "change", (v) => {
     const k = Math.round(rest(v));
     if (k !== at) setAt(k);
   });
