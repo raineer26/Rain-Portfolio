@@ -62,7 +62,7 @@ export default function Scrapbook() {
                 aria-controls="scrap-page"
                 onClick={() => setAt(i)}
                 className={`shrink-0 rounded-t-xl border border-b-0 px-4 pb-3 pt-2.5 font-hand text-[1.2rem] font-bold leading-none transition-[translate,background-color] duration-200 ${
-                  i === at ? "relative z-10 border-hair bg-hall text-cream" : "translate-y-1.5 border-transparent bg-wall text-muted hover:translate-y-0.5 hover:text-cream"
+                  i === at ? "relative z-10 border-hair bg-hall text-cream" : "translate-y-1.5 border-hair bg-wall text-cream/75 hover:translate-y-0.5 hover:text-cream"
                 }`}
               >
                 {s.label}
