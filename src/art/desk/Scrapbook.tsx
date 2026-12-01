@@ -1,111 +1,116 @@
-// The scrapbook: the rest of the digital work (brands, posters, 3D and a comic), pasted
-// onto a page with tape. Index tabs pick a spread, so the page never becomes one long scroll; a click on any piece
-// opens it large (the same closer look the old collection had).
-import { useState, type CSSProperties } from "react";
+// The scrapbook: the rest of the digital work (brands, posters, 3D and a comic) on one page that fits the screen.
+// One piece is taped down large; the others are small prints beside it (a strip to swipe on a phone). Pick a print
+// and it takes the big spot; click the big one to open it full size. No long wall of pictures to scroll.
+import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
+import { useState } from "react";
 import { works, type Room } from "../catalog";
 import { Picture } from "../components/Art";
 import { useLightbox } from "../components/Lightbox";
 import { CAP, CAP_PAPER, Kicker, Tape } from "./kit";
 
-type Spread = { label: string; rooms: Room[]; blurb: string; columns: string; sizes: string };
+type Spread = { label: string; rooms: Room[] };
 const SPREADS: Spread[] = [
-  {
-    label: "Brands",
-    rooms: ["brand", "concept"],
-    blurb: "Logos, and the moodboards and wireframes behind them.",
-    columns: "columns-2 lg:columns-4",
-    sizes: "(min-width: 1024px) 22vw, 44vw",
-  },
-  { label: "Posters", rooms: ["posters"], blurb: "Posters, mostly made to be read from across a room.", columns: "columns-2 lg:columns-3", sizes: "(min-width: 1024px) 30vw, 44vw" },
-  { label: "3D & comics", rooms: ["sculpture", "story"], blurb: "Models built in 3ds Max, and a comic.", columns: "columns-1 sm:columns-2", sizes: "(min-width: 640px) 44vw, 90vw" },
+  { label: "Brands", rooms: ["brand", "concept"] },
+  { label: "Posters", rooms: ["posters"] },
+  { label: "3D & comics", rooms: ["sculpture", "story"] },
 ];
 // The game art, the Friize cans and the storyboard have sections of their own, so they are left out here.
 const elsewhere = (id: string) => id.startsWith("friize-") || id.startsWith("storyboard-") || id === "gora-banner";
-// Each piece sits a little crooked, the way things are pasted in by hand. Hovering straightens it.
-/** How many pieces a spread shows before "show all". */
-const FIRST = 10;
-const TILT = [-2.2, 1.4, -1, 2.4, -1.8, 0.8, 1.9, -2.6];
 
 export default function Scrapbook() {
+  const [tab, setTab] = useState(0);
   const [at, setAt] = useState(0);
   const open = useLightbox();
-  const spread = SPREADS[at]!;
+  const spread = SPREADS[tab]!;
   const list = works.filter((w) => spread.rooms.includes(w.room) && !elsewhere(w.id));
-  // A long spread starts with its first rows; one key lays out the rest.
-  const [all, setAll] = useState(false);
-  const shown = all ? list : list.slice(0, FIRST);
+  const piece = list[at] ?? list[0]!;
+  const step = (d: number) => setAt((i) => (i + d + list.length) % list.length);
   return (
-    <section id="scrapbook" className="scroll-mt-16 bg-[color:var(--desk)] bg-[repeating-linear-gradient(91deg,var(--grain)_0_2px,transparent_2px_11px)] py-20 md:py-28">
+    <section id="scrapbook" className="scroll-mt-16 bg-[color:var(--desk)] bg-[repeating-linear-gradient(91deg,var(--grain)_0_2px,transparent_2px_11px)] py-14 md:py-20">
       <div className="wrap">
-        <Kicker>The scrapbook</Kicker>
-        <h2 className="display mt-3 text-[clamp(2.1rem,5vw,4rem)]">
-          Cut, pasted and <span className="serif-i text-lilac-hi">coloured in</span>
-        </h2>
-        <p className="mt-4 max-w-xl text-muted">Everything else: brand work, posters, 3D models and a comic. Pick a tab, and click any piece for a closer look.</p>
-
-        <div className="relative mt-12">
-          {/* Index tabs along the top edge of the page. */}
-          <div role="tablist" aria-label="Scrapbook pages" className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pt-2 [scrollbar-width:none] sm:mx-0 sm:px-4">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div>
+            <Kicker>The scrapbook</Kicker>
+            <h2 className="display mt-2 text-[clamp(1.8rem,4.4vw,3.4rem)]">
+              Cut, pasted and <span className="serif-i text-lilac-hi">coloured in</span>
+            </h2>
+          </div>
+          {/* Index tabs. */}
+          <div role="tablist" aria-label="Scrapbook pages" className="flex gap-1.5">
             {SPREADS.map((s, i) => (
               <button
                 key={s.label}
                 type="button"
                 role="tab"
-                id={`scrap-tab-${i}`}
-                aria-selected={i === at}
-                aria-controls="scrap-page"
+                aria-selected={i === tab}
                 onClick={() => {
-                  setAt(i);
-                  setAll(false);
+                  setTab(i);
+                  setAt(0);
                 }}
-                className={`shrink-0 rounded-t-xl border border-b-0 px-4 pb-3 pt-2.5 font-hand text-[1.2rem] font-bold leading-none transition-[translate,background-color] duration-200 ${
-                  i === at ? "relative z-10 border-hair bg-hall text-cream" : "translate-y-1.5 border-hair bg-wall text-cream/75 hover:translate-y-0.5 hover:text-cream"
+                className={`rounded-t-xl border border-b-0 border-hair px-3.5 pb-2.5 pt-2 font-hand text-[1.1rem] font-bold leading-none transition-[translate,background-color] duration-200 sm:px-4 sm:text-[1.2rem] ${
+                  i === tab ? "bg-hall text-cream" : "translate-y-1 bg-wall text-cream/70 hover:translate-y-0 hover:text-cream"
                 }`}
               >
                 {s.label}
               </button>
             ))}
           </div>
-          {/* The page: dotted paper, pieces taped down. */}
-          <div
-            id="scrap-page"
-            role="tabpanel"
-            aria-labelledby={`scrap-tab-${at}`}
-            className="relative -mt-px rounded-2xl rounded-tl-none border border-hair bg-hall bg-[radial-gradient(var(--color-hair)_1px,transparent_1.5px)] p-5 shadow-[0_30px_70px_rgb(0_0_0/0.35)] [background-size:20px_20px] sm:p-8 lg:p-10"
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <p className="max-w-xl font-hand text-[1.35rem] font-semibold leading-snug text-cream">{spread.blurb}</p>
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-                {list.length} {list.length === 1 ? "piece" : "pieces"}
+        </div>
+
+        {/* The page: the chosen piece, and the prints to choose from. */}
+        <div className="grid gap-4 rounded-2xl rounded-tr-none border border-hair bg-hall bg-[radial-gradient(var(--color-hair)_1px,transparent_1.5px)] p-4 shadow-[0_30px_70px_rgb(0_0_0/0.35)] [background-size:20px_20px] sm:p-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:gap-8 md:p-8">
+          <div className="relative flex min-h-0 flex-col items-center justify-center">
+            <button
+              key={piece.id}
+              type="button"
+              onClick={() => open(list, list.indexOf(piece))}
+              className="group relative block max-w-full -rotate-1 animate-[fade-in_0.3s_ease-out] bg-[#f4f0e6] p-2 shadow-[0_18px_40px_rgb(0_0_0/0.35)] transition-transform duration-300 hover:rotate-0 sm:p-2.5"
+              aria-label={`${piece.title}: open it full size`}
+            >
+              <Tape className="-top-2.5 left-1/2 -translate-x-1/2 rotate-2" />
+              {/* Never taller than the screen allows, whatever the piece's shape. The grey mount shows both black and white logos. */}
+              <Picture src={piece.src} alt="" eager sizes="(min-width: 768px) 46vw, 88vw" className="block h-auto max-h-[34svh] w-auto max-w-full bg-[#9a96a3] object-contain md:max-h-[min(56svh,30rem)]" />
+              <span className="absolute bottom-3 right-3 grid size-8 place-items-center rounded-full bg-black/60 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+                <Maximize2 className="size-4" aria-hidden="true" />
+              </span>
+            </button>
+          </div>
+
+          <div className="flex min-w-0 flex-col">
+            <div key={piece.id} className="animate-[fade-in_0.3s_ease-out]">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-dim">
+                {String(at + 1).padStart(2, "0")} / {String(list.length).padStart(2, "0")} · {piece.meta}
               </p>
+              <h3 className="mt-1 font-display text-2xl font-semibold leading-tight tracking-tight text-cream md:text-3xl">{piece.title}</h3>
+              <p className="mt-1.5 line-clamp-2 text-[0.95rem] text-muted md:line-clamp-3">{piece.note}</p>
             </div>
-            <ul key={at} className={`mt-8 animate-[fade-in_0.35s_ease-out] gap-5 sm:gap-6 ${spread.columns}`}>
-              {shown.map((w, i) => (
-                <li key={w.id} className="mb-5 break-inside-avoid pt-2 sm:mb-6">
+            {/* The prints: a strip to swipe on a phone, a small grid beside the piece on a wide screen. */}
+            <ul className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-4 md:gap-2.5 md:overflow-visible md:px-0">
+              {list.map((w, i) => (
+                <li key={w.id} className="shrink-0">
                   <button
                     type="button"
-                    onClick={() => open(list, i)}
-                    style={{ "--tilt": `${TILT[i % TILT.length]}deg` } as CSSProperties}
-                    className="group relative block w-full text-left transition-[rotate,translate] duration-300 [rotate:var(--tilt)] hover:-translate-y-1 hover:[rotate:0deg] focus-visible:[rotate:0deg]"
-                    aria-label={`${w.title}: look closer`}
+                    onClick={() => setAt(i)}
+                    aria-pressed={i === at}
+                    aria-label={w.title}
+                    className={`block size-16 overflow-hidden bg-[#f4f0e6] p-1 shadow-[0_6px_14px_rgb(0_0_0/0.3)] transition-[translate,outline-color] duration-200 hover:-translate-y-0.5 md:size-auto md:w-full ${i === at ? "outline outline-2 outline-offset-2 outline-lilac" : "outline outline-2 outline-offset-2 outline-transparent"}`}
                   >
-                    {i % 3 === 0 && <Tape className={`-top-2.5 left-1/2 -translate-x-1/2 ${i % 2 ? "rotate-3" : "-rotate-3"}`} />}
-                    <span className="block bg-[#f4f0e6] p-1.5 pb-2 shadow-[0_10px_24px_rgb(0_0_0/0.3)] sm:p-2 sm:pb-2.5">
-                      <Picture src={w.src} alt="" sizes={spread.sizes} className="block h-auto w-full bg-[#e6dfd0]" />
-                      <span className="mt-2 block font-hand text-[1.05rem] font-bold leading-tight text-[#2a2830]">{w.title}</span>
-                      <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-[#6a6672]">{w.meta}</span>
-                    </span>
+                    <Picture src={w.src} alt="" sizes="96px" className="block aspect-square w-full bg-[#9a96a3] object-cover" />
                   </button>
                 </li>
               ))}
             </ul>
-            {list.length > FIRST && (
-              <div className="mt-4 flex justify-center">
-                <button type="button" onClick={() => setAll((v) => !v)} aria-expanded={all} className={`${CAP} ${CAP_PAPER} px-5`}>
-                  {all ? "Show fewer" : `Show all ${list.length}`}
-                </button>
-              </div>
-            )}
+            <div className="mt-4 flex items-center gap-2.5 md:mt-auto md:pt-5">
+              <button type="button" onClick={() => step(-1)} className={`${CAP} ${CAP_PAPER} w-10 md:w-11`} aria-label="Previous piece">
+                <ChevronLeft className="size-5" aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => step(1)} className={`${CAP} ${CAP_PAPER} w-10 md:w-11`} aria-label="Next piece">
+                <ChevronRight className="size-5" aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => open(list, list.indexOf(piece))} className={`${CAP} ${CAP_PAPER} px-4`}>
+                <Maximize2 className="size-4" aria-hidden="true" /> Full size
+              </button>
+            </div>
           </div>
         </div>
       </div>
