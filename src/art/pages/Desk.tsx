@@ -282,7 +282,7 @@ function Tag({ children, className = "" }: { children: ReactNode; className?: st
 }
 
 /** Something loose on the desk: with a mouse it can be pushed around (it stays on the desk). */
-function Loose({ spot, stage, canDrag, className = "", rotate = 0, children }: { spot: Spot; stage: RefObject<HTMLElement | null>; canDrag: boolean; className?: string; rotate?: number; children: ReactNode }) {
+function Loose({ spot, stage, canDrag, className = "", rotate = 0, front = false, children }: { spot: Spot; stage: RefObject<HTMLElement | null>; canDrag: boolean; className?: string; rotate?: number; /** In front of the other loose things (while it has something to say). */ front?: boolean; children: ReactNode }) {
   return (
     <motion.div
       drag={canDrag}
@@ -292,7 +292,7 @@ function Loose({ spot, stage, canDrag, className = "", rotate = 0, children }: {
       whileHover={canDrag ? { scale: 1.05 } : undefined}
       whileDrag={{ scale: 1.1, rotate: rotate + 4, zIndex: 40 }}
       style={{ ...place(spot), rotate }}
-      className={`absolute z-20 ${canDrag ? "cursor-grab active:cursor-grabbing" : ""} ${className}`}
+      className={`absolute ${front ? "z-30" : "z-20"} ${canDrag ? "cursor-grab active:cursor-grabbing" : ""} ${className}`}
     >
       {children}
     </motion.div>
@@ -307,7 +307,7 @@ const MUG_LINES = ["Please don't touch my coffee.", "I need it to function.", "S
  * The mug, from above: latte art, and steam while it's on screen. Poke it (or try to move it) and it rattles and a
  * note pops up asking you not to; the notes run through a few lines.
  */
-function Mug({ noteSide }: { noteSide: "beside" | "above" }) {
+function Mug({ noteSide, onTalk }: { noteSide: "beside" | "above"; onTalk: (talking: boolean) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const seen = useInView(ref);
   const reduce = useReducedMotion();
@@ -319,9 +319,13 @@ function Mug({ noteSide }: { noteSide: "beside" | "above" }) {
   const touched = () => {
     setPoke((n) => n + 1);
     setNote(true);
+    onTalk(true);
     if (!reduce) animate(rattle, [0, -9, 7, -4, 2, 0], { duration: 0.5, ease: "easeOut" });
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setNote(false), 2400);
+    timer.current = window.setTimeout(() => {
+      setNote(false);
+      onTalk(false);
+    }, 2400);
   };
   return (
     <motion.div ref={ref} className="relative" style={{ rotate: rattle }} onPointerDown={touched}>
@@ -497,6 +501,7 @@ function Desk({
   const sketches = works.filter((x) => x.room === "sketch");
   const posters = works.filter((x) => x.room === "posters");
   const { portrait } = a;
+  const [mugTalking, setMugTalking] = useState(false);
   const pool = portrait ? "85% 8%" : "20% 14%";
   return (
     <motion.div ref={stage} className="absolute inset-0" style={{ scale, transformOrigin: origin }}>
@@ -629,8 +634,8 @@ function Desk({
       )}
 
       {/* Loose things: with a mouse they can be pushed around the desk. */}
-      <Loose spot={a.mug} stage={stage} canDrag={canDrag}>
-        <Mug noteSide={portrait ? "above" : "beside"} />
+      <Loose spot={a.mug} stage={stage} canDrag={canDrag} front={mugTalking}>
+        <Mug noteSide={portrait ? "above" : "beside"} onTalk={setMugTalking} />
       </Loose>
       {a.mouse && (
         <Loose spot={a.mouse} stage={stage} canDrag={canDrag} rotate={6}>
