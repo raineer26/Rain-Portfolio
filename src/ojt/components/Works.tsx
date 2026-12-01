@@ -16,13 +16,19 @@ function youtubeId(url: string) {
   return url.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:shorts\/|embed\/|live\/|watch\?(?:.*&)?v=))([\w-]{11})/)?.[1] ?? "";
 }
 
+/** The Instagram post id from a reel or post link (share-tracking parameters are ignored), or "". */
+function instagramId(url: string) {
+  return url.match(/instagram\.com\/(?:reels?|p|tv)\/([\w-]+)/)?.[1] ?? "";
+}
+
 /**
- * A video behind its poster: nothing loads from YouTube (or downloads) until play is pressed, so the page stays light.
- * YouTube plays in privacy-enhanced mode (youtube-nocookie.com).
+ * A video behind its poster: nothing loads from YouTube or Instagram (or downloads) until play is pressed, so the
+ * page stays light. YouTube plays in privacy-enhanced mode (youtube-nocookie.com).
  */
 function VideoPlayer({ video, title, poster }: { video: string; title: string; poster: ReactNode }) {
   const [playing, setPlaying] = useState(false);
   const id = youtubeId(video);
+  const ig = instagramId(video);
   if (!playing) {
     return (
       <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 block size-full text-left" aria-label={`Play ${title}`}>
@@ -41,6 +47,18 @@ function VideoPlayer({ video, title, poster }: { video: string; title: string; p
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         allowFullScreen
         className="absolute inset-0 size-full border-0 bg-black"
+      />
+    );
+  }
+  if (ig) {
+    // The company's own post. Instagram's embed has no autoplay, so it opens ready to play.
+    return (
+      <iframe
+        src={`https://www.instagram.com/reel/${ig}/embed/`}
+        title={title}
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowFullScreen
+        className="absolute inset-0 size-full border-0 bg-white"
       />
     );
   }

@@ -213,7 +213,8 @@ export const ads: Ad[] = [
     logline: tbd("One line about the ad", "One trust fall, and an office team that always catches you."),
     runtime: tbd("Length", "0:45"),
     cast: tbd("Co-actors (with their consent)", "With the APG team"),
-    video: "https://youtube.com/shorts/yF5oiYu_Rug",
+    // The company's Instagram post: its upload carries the licensed music (the YouTube copy was blocked by a music claim).
+    video: "https://www.instagram.com/reel/Dfl0aSOzEFM/",
     credits: [editedBy()],
   },
   {
