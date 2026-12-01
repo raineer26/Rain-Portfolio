@@ -5,7 +5,7 @@
 // landscape (things around the laptop) and portrait (the laptop in the middle, things over and around it).
 // Everything that moves is a transform or an opacity; the 3D is CSS (no WebGL to download or to heat a phone).
 import * as Dialog from "@radix-ui/react-dialog";
-import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { ArrowUpRight, CornerDownLeft, Menu, Moon, Sun, X } from "lucide-react";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { works } from "../catalog";
@@ -647,9 +647,21 @@ function Leaf({ p, i, n, front, back }: { p: MotionValue<number>; i: number; n: 
     shade: useTransform(t, (v) => 0.16 * curl(v)),
   };
   const zIndex = useTransform(t, (v) => (v < 0.5 ? n - i : i + 1));
+  // Only a sheet that is in the air is cut into strips. One lying flat is a single page, so at any moment the
+  // browser is bending one or two sheets, not all of them.
+  const where = (v: number) => (v <= 0.001 ? "right" : v >= 0.999 ? "left" : "air");
+  const [lying, setLying] = useState(() => where(t.get()));
+  useMotionValueEvent(t, "change", (v) => {
+    const next = where(v);
+    if (next !== lying) setLying(next);
+  });
   return (
     <motion.div style={{ zIndex }} className="absolute left-1/2 top-0 h-full w-1/2 [transform-style:preserve-3d]">
-      <Strip k={0} turn={turn} front={front} back={back} />
+      {lying === "air" ? (
+        <Strip k={0} turn={turn} front={front} back={back} />
+      ) : (
+        <div className={`absolute top-0 h-full w-full ${lying === "left" ? "right-full" : "left-0"}`}>{lying === "left" ? back : front}</div>
+      )}
     </motion.div>
   );
 }
