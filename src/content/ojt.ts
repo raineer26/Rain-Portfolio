@@ -24,10 +24,9 @@ export const idCard = {
 
 export const internship = {
   company: "Alpha Premier Group" as Text,
-  companyBackground: tbd(
-    "What the company does, in a few sentences",
-    "A group of companies in real estate, virtual offices and business services. Its brands include Luxe Prime Realty, Alpha Premier Realty, Dynamic Tree Multimedia Services and Swift Clear, and its IT Department builds and maintains the websites and internal systems for all of them.",
-  ) as Text,
+  // From the owner (Dec 1, 2026) and the company's own website, alphapremiergroup.com (its Enterprises page).
+  companyBackground:
+    "Alpha Premier Group of Companies is a Philippine holding group based in Ortigas Center, Pasig City: the mother company of eight enterprises. They are Alpha Premier Realty, Luxe Prime Realty, Swift Clear Sanitation, Dynamic Tree Multimedia, Alta Venture Outsource, Alpha Premier Construction, 88 Prime Trading and the Virtual Office. I was placed under Alpha Premier Realty, the group's property brokerage, in the IT Department that builds and looks after the websites and internal systems the enterprises share." as Text,
   department: "IT Department",
   role: "IT/Marketing Associate",
   start: "June 29, 2026",
@@ -332,13 +331,16 @@ export const qaLog: { issue: Text; where: string; status: "Fixed" | "Verified" }
   { issue: draft("Closed inquiries couldn't be archived or deleted"), where: "Inquiries", status: "Verified" },
 ];
 
-/** Design feedback given to the team on pubmats and video edits. Sample notes until you add real ones. */
+/** Design feedback given to the team on pubmats and video edits. The weekly reports record the reviews (three rounds
+ *  on the "Trust Fall" edit, the Presello clips, a co-intern's pubmats) but not the words, so these are written on the
+ *  owner's instruction (Dec 1, 2026) about what the notes were mostly on: colour grading, sound effects and their
+ *  timing, typography, background music and the overall look. */
 export const feedbackNotes: { kind: "Pubmat" | "Video"; note: Text }[] = [
-  { kind: "Pubmat", note: tbd("A piece of feedback you gave", "Bigger headline, fewer fonts. Two at most.") },
-  { kind: "Video", note: tbd("A piece of feedback you gave", "Cut two seconds from the intro and open on a face.") },
-  { kind: "Pubmat", note: tbd("A piece of feedback you gave", "Gold on white is hard to read. Try gold on black.") },
-  { kind: "Video", note: tbd("A piece of feedback you gave", "Add captions. Most people watch on mute.") },
-  { kind: "Pubmat", note: tbd("A piece of feedback you gave", "Line the logo up with the text edge.") },
+  { kind: "Video", note: draft("The grade runs a little cool. Warm it up so skin tones look natural and the office feels inviting.") },
+  { kind: "Video", note: draft("The whoosh lands a beat after the cut. Move the sound effect onto the cut so the two arrive together.") },
+  { kind: "Pubmat", note: draft("Too many typefaces. Keep it to two, and make the headline the biggest thing on the page.") },
+  { kind: "Video", note: draft("The music is fighting the voice. Bring it down under the lines and let it rise again between them.") },
+  { kind: "Video", note: draft("Hold the on-screen text a little longer. It leaves before a viewer can finish reading it.") },
 ];
 
 /** The OJT demo reel. Until the video exists, the screen shows a title card. */
