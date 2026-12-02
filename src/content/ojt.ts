@@ -251,7 +251,7 @@ export const webProjects: WebProject[] = [
       { src: "/ojt/systems/attendance-admin.webp", alt: "Alpha Premier Attendance: managing attendance" },
       { src: "/ojt/systems/attendance-payroll.webp", alt: "Alpha Premier Attendance: payroll" },
     ],
-    video: tbd("Attendance ad: YouTube link"),
+    video: "https://youtu.be/VcdWyzuqGWs",
     repo: "https://github.com/Deign86/alpha-premier-attendance",
     credits: [{ role: "Original system", name: "Deign Grey O. Lazaro", github: "Deign86" }],
   },
