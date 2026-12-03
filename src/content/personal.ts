@@ -4,7 +4,7 @@ import type { Text } from "./tbd";
 // The live personal portfolio, Art of Rain. (The repo's GitHub homepage, rain-portfolio-kappa.vercel.app, redirects here.)
 export const mainPortfolioUrl = "https://art-of-rain.vercel.app";
 
-export type PersonalProject = { title: string; kind: string; image: string; blurb: string };
+export type PersonalProject = { title: string; kind: string; image: string; blurb: string; credit?: string };
 
 export const personalProjects: PersonalProject[] = [
   {
@@ -12,12 +12,14 @@ export const personalProjects: PersonalProject[] = [
     kind: "Illustration",
     image: "/ojt/projects/folklore-cards.webp",
     blurb: "Card art for a Filipino board game: animals of the islands and spirits of the myths.",
+    credit: "Some skill cards co-designed with Aleejah Tungala",
   },
   {
     title: "MathPulse AI",
     kind: "Branding and UI",
     image: "/ojt/projects/mathpulse.webp",
     blurb: "Design lead on a capstone math tutor: a logo whose pulse line reads as M, A and i.",
+    credit: "Team: Faijah Nonoy (project lead), Deign Grey Lazaro (dev lead), Lorraine Isabel Cabigon (design lead) and Sean Mark Vasquesz (documentation and communications lead)",
   },
   {
     title: "Friize",

@@ -31,7 +31,7 @@ const card = (id: string, title: string, note: string, meta: string, file: strin
   ...extra,
 });
 
-const CODESIGN = "Co-designed with a teammate: I did the background illustration and the art direction.";
+const CODESIGN = "Co-designed with Aleejah Tungala: I did the background illustration and the art direction.";
 
 export const works: Work[] = [
   // ---------- Folklore hall: cards for "Gora Na Explorer", a board game about Filipino folklore ----------
@@ -44,13 +44,13 @@ export const works: Work[] = [
   card("carabao-2", "Carabao: Skill 2", "Second skill card for the Carabao.", "Skill card", "skill_carabao_2", "Characters", { of: "carabao" }),
   card("carabao-u", "Carabao: Ultimate", "The Carabao's ultimate ability.", "Skill card", "skill_carabao_ultimate", "Characters", { of: "carabao" }),
   card("whale", "Whale Shark", "A gentle giant from the deep, lit with bioluminescent spots.", "Character card", "whale_CARD", "Characters"),
-  card("whale-1", "Whale Shark: Swim", CODESIGN, "Skill card, co-designed", "skill_whale_1", "Characters", { of: "whale", credit: "Co-designed" }),
-  card("whale-2", "Whale Shark: Bubble Trap", CODESIGN, "Skill card, co-designed", "skill_whale_2", "Characters", { of: "whale", credit: "Co-designed" }),
-  card("whale-u", "Whale Shark: Tidal Reversal", CODESIGN, "Skill card, co-designed", "skill_whale_ultimate", "Characters", { of: "whale", credit: "Co-designed" }),
+  card("whale-1", "Whale Shark: Swim", CODESIGN, "Skill card, co-designed", "skill_whale_1", "Characters", { of: "whale", credit: "Co-designed with Aleejah Tungala" }),
+  card("whale-2", "Whale Shark: Bubble Trap", CODESIGN, "Skill card, co-designed", "skill_whale_2", "Characters", { of: "whale", credit: "Co-designed with Aleejah Tungala" }),
+  card("whale-u", "Whale Shark: Tidal Reversal", CODESIGN, "Skill card, co-designed", "skill_whale_ultimate", "Characters", { of: "whale", credit: "Co-designed with Aleejah Tungala" }),
   card("eagle", "Philippine Eagle", "The national bird mid-strike: fierce detail, wings wide.", "Character card", "eagle_CARD", "Characters"),
-  card("eagle-1", "Eagle: Dive Forward", CODESIGN, "Skill card, co-designed", "skill_eagle_1", "Characters", { of: "eagle", credit: "Co-designed" }),
-  card("eagle-2", "Eagle: Gust of Wind", CODESIGN, "Skill card, co-designed", "skill_eagle_2", "Characters", { of: "eagle", credit: "Co-designed" }),
-  card("eagle-u", "Eagle: Sky Soar", CODESIGN, "Skill card, co-designed", "skill_eagle_ultimate", "Characters", { of: "eagle", credit: "Co-designed" }),
+  card("eagle-1", "Eagle: Dive Forward", CODESIGN, "Skill card, co-designed", "skill_eagle_1", "Characters", { of: "eagle", credit: "Co-designed with Aleejah Tungala" }),
+  card("eagle-2", "Eagle: Gust of Wind", CODESIGN, "Skill card, co-designed", "skill_eagle_2", "Characters", { of: "eagle", credit: "Co-designed with Aleejah Tungala" }),
+  card("eagle-u", "Eagle: Sky Soar", CODESIGN, "Skill card, co-designed", "skill_eagle_ultimate", "Characters", { of: "eagle", credit: "Co-designed with Aleejah Tungala" }),
   card("manananggal", "Manananggal", "The night flyer who leaves half of herself behind, drawn for dark fantasy.", "Mythical card", "mythical_1", "Mythical"),
   card("aswang", "Aswang", "The shapeshifter every Filipino child was warned about, as a high-tier card.", "Mythical card", "mythical_2", "Mythical"),
   card("maligno", "Maligno", "A malevolent spirit: the unseen thing in the dark corner.", "Mythical card", "mythical_maligno", "Mythical"),
@@ -157,6 +157,8 @@ export type Screen = {
   full: string;
   /** The same first screen as a lilac blueprint (npm run art:sketches). */
   sketch: string;
+  /** Who else worked on it. */
+  credit?: string;
 };
 
 export const screens: Screen[] = [
@@ -180,6 +182,7 @@ export const screens: Screen[] = [
     note: "An AI math tutor, built as our capstone project. I led the design, drew its mascot logo and built the interface.",
     tech: ["React", "TypeScript", "Tailwind CSS", "Krita"],
     url: "https://deign86-mathpulse-ai.static.hf.space",
+    credit: "Faijah Nonoy (project lead), Deign Grey Lazaro (dev lead), Lorraine Isabel Cabigon (design lead) and Sean Mark Vasquesz (documentation and communications lead)",
     shot: "/art/web/mathpulse.webp",
     full: "/art/web/mathpulse-full.webp",
     sketch: "/art/web/mathpulse-sketch.webp",

@@ -213,7 +213,7 @@ export const webProjects: WebProject[] = [
     video: "https://youtu.be/92eKgeV8m_4",
     tutorial: "https://youtu.be/5cayamsBqFM",
     repo: "https://github.com/raineer26/apg-onboarding-system",
-    credits: [],
+    credits: [{ role: "Feedback", name: "Fellow IT interns" }],
   },
   {
     name: "APG Certify",
@@ -232,7 +232,7 @@ export const webProjects: WebProject[] = [
     video: "https://youtu.be/hNzw-G0w7BQ",
     tutorial: "https://youtu.be/6b7tWO77ExQ",
     repo: "https://github.com/raineer26/apg-onboarding-system",
-    credits: [],
+    credits: [{ role: "Feedback", name: "Fellow IT interns" }],
   },
   {
     name: "Alpha Premier Attendance",
@@ -277,6 +277,8 @@ export type Ad = {
 // The co-intern who edited the ads (named by the owner, Dec 1, 2026).
 // The ads play from the company's Instagram posts: copies on YouTube were blocked by music claims.
 const editedBy = (): Credit => ({ role: "Edited by", name: "Lorraine Isabel B. Cabigon" });
+// The rest of the crew is credited as a team (owner, Dec 3, 2026).
+const team = (): Credit => ({ role: "Produced by", name: "the APG marketing team" });
 
 export const ads: Ad[] = [
   {
@@ -289,7 +291,7 @@ export const ads: Ad[] = [
     // Stills taken from the edited videos (the moment of the trust fall; "Is it legal? Yes!"; the duo pose).
     thumb: "/ojt/ads/trust-fall.webp",
     thumbAt: "50% 100%",
-    credits: [editedBy()],
+    credits: [team(), editedBy()],
   },
   {
     title: "Virtual Office",
@@ -299,7 +301,7 @@ export const ads: Ad[] = [
     cast: "With Ma'am Tel",
     video: "https://www.instagram.com/reel/DeIyjDyTEyV/",
     thumb: "/ojt/ads/virtual-office.webp",
-    credits: [editedBy()],
+    credits: [team(), editedBy()],
   },
   {
     title: "Virtual Office II",
@@ -311,7 +313,7 @@ export const ads: Ad[] = [
     cast: "With Ma'am Bea and Ma'am Tel",
     video: tbd("Promo with Ma'am Bea and Ma'am Tel: video link (posts Monday, Dec 7)"),
     premieres: { day: "Monday", date: "Dec 7" },
-    credits: [editedBy()],
+    credits: [team(), editedBy()],
   },
   {
     title: "The 20-Second Reel",
@@ -323,7 +325,7 @@ export const ads: Ad[] = [
     video: "https://www.instagram.com/reel/DfrGUfjBiM2/",
     thumb: "/ojt/ads/twenty-second-reel.webp",
     thumbAt: "50% 0%",
-    credits: [editedBy()],
+    credits: [team(), editedBy()],
   },
 ];
 

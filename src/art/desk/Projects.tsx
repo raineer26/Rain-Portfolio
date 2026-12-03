@@ -77,6 +77,7 @@ const mine: Project[] = screens.map((s) => ({
   shot: s.shot,
   full: s.full,
   url: s.url,
+  credit: s.credit,
   ojt: false,
 }));
 

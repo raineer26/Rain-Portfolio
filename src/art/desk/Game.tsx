@@ -420,7 +420,7 @@ export default function Game() {
             {/* One star beside the title on smaller screens. */}
             {star(1, "w-[4.5rem] shrink-0 sm:w-24 lg:hidden")}
           </div>
-          <p className="mt-2.5 max-w-md text-muted max-sm:text-[0.88rem] max-sm:leading-snug">A board game about Filipino folklore. I drew its cards (a few with a teammate), its board and its star. Pick a deck and play a card.</p>
+          <p className="mt-2.5 max-w-md text-muted max-sm:text-[0.88rem] max-sm:leading-snug">A board game about Filipino folklore. I drew its cards (a few with Aleejah Tungala), its board and its star. Pick a deck and play a card.</p>
           {/* Three stars on a wide screen: click one and they all strike another pose. */}
           <div className="mt-6 hidden items-end lg:flex">
             {star(0, "-mr-3 w-24 -rotate-12")}

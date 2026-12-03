@@ -132,6 +132,7 @@ function Details({ p, wide = false }: { p: Project; wide?: boolean }) {
         {p.title}
       </h3>
       <p className="mt-2 leading-relaxed text-muted">{p.blurb}</p>
+      {p.credit && <p className="mt-2 text-sm leading-snug text-dim">{p.credit}</p>}
     </>
   );
 }
