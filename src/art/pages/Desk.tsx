@@ -15,6 +15,7 @@ import { deskScroller, jumpToId, pauseScroll, scrollToId, useMediaQuery, useProg
 import { sceneY, useSideways } from "@/lib/sideways";
 import { CAP, CAP_LILAC, CAP_PAPER, DAY_VARS, Mark, NIGHT_VARS, OJT, SHADOW, Sticker, Tag, ThemeProvider, CAP_FLASH } from "../desk/kit";
 import { CaseStudies, PROJECT_COUNT, ProjectsMore, ProjectsTop, ProjectsTour, SITES, ViewToggle, type View } from "../desk/Projects";
+import ReelScreen from "../desk/Reel";
 
 // Below the first screens: loaded on their own, so the desk appears sooner.
 const Game = lazy(() => import("../desk/Game"));
@@ -29,6 +30,8 @@ const ARRIVE = 0.84;
 /** The scroll the camera takes to get into the laptop, and the scroll each project gets in the tour (in svh). */
 const ZOOM_SVH = 260;
 const SLIDE_SVH = 80;
+/** How long the camera holds on the demo reel before the projects (in svh): it takes a deliberate scroll to leave. */
+const REEL_SVH = 110;
 
 // ---------- Where everything sits ----------
 
@@ -543,7 +546,7 @@ function Desk({
         <span className="absolute inset-x-[5%] top-[12%] h-[50%] rounded-sm bg-[repeating-linear-gradient(90deg,#121116_0_5.4%,transparent_5.4%_6.25%),repeating-linear-gradient(180deg,#121116_0_21%,transparent_21%_25%)]" />
         <span className="absolute bottom-[8%] left-[36%] h-[22%] w-[28%] rounded-sm bg-[#201f26] ring-1 ring-white/5" />
       </div>
-      <div onClick={() => scrollToId("projects")} className="group absolute cursor-pointer overflow-hidden bg-[#0d0c11]" style={box(a.screen)}>
+      <div onClick={() => scrollToId("reel")} className="group absolute cursor-pointer overflow-hidden bg-[#0d0c11]" style={box(a.screen)}>
         {preview}
         {/* A light passes over the glass when the pointer comes near. */}
         <span
@@ -578,7 +581,7 @@ function DeskScene({ day, onLamp, view, onView }: { day: boolean; onLamp: () => 
   // The scene is the zoom, then (in the tour) the row of projects sliding past inside the screen.
   const tour = view === "tour" && !reduce;
   const tourSvh = tour ? (PROJECT_COUNT - 1) * SLIDE_SVH : 0;
-  const total = ZOOM_SVH + tourSvh;
+  const total = ZOOM_SVH + REEL_SVH + tourSvh;
   const scale = useTransform(smooth, (p01) => {
     const v = Math.min(1, (p01 * total) / ZOOM_SVH);
     const x = Math.min(1, Math.max(0, (v - 0.06) / (ARRIVE - 0.06)));
@@ -588,8 +591,25 @@ function DeskScene({ day, onLamp, view, onView }: { day: boolean; onLamp: () => 
   // The desk is one layer, drawn once, for the whole zoom: redrawing it larger part-way through freezes the page
   // (up to a second, measured), on computers as well as phones. It goes soft as it grows, but it is leaving the
   // screen; the page inside the laptop is a layer of its own (below) and arrives sharp.
-  // 0 on the first project, 1 on the last: it starts once the camera has arrived.
-  const arrived = ZOOM_SVH * (ARRIVE + 0.03);
+  // The camera lands on the demo reel; the projects come after it (scrolling on, Skip, or the reel's end).
+  const landed = ZOOM_SVH * (ARRIVE + 0.03);
+  const reelOut = landed + REEL_SVH;
+  // The reel covers the projects until the last stretch of its hold, then gives way to them.
+  const reelShown = useTransform(smooth, (p01) => Math.min(1, Math.max(0, (reelOut - 4 - p01 * total) / 22)));
+  const projectsShown = useTransform(reelShown, (o) => 1 - o);
+  const reelEvents = useTransform(reelShown, (o) => (o > 0.5 ? "auto" : "none"));
+  // Where the camera is, for the reel: moving in (it may load), on it (it plays), or anywhere else.
+  const where = (p01: number) => {
+    const y = p01 * total;
+    return { near: y > ZOOM_SVH * 0.15, on: y >= ZOOM_SVH * ARRIVE - 3 && y < reelOut - 14 };
+  };
+  const [reel, setReel] = useState(() => where(0));
+  useMotionValueEvent(smooth, "change", (p01) => {
+    const w = where(p01);
+    setReel((r) => (r.on === w.on && (r.near || !w.near) ? r : { near: r.near || w.near, on: w.on }));
+  });
+  // 0 on the first project, 1 on the last: it starts once the reel has given way.
+  const arrived = reelOut;
   const tp = useTransform(smooth, (p01) => (tour ? Math.min(1, Math.max(0, (p01 * total - arrived) / (total - arrived))) : 0));
   // Sideways swipes in the tour: one project per finger swipe, and a trackpad swipe scrolls through them.
   useSideways(ref, () => {
@@ -601,8 +621,8 @@ function DeskScene({ day, onLamp, view, onView }: { day: boolean; onLamp: () => 
   // different moment of it. Before the switch, the camera's spring is put where it will be at the start of the
   // projects in the new length; the page is then moved there before it is drawn again (in DeskPage). Nothing swings.
   const change = (v: View) => {
-    const next = ZOOM_SVH + (v === "tour" && !reduce ? (PROJECT_COUNT - 1) * SLIDE_SVH : 0);
-    smooth.jump((ZOOM_SVH * (ARRIVE + 0.04)) / next);
+    const next = ZOOM_SVH + REEL_SVH + (v === "tour" && !reduce ? (PROJECT_COUNT - 1) * SLIDE_SVH : 0);
+    smooth.jump((ZOOM_SVH * (ARRIVE + 0.04) + REEL_SVH) / next);
     onView(v);
   };
   const toggle = <ViewToggle view={view} onChange={change} />;
@@ -613,15 +633,23 @@ function DeskScene({ day, onLamp, view, onView }: { day: boolean; onLamp: () => 
       className="absolute"
       style={{ left: a.pane.x - a.screen.x, top: a.pane.y - a.screen.y, width: size.w, height: size.h, transform: `scale(${a.pane.w / size.w})`, transformOrigin: "0 0" }}
     >
-      {a.portrait &&
-        !tour &&
-        [-2, -1, 1, 2].map((n) => (
-          <div key={n} className="absolute top-0 h-full w-full" style={{ left: `${n * 100}%` }}>
-            <ProjectsTop ghost items={side(n < 0 ? n + 2 : (n + 1) % 3)} />
-          </div>
-        ))}
+      {a.portrait && !tour && (
+        <motion.div className="absolute inset-0" style={{ opacity: reduce ? 1 : projectsShown }}>
+          {[-2, -1, 1, 2].map((n) => (
+            <div key={n} className="absolute top-0 h-full w-full" style={{ left: `${n * 100}%` }}>
+              <ProjectsTop ghost items={side(n < 0 ? n + 2 : (n + 1) % 3)} />
+            </div>
+          ))}
+        </motion.div>
+      )}
       {/* will-change keeps this drawn at full size while it is shown small, so nothing has to be redrawn on arrival. */}
       <div className="absolute inset-0 [will-change:transform]">{tour ? <ProjectsTour tp={tp} width={size.w} toggle={toggle} /> : <ProjectsTop toggle={reduce ? undefined : toggle} />}</div>
+      {/* The demo reel, over the projects until it gives way (with reduced motion it has a section of its own). */}
+      {!reduce && (
+        <motion.div className="absolute inset-0" style={{ opacity: reelShown, pointerEvents: reelEvents }}>
+          <ReelScreen near={reel.near} on={reel.on} onDone={() => scrollToId("projects")} />
+        </motion.div>
+      )}
     </div>
   );
 
@@ -632,6 +660,9 @@ function DeskScene({ day, onLamp, view, onView }: { day: boolean; onLamp: () => 
         <div ref={pin} className="relative h-svh overflow-hidden">
           <Desk a={a} day={day} stage={stage} preview={preview} onLamp={onLamp} canDrag={canDrag} />
         </div>
+        <div id="reel" className="relative h-svh">
+          <ReelScreen near on={false} manual onDone={() => scrollToId("projects")} />
+        </div>
         <div id="projects" className="h-svh">
           <ProjectsTop />
         </div>
@@ -640,8 +671,9 @@ function DeskScene({ day, onLamp, view, onView }: { day: boolean; onLamp: () => 
   }
   return (
     <div ref={ref} className="relative" style={{ height: `${100 + total}svh` }}>
-      {/* Where "Projects" lands: the moment the camera is inside the screen. */}
-      <span id="projects" aria-hidden="true" className="absolute left-0" style={{ top: `${ZOOM_SVH * (ARRIVE + 0.04)}svh` }} />
+      {/* Where the reel lands (the moment the camera is inside the screen), and where "Projects" lands after it. */}
+      <span id="reel" aria-hidden="true" className="absolute left-0" style={{ top: `${ZOOM_SVH * (ARRIVE + 0.04)}svh` }} />
+      <span id="projects" aria-hidden="true" className="absolute left-0" style={{ top: `${ZOOM_SVH * (ARRIVE + 0.04) + REEL_SVH}svh` }} />
       <div ref={pin} className="sticky top-0 h-svh overflow-hidden bg-night">
         <Desk a={a} day={day} stage={stage} scale={scale} origin={origin} preview={preview} onLamp={onLamp} canDrag={canDrag} />
       </div>
