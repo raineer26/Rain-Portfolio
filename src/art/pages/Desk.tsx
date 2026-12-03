@@ -11,7 +11,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSP
 import { works } from "../catalog";
 import { pic } from "../pic";
 import { site } from "../site";
-import { deskScroller, jumpToId, pauseScroll, scrollToId, useMediaQuery, useProgress } from "../lib/motion";
+import { deskScroller, holdAt, jumpToId, pauseScroll, scrollToId, travelling, useMediaQuery, useProgress } from "../lib/motion";
 import { sceneY, useSideways } from "@/lib/sideways";
 import { CAP, CAP_LILAC, CAP_PAPER, DAY_VARS, Mark, NIGHT_VARS, OJT, SHADOW, Sticker, Tag, ThemeProvider, CAP_FLASH } from "../desk/kit";
 import { CaseStudies, PROJECT_COUNT, ProjectsMore, ProjectsTop, ProjectsTour, SITES, ViewToggle, type View } from "../desk/Projects";
@@ -546,7 +546,7 @@ function Desk({
         <span className="absolute inset-x-[5%] top-[12%] h-[50%] rounded-sm bg-[repeating-linear-gradient(90deg,#121116_0_5.4%,transparent_5.4%_6.25%),repeating-linear-gradient(180deg,#121116_0_21%,transparent_21%_25%)]" />
         <span className="absolute bottom-[8%] left-[36%] h-[22%] w-[28%] rounded-sm bg-[#201f26] ring-1 ring-white/5" />
       </div>
-      <div onClick={() => scrollToId("reel")} className="group absolute cursor-pointer overflow-hidden bg-[#0d0c11]" style={box(a.screen)}>
+      <div onClick={() => scrollToId("reel")} className="group absolute cursor-pointer overflow-clip bg-[#0d0c11]" style={box(a.screen)}>
         {preview}
         {/* A light passes over the glass when the pointer comes near. */}
         <span
@@ -603,10 +603,44 @@ function DeskScene({ day, onLamp, view, onView }: { day: boolean; onLamp: () => 
     const y = p01 * total;
     return { near: y > ZOOM_SVH * 0.15, on: y >= ZOOM_SVH * ARRIVE - 3 && y < reelOut - 14 };
   };
-  const [reel, setReel] = useState(() => where(0));
+  // `down`: whether the camera came onto the reel scrolling down from the desk (it autoplays) or
+  // back up from the projects, or on the way past it to another section (it waits).
+  const [reel, setReel] = useState(() => ({ ...where(0), down: true }));
+  const lastY = useRef(0);
   useMotionValueEvent(smooth, "change", (p01) => {
     const w = where(p01);
-    setReel((r) => (r.on === w.on && (r.near || !w.near) ? r : { near: r.near || w.near, on: w.on }));
+    // (Passing through on the way somewhere else, a menu link, doesn't count; going to the reel itself does.)
+    const fromAbove = p01 >= lastY.current && (!travelling() || travelling("reel"));
+    lastY.current = p01;
+    setReel((r) =>
+      r.on === w.on && (r.near || !w.near) ? r : { near: r.near || w.near, on: w.on, down: w.on && !r.on ? fromAbove : r.down },
+    );
+  });
+  // A fast scroll down from the desk stops on the reel instead of flying past it, once on each way down, while
+  // the reel still has something to play (a menu link or Skip travels through). The rest of that scroll is
+  // soaked up for a moment, until the reel's own hold takes over.
+  const reelAt = ZOOM_SVH * (ARRIVE + 0.04);
+  const watched = useRef(false);
+  // (Not in the first moment after load, when the browser may be putting the page back where it was.)
+  const gate = useRef({ armed: true, prev: p.get() * total, until: 0, from: performance.now() + 800 });
+  useMotionValueEvent(p, "change", (p01) => {
+    if (reduce) return;
+    const g = gate.current;
+    const y = p01 * total;
+    const prev = g.prev;
+    g.prev = y;
+    if (y < ZOOM_SVH * ARRIVE - 3) {
+      g.armed = !watched.current;
+      return;
+    }
+    const now = performance.now();
+    const crossing = g.armed && prev <= reelAt && y > reelAt && now > g.from;
+    if (crossing) g.armed = false;
+    const catching = crossing && !travelling();
+    if (catching) g.until = now + 700;
+    if (!catching && !(now < g.until && y > reelAt && !travelling())) return;
+    const el = document.getElementById("reel");
+    if (el) holdAt(el.getBoundingClientRect().top + window.scrollY);
   });
   // 0 on the first project, 1 on the last: it starts once the reel has given way.
   const arrived = reelOut;
@@ -654,7 +688,7 @@ function DeskScene({ day, onLamp, view, onView }: { day: boolean; onLamp: () => 
       {/* The demo reel, over the projects until it gives way (with reduced motion it has a section of its own). */}
       {!reduce && (
         <motion.div className="absolute inset-0" style={{ opacity: reelShown, pointerEvents: reelEvents }}>
-          <ReelScreen near={reel.near} on={reel.on} onDone={skip} />
+          <ReelScreen near={reel.near} on={reel.on} down={reel.down} onDone={skip} onWatched={(v) => (watched.current = v)} />
         </motion.div>
       )}
     </div>
@@ -681,7 +715,7 @@ function DeskScene({ day, onLamp, view, onView }: { day: boolean; onLamp: () => 
       {/* Where the reel lands (the moment the camera is inside the screen), and where "Projects" lands after it. */}
       <span id="reel" aria-hidden="true" className="absolute left-0" style={{ top: `${ZOOM_SVH * (ARRIVE + 0.04)}svh` }} />
       <span id="projects" aria-hidden="true" className="absolute left-0" style={{ top: `${ZOOM_SVH * (ARRIVE + 0.04) + REEL_SVH}svh` }} />
-      <div ref={pin} className="sticky top-0 h-svh overflow-hidden bg-night">
+      <div ref={pin} className="sticky top-0 h-svh overflow-clip bg-night">
         <Desk a={a} day={day} stage={stage} scale={scale} origin={origin} preview={preview} onLamp={onLamp} canDrag={canDrag} />
       </div>
     </div>

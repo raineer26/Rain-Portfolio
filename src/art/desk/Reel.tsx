@@ -3,8 +3,10 @@
 //
 // While it plays the page holds on it, gently: the first scroll (wheel, trackpad, swipe or key) only shows a hint
 // and lights up Skip; a second one, a moment later, carries on (down to the project grid, up back to the desk).
-// The menu always works, Esc skips, and clicking the video pauses it (a paused reel doesn't hold the page). It holds
-// once per visit: after a skip or the end, coming back shows Replay, and a replay never holds.
+// The menu always works, Esc skips, and clicking the video pauses it (a paused reel doesn't hold the page).
+// It plays (and holds) every time the camera lands on it coming down from the desk, carrying on where it stopped;
+// passing back up through it on the way to the desk doesn't start it. Once watched to the end it waits for Replay.
+// A small Replay button starts it over at any point; a replay never holds.
 //
 // Nothing downloads until the camera starts moving in, and it streams: 8 MB at 1080p on a computer, 4 MB at 720p
 // on a phone. It plays with sound when the browser allows it (the visitor has already clicked or tapped the page),
@@ -22,16 +24,6 @@ export const REEL = {
 /** The 720p copy for small screens, where 1080p would only cost data. */
 const reelFile = () => (window.matchMedia("(max-width: 900px)").matches ? REEL.small : REEL.src);
 
-/** Seen this browser session (skipped, watched or left): a reload, or coming back from the OJT site, doesn't hold again. */
-const SEEN_KEY = "art-reel-seen";
-const seenBefore = () => {
-  try {
-    return sessionStorage.getItem(SEEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-};
-
 /** How long after the first scroll a second one still counts as "carry on". */
 const AGAIN_MS = 4000;
 /** Wheel events closer together than this are one gesture (a trackpad flick sends dozens). */
@@ -43,43 +35,48 @@ const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isConte
 const CHIP = "inline-flex items-center gap-2 rounded-full bg-black/60 px-4 py-2 font-mono text-xs uppercase tracking-[0.16em] text-[#f2ece1] ring-1 ring-white/15 backdrop-blur-sm";
 
 /**
- * on: the camera is on the reel, so it plays (unless it was already seen: then it waits to be asked).
+ * on: the camera is on the reel. down: it got there coming down from the desk (so it plays, and holds the page).
  * near: the camera has started moving in, so the video may start loading.
  * manual: no camera (reduced motion): it plays only when its button is pressed, and never holds the page.
  */
-export default function ReelScreen({ on, near, manual = false, onDone }: { on: boolean; near: boolean; manual?: boolean; onDone: () => void }) {
+export default function ReelScreen({
+  on,
+  down = true,
+  near,
+  manual = false,
+  onDone,
+  onWatched,
+}: {
+  on: boolean;
+  down?: boolean;
+  near: boolean;
+  manual?: boolean;
+  onDone: () => void;
+  /** Tells the desk whether the reel has been watched to the end (then a fast scroll no longer stops on it). */
+  onWatched?: (watched: boolean) => void;
+}) {
   const video = useRef<HTMLVideoElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const [file] = useState(reelFile);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
-  const [seen, setSeen] = useState(seenBefore);
-  // Asked for (Replay, or play after a pause): it plays, but it doesn't hold the page.
+  // Asked for (Play, or Replay): it plays, but it doesn't hold the page.
   const [asked, setAsked] = useState(false);
-  // Paused by the visitor during the first showing: the hold is over.
+  // Paused by the visitor: it stays paused (and doesn't hold) until they press play or leave.
   const [took, setTook] = useState(false);
   const [nudge, setNudge] = useState(false);
-  // Where it stopped, for the button: at the end it starts over (Replay); part-way it carries on (Play).
+  // Watched to the end: it waits for Replay. Stopped part-way: Play carries on, and Replay starts over.
   const [over, setOver] = useState(false);
   const [mid, setMid] = useState(false);
-  const ran = useRef(false);
   const done = useRef(onDone);
   done.current = onDone;
 
-  const want = (on && !seen && !took && !manual) || asked;
-  const holding = on && playing && !seen && !took && !asked && !manual;
+  const want = (on && down && !over && !took && !manual) || asked;
+  // It holds from the moment it lands (not once the video starts), so a scroll still arriving can't carry on past.
+  const holding = on && down && !over && !took && !asked && !manual;
 
-  const markSeen = () => {
-    setSeen(true);
-    try {
-      sessionStorage.setItem(SEEN_KEY, "1");
-    } catch {
-      /* private mode: it just isn't remembered */
-    }
-  };
   const finish = () => {
     video.current?.pause();
-    markSeen();
     setAsked(false);
     setNudge(false);
     done.current();
@@ -93,22 +90,34 @@ export default function ReelScreen({ on, near, manual = false, onDone }: { on: b
       return;
     }
     // With sound if the browser allows it, else muted (browsers block sound until the visitor has interacted).
+    // If the camera has already moved off by the time the browser answers, it stays paused.
+    let gone = false;
     v.muted = false;
     v.play().then(
       () => setMuted(false),
       () => {
+        if (gone) return;
         v.muted = true;
         setMuted(true);
-        v.play().catch(() => {});
+        // Not even muted (a phone saving battery): it waits for Play, and lets the page go.
+        v.play().catch(() => !gone && setTook(true));
       },
     );
+    return () => {
+      gone = true;
+    };
   }, [want]);
 
-  // Leaving the reel some other way (the menu, a link) counts as seen, and stops an asked-for replay.
+  useEffect(() => {
+    onWatched?.(over);
+  }, [over, onWatched]);
+
+  // Leaving the reel (scrolling on, Skip, the menu) clears the visitor's pause and any replay: next time the camera
+  // comes down onto it, it plays again.
   useEffect(() => {
     if (on || manual) return;
     setAsked(false);
-    if (ran.current) markSeen();
+    setTook(false);
   }, [on, manual]);
 
   // Another tab: it pauses, and carries on when the visitor is back.
@@ -154,7 +163,7 @@ export default function ReelScreen({ on, near, manual = false, onDone }: { on: b
         else {
           // Back up to the desk: the reel stops and the scroll goes through.
           video.current?.pause();
-          markSeen();
+          setTook(true);
           return false;
         }
         return true;
@@ -217,7 +226,7 @@ export default function ReelScreen({ on, near, manual = false, onDone }: { on: b
       window.clearTimeout(hide);
       setNudge(false);
     };
-    // (finish and markSeen only set state, and onDone is read through a ref.)
+    // (finish only sets state and calls onDone through a ref.)
   }, [holding]);
 
   const toggleSound = () => {
@@ -232,10 +241,22 @@ export default function ReelScreen({ on, near, manual = false, onDone }: { on: b
     if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
     else v.webkitEnterFullscreen?.();
   };
-  const again = () => {
+  /** Play: carries on where it stopped (or from the start, once it has ended). A click, so sound is allowed. */
+  const play = (fromStart = false) => {
     const v = video.current;
-    if (v && v.ended) v.currentTime = 0;
+    if (!v) return;
+    if (fromStart || v.ended) v.currentTime = 0;
+    setOver(false);
+    setTook(false);
     setAsked(true);
+    v.play().then(
+      () => setMuted(v.muted),
+      () => {
+        v.muted = true;
+        setMuted(true);
+        v.play().catch(() => {});
+      },
+    );
   };
   /** Clicking the video while it plays pauses it, and that ends the hold. */
   const pause = () => {
@@ -247,7 +268,8 @@ export default function ReelScreen({ on, near, manual = false, onDone }: { on: b
   };
 
   const showControls = playing && (want || on);
-  const canPlay = manual || seen || took;
+  // On the desk the screen is the way in (a click rides the camera in); on the reel, a stopped reel has buttons.
+  const canPlay = manual || (on && (over || took || !down));
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#09080c]">
       <video
@@ -262,7 +284,6 @@ export default function ReelScreen({ on, near, manual = false, onDone }: { on: b
         onPlay={() => {
           setPlaying(true);
           setOver(false);
-          if (on) ran.current = true;
         }}
         onPause={(e) => {
           setPlaying(false);
@@ -286,9 +307,9 @@ export default function ReelScreen({ on, near, manual = false, onDone }: { on: b
             {canPlay ? (
               <button
                 type="button"
-                onClick={again}
+                onClick={() => play()}
                 className={`grid size-24 place-items-center rounded-full bg-[oklch(0.89_0.065_274)] text-[#0c0b10] shadow-[0_0_50px_rgb(0_0_0/0.5)] transition-transform hover:scale-105`}
-                aria-label={over ? "Watch the demo reel again" : mid ? "Carry on watching the demo reel" : "Play the demo reel"}
+                aria-label={over ? "Watch the demo reel again" : "Play the demo reel"}
               >
                 {over ? <RotateCcw className="size-10" aria-hidden="true" /> : <Play className="ml-1.5 size-11" aria-hidden="true" />}
               </button>
@@ -297,7 +318,13 @@ export default function ReelScreen({ on, near, manual = false, onDone }: { on: b
                 <Play className="ml-1.5 size-11" />
               </span>
             )}
-            <span className={CHIP}>{over ? "Watch again" : mid ? "Carry on watching" : `Demo reel · ${REEL.runtime}`}</span>
+            {canPlay && mid ? (
+              <button type="button" onClick={() => play(true)} className={`${CHIP} hover:bg-black/80`}>
+                <RotateCcw className="size-4" aria-hidden="true" /> Replay
+              </button>
+            ) : (
+              <span className={CHIP}>Demo reel · {REEL.runtime}</span>
+            )}
           </div>
         </div>
       )}
@@ -309,6 +336,10 @@ export default function ReelScreen({ on, near, manual = false, onDone }: { on: b
           <button type="button" onClick={toggleSound} className={`${CHIP} hover:bg-black/80`} aria-label={muted ? "Turn the sound on" : "Mute"}>
             {muted ? <VolumeX className="size-4" aria-hidden="true" /> : <Volume2 className="size-4" aria-hidden="true" />}
             {muted ? "Sound on" : "Mute"}
+          </button>
+          <button type="button" onClick={() => play(true)} className={`${CHIP} hover:bg-black/80`} aria-label="Replay from the start">
+            <RotateCcw className="size-4" aria-hidden="true" />
+            <span className="max-md:hidden">Replay</span>
           </button>
           <button type="button" onClick={full} className={`${CHIP} hover:bg-black/80`} aria-label="Full screen">
             <Maximize className="size-4" aria-hidden="true" />

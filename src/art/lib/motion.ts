@@ -22,12 +22,30 @@ export function startSmoothScroll() {
   };
 }
 
+// While the page is travelling somewhere on its own (a menu link, Skip, a key), so a stop on the way (the demo
+// reel's) lets it through.
+let travelUntil = 0;
+let travelTo = "";
+const travel = (ms: number, to = "") => {
+  travelUntil = performance.now() + ms;
+  travelTo = to;
+};
+/** Whether the page is travelling on its own: anywhere, or (with an id) to that section. */
+export const travelling = (to?: string) => performance.now() < travelUntil && (to === undefined || travelTo === to);
+
+/** Stop the page where it is going and put it at y at once (the reel catching a fast scroll on its way past). */
+export function holdAt(y: number) {
+  if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+  else window.scrollTo({ top: y, behavior: "instant" });
+}
+
 export const pauseScroll = (paused: boolean) => (paused ? lenis?.stop() : lenis?.start());
 
 /** The page's scroller, for sideways gestures (src/lib/sideways.ts): through the smooth scroller when it's on. */
 export const deskScroller: Scroller = {
   y: () => (lenis ? lenis.targetScroll : window.scrollY),
   to: (y, smooth) => {
+    travel(smooth ? 900 : 100);
     if (lenis) lenis.scrollTo(y, smooth ? { duration: 0.7 } : { immediate: true });
     else window.scrollTo({ top: y, behavior: smooth && !reducedMotion() ? "smooth" : "instant" });
   },
@@ -37,6 +55,7 @@ export function scrollToId(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
   const instant = reducedMotion() || document.visibilityState === "hidden";
+  travel(instant ? 100 : 1600, id);
   if (lenis && !instant) lenis.scrollTo(el, { duration: 1.3 });
   else el.scrollIntoView({ behavior: instant ? "instant" : "smooth" });
 }
@@ -45,11 +64,13 @@ export function scrollToId(id: string) {
 export function jumpToId(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
+  travel(100, id);
   if (lenis) lenis.scrollTo(el, { immediate: true, force: true });
   else el.scrollIntoView({ behavior: "instant", block: "start" });
 }
 
 export function scrollToTop() {
+  travel(100);
   if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
   else window.scrollTo({ top: 0, behavior: "instant" });
 }
