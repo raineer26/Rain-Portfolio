@@ -414,7 +414,7 @@ export const heroLede: Text = draft(
 /**
  * The internship in photos (owner, Dec 3, 2026), on the experience floor, grouped by theme. Each photo is
  * `/ojt/journey/<file>.webp` (up to 1800px, metadata stripped) with a "-720" copy for the small sizes.
- * The coworkers in them said yes. Left out: a photo with a readable cheque, and one showing the office unit number.
+ * The coworkers in them said yes. Left out: a photo with a readable cheque. One shows the office unit number, blurred.
  * No captions on the page (owner, Dec 3, 2026): `alt` is for screen readers only, written from what each photo shows.
  */
 export type JourneyPhoto = { file: string; alt: string; portrait?: boolean };
@@ -432,6 +432,8 @@ export const journey: JourneyTheme[] = [
       { file: "shoots-02", alt: draft("The crew lighting and filming in the lounge.") },
       { file: "shoots-03", alt: draft("On the lounge set, under the softbox.") },
       { file: "shoots-04", alt: draft("A reception scene in front of the company sign.") },
+      // The unit number on the wall behind is blurred (owner, Dec 3, 2026).
+      { file: "shoots-05", alt: draft("Going over my lines before a take.") },
       { file: "shoots-06", alt: draft("Filming a boardroom scene through the glass.") },
       { file: "shoots-07", alt: draft("In frame: a boardroom scene on the camera's screen."), portrait: true },
       { file: "shoots-08", alt: draft("Under the lights for a scene in the office.") },
