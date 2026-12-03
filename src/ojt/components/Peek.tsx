@@ -3,14 +3,16 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ads, webProjects } from "@/content/ojt";
+import { certifications } from "@/content/profile";
+import { str } from "@/content/tbd";
 import { scrollToId } from "../lib/scroll";
 
 type Thumb = { src: string; label: string };
-export type PeekKind = "websites" | "systems" | "ads";
+export type PeekKind = "websites" | "systems" | "ads" | "award";
 
 /** The thumbnails for each kind of peek, and where its card leads. */
 const small = (src: string) => src.replace(/\.webp$/, "-800.webp");
-const PEEKS: Record<PeekKind, { title: string; to: string; thumbs: Thumb[] }> = {
+const PEEKS: Record<PeekKind, { title: string; to: string; go?: string; thumbs: Thumb[] }> = {
   websites: {
     title: "The websites I redesigned",
     to: "websites",
@@ -25,6 +27,14 @@ const PEEKS: Record<PeekKind, { title: string; to: string; thumbs: Thumb[] }> = 
     title: "Some of the video shoots",
     to: "ads",
     thumbs: ads.filter((a) => a.thumb).map((a) => ({ src: a.thumb!, label: a.title })),
+  },
+  award: {
+    title: "Best in Listing, October 2026",
+    to: "certifications",
+    go: "See it on the certifications floor",
+    thumbs: certifications
+      .filter((c) => c.image?.includes("best-in-listing"))
+      .map((c) => ({ src: c.image!.replace(/\.webp$/, "-900.webp"), label: str(c.name) })),
   },
 };
 
@@ -97,10 +107,10 @@ export function Peek({ kind, children }: { kind: PeekKind; children: ReactNode }
             className="peek-in fixed z-[60] w-[min(20rem,calc(100vw-24px))] rounded-xl border border-gold/50 bg-[#0d0d0e]/95 p-3 font-sans text-paper shadow-[0_20px_50px_rgb(0_0_0/0.6)] backdrop-blur-sm"
           >
             <p className="eyebrow mb-2 text-[10px]">{peek.title}</p>
-            <ul className={`grid gap-2 ${peek.thumbs.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+            <ul className={`grid gap-2 ${peek.thumbs.length === 1 ? "grid-cols-1" : peek.thumbs.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
               {peek.thumbs.map((t) => (
                 <li key={t.src}>
-                  <img src={t.src} alt="" loading="lazy" className={`w-full rounded-md object-cover object-top ${kind === "ads" ? "aspect-[4/5]" : "aspect-[16/10]"}`} />
+                  <img src={t.src} alt="" loading="lazy" className={`w-full rounded-md object-cover object-top ${kind === "ads" ? "aspect-[4/5]" : kind === "award" ? "aspect-[842/595]" : "aspect-[16/10]"}`} />
                   <p className="mt-1 truncate text-[11px] text-muted">{t.label}</p>
                 </li>
               ))}
@@ -113,7 +123,7 @@ export function Peek({ kind, children }: { kind: PeekKind; children: ReactNode }
               }}
               className="mt-2 min-h-9 w-full rounded-md border border-line text-[11px] uppercase tracking-[0.14em] text-gold-hi hover:border-gold"
             >
-              See them in my OJT works
+              {peek.go ?? "See them in my OJT works"}
             </button>
           </div>,
           document.body,

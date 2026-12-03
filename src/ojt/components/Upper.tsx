@@ -1,17 +1,19 @@
 // The upper floors: 05 Afterthoughts (reflections), 06 Off the Clock, the studio across the skybridge (personal projects)
 // and 07 Framed & Earned (certifications).
 import { motion, useReducedMotion, useTransform } from "framer-motion";
-import { Award } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { ArrowUpRight, Award, Maximize2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { T } from "@/components/tbd";
 import { str } from "@/content/tbd";
-import { certifications } from "@/content/profile";
+import { certifications, type Certification } from "@/content/profile";
 import { reflections } from "@/content/ojt";
 import { Floor, FloorHeader, ScrollWords } from "./kit";
+import { BtnGlass } from "./Glass";
 import type { PeekKind } from "./Peek";
 
-// The few words in the reflections that show the work they mention, on hover or tap (kept to three, on purpose).
-const PEEKS: Record<string, PeekKind> = { websites: "websites", shoots: "ads", systems: "systems" };
+// The few words in the reflections that show the work they mention, on hover or tap (kept to a few, on purpose).
+const PEEKS: Record<string, PeekKind> = { websites: "websites", shoots: "ads", systems: "systems", listing: "award" };
 import Skyline from "./Skyline";
 import TowerB from "./TowerB";
 import { Reveal, useProgress } from "../lib/motion";
@@ -191,8 +193,12 @@ export function Projects() {
   );
 }
 
+/** The small copy of a certificate picture, for the frame on the wall. */
+const small900 = (src: string) => src.replace(/\.webp$/, "-900.webp");
+
 export function Certifications() {
   const reduce = useReducedMotion();
+  const [viewing, setViewing] = useState<number | null>(null);
   // overflow-x-clip: the frames start tilted before they swing level, and the corners must not widen the page.
   return (
     <Floor id="certifications" className="overflow-x-clip bg-panel">
@@ -204,7 +210,7 @@ export function Certifications() {
         accent="& training"
         intro="The top floor: certificates, training and the paper that says the 486 hours are done."
       />
-      <ul className="grid gap-x-8 gap-y-16 pt-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className={`mx-auto grid gap-x-12 gap-y-20 pt-6 ${certifications.length > 2 ? "sm:grid-cols-2 lg:grid-cols-3" : "max-w-5xl md:grid-cols-2"}`}>
         {certifications.map((c, i) => (
           <motion.li
             key={i}
@@ -231,28 +237,31 @@ export function Certifications() {
               <span className="absolute right-0 top-0 h-px w-1/2 origin-left -rotate-[16deg] bg-gold/60" />
             </span>
             <div className="frame-swing relative rounded-sm bg-linear-to-br from-gold-hi via-gold-lo to-gold p-2.5 shadow-2xl shadow-black/60">
-              {/* A certificate drawn in the frame until the scan arrives: double rule, the course, the name, a seal. */}
-              <div className="bg-[#f6f3ec] p-2">
-                <div className="relative border-[3px] border-double border-gold-lo/70 p-1.5">
-                  <div className="relative flex min-h-60 flex-col items-center justify-center overflow-hidden border border-gold/40 bg-[radial-gradient(70%_60%_at_50%_40%,#fffdf7,#f3ecdc)] px-5 pb-7 pt-7 text-center text-ink">
-                    <p className="font-mono text-[9px] uppercase tracking-[0.32em] text-gold-lo">Certificate</p>
-                    <h3 className="mt-2 font-serif text-[1.45rem] italic leading-tight">
-                      <T value={c.name} />
-                    </h3>
-                    <p className="mt-3 text-[10px] uppercase tracking-[0.18em] text-black/45">presented to</p>
-                    <p className="font-display text-lg font-bold tracking-tight">Raineer C. Rosado</p>
-                    <span aria-hidden="true" className="mt-3 block h-px w-2/3 bg-[linear-gradient(90deg,transparent,rgb(138_100_32/0.5),transparent)]" />
-                    <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-black/60">
-                      <T value={c.issuer} /> · <T value={c.date} />
-                    </p>
-                    {/* The seal */}
-                    <span aria-hidden="true" className="absolute right-2.5 top-2.5 grid size-10 place-items-center rounded-full bg-[conic-gradient(from_0deg,#f1dc9a,#c9a14a,#8a6420,#c9a14a,#f1dc9a)] shadow-[0_2px_4px_rgb(0_0_0/0.25)]">
-                      <span className="grid size-7 place-items-center rounded-full border border-[#8a6420]/50 bg-[#d9b45e]">
-                        <Award className="size-4 text-[#5c4210]" strokeWidth={1.6} />
-                      </span>
+              <div className="bg-[#f6f3ec] p-2 sm:p-3">
+                {c.image ? (
+                  <button
+                    type="button"
+                    onClick={() => setViewing(i)}
+                    className="group relative block w-full cursor-zoom-in overflow-hidden"
+                    aria-label={`View the ${str(c.name)} in full`}
+                  >
+                    <img
+                      src={small900(c.image)}
+                      alt=""
+                      width={900}
+                      height={636}
+                      loading="lazy"
+                      decoding="async"
+                      className="block aspect-[842/595] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
+                    <span className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full bg-ink/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-gold-hi transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100">
+                      <Maximize2 className="size-3" aria-hidden="true" />
+                      View
                     </span>
-                  </div>
-                </div>
+                  </button>
+                ) : (
+                  <DrawnCertificate name={c.name} issuer={c.issuer} date={c.date} />
+                )}
               </div>
               {/* The frame waits in the dark until its light comes on. */}
               <motion.span
@@ -264,13 +273,125 @@ export function Certifications() {
                 className="pointer-events-none absolute inset-0 rounded-sm bg-black/65"
                 style={reduce ? { opacity: 0 } : undefined}
               />
+              {/* A snapshot of me holding it, taped to the corner of the frame (once the photo is in). */}
+              {c.photo && (
+                <button
+                  type="button"
+                  onClick={() => setViewing(i)}
+                  className="absolute -bottom-8 -right-2 w-[30%] rotate-[5deg] bg-[#fbf8f1] p-1.5 pb-5 shadow-[0_10px_24px_rgb(0_0_0/0.5)] transition-transform duration-300 hover:rotate-[2deg] hover:scale-105 sm:-right-5"
+                  aria-label={`See me holding the ${str(c.name)}`}
+                >
+                  <img src={c.photo} alt="" loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
+                  <span aria-hidden="true" className="absolute -top-2 left-1/2 h-4 w-10 -translate-x-1/2 -rotate-3 bg-[#f1dc9a]/70" />
+                </button>
+              )}
+            </div>
+            {/* The brass plaque under the frame. */}
+            <div
+              className={`mt-6 w-fit max-w-full rounded-sm border border-gold/40 bg-[linear-gradient(180deg,#2a2419,#17140f)] px-4 py-2 text-center shadow-[inset_0_1px_0_rgb(241_220_154/0.25)] ${c.photo ? "max-w-[66%] sm:mx-auto sm:max-w-full" : "mx-auto"}`}
+            >
+              <h3 className="font-display text-[0.95rem] font-semibold leading-snug text-paper">
+                <T value={c.name} />
+              </h3>
+              <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-gold">
+                <T value={c.issuer} /> · <T value={c.date} />
+              </p>
             </div>
           </motion.li>
         ))}
       </ul>
+      <CertificateViewer index={viewing} onChange={setViewing} />
       <Reveal className="mt-16 text-center text-muted">
         <p>Thank you for taking the tour. The way out is just below.</p>
       </Reveal>
     </Floor>
+  );
+}
+
+/** A certificate drawn in the frame, for one whose picture hasn't come in yet. */
+function DrawnCertificate({ name, issuer, date }: Pick<Certification, "name" | "issuer" | "date">) {
+  return (
+    <div className="relative border-[3px] border-double border-gold-lo/70 p-1.5">
+      <div className="relative flex aspect-[842/595] flex-col items-center justify-center overflow-hidden border border-gold/40 bg-[radial-gradient(70%_60%_at_50%_40%,#fffdf7,#f3ecdc)] px-5 text-center text-ink">
+        <p className="font-mono text-[9px] uppercase tracking-[0.32em] text-gold-lo">Certificate</p>
+        <p className="mt-2 font-serif text-[1.3rem] italic leading-tight">
+          <T value={name} />
+        </p>
+        <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-black/60">
+          <T value={issuer} /> · <T value={date} />
+        </p>
+        <Award aria-hidden="true" className="absolute right-3 top-3 size-6 text-gold-lo" strokeWidth={1.5} />
+      </div>
+    </div>
+  );
+}
+
+/** The full view: the whole certificate, as big as the screen allows, and the photo of me holding it once it's in. */
+function CertificateViewer({ index, onChange }: { index: number | null; onChange: (i: number | null) => void }) {
+  const c = index === null ? null : certifications[index];
+  const [side, setSide] = useState<"certificate" | "photo">("certificate");
+  useEffect(() => setSide("certificate"), [index]);
+  const src = c ? (side === "photo" && c.photo ? c.photo : c.image) : undefined;
+  return (
+    <Dialog.Root open={Boolean(c?.image)} onOpenChange={(o) => !o && onChange(null)}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/95 backdrop-blur-sm" />
+        <Dialog.Content
+          data-lenis-prevent
+          className="fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-8"
+        >
+          {c && src && (
+            <>
+              <div className="mx-auto flex w-full max-w-6xl items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <Dialog.Title className="font-display text-lg font-semibold leading-snug sm:text-2xl">
+                    <T value={c.name} />
+                  </Dialog.Title>
+                  <Dialog.Description className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-gold">
+                    <T value={c.issuer} /> · <T value={c.date} />
+                  </Dialog.Description>
+                </div>
+                <Dialog.Close className="btn btn-line size-11 shrink-0 p-0" aria-label="Close the certificate">
+                  <BtnGlass />
+                  <X className="size-5" aria-hidden="true" />
+                </Dialog.Close>
+              </div>
+              {c.photo && (
+                <div className="mx-auto mt-4 grid w-full max-w-sm grid-cols-2 gap-2" role="group" aria-label="What to show">
+                  {(["certificate", "photo"] as const).map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      aria-pressed={side === k}
+                      onClick={() => setSide(k)}
+                      className={`min-h-11 rounded-full border text-xs uppercase tracking-[0.14em] ${side === k ? "border-gold bg-gold text-ink" : "border-line text-paper hover:border-gold"}`}
+                    >
+                      {k === "certificate" ? "Certificate" : "Me holding it"}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="flex flex-1 items-center justify-center py-5">
+                <img
+                  key={src}
+                  src={src}
+                  alt={side === "photo" ? `Raineer holding the ${str(c.name)}` : `${str(c.name)}, presented to Raineer C. Rosado by ${str(c.issuer)}`}
+                  className="peek-in max-h-[calc(100svh-9.5rem)] w-auto max-w-full rounded-sm object-contain shadow-[0_30px_70px_rgb(0_0_0/0.6)]"
+                />
+              </div>
+              <a
+                href={src}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mx-auto mb-1 inline-flex min-h-11 items-center gap-1.5 text-xs text-muted underline-offset-4 hover:text-gold-hi hover:underline"
+              >
+                Open full size to zoom in <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </>
+          )}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

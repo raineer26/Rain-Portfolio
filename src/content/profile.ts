@@ -60,14 +60,24 @@ export const experience: Experience[] = [
   },
 ];
 
-export type Certification = { name: Text; issuer: Text; date: Text; file?: string };
+/**
+ * A certificate on the top floor. `image` is the certificate itself (a picture made from the PDF, as issued;
+ * a "-900" copy sits beside it for the small frame). `photo` is a picture of the owner holding it:
+ * drop it in public/ojt/certificates/ and name it here, and it shows tucked into the frame and in the full view.
+ */
+export type Certification = { name: Text; issuer: Text; date: Text; image?: string; photo?: string };
 
 export const certifications: Certification[] = [
   {
     name: "Certificate of Completion, On-the-Job Training",
     issuer: "Alpha Premier Group",
-    // Not signed yet (owner, Dec 3, 2026): dated by the end of the OJT until the photo of the signed one comes in.
-    date: "Completed November 19, 2026",
+    date: "Given November 27, 2026",
+    image: "/ojt/certificates/completion.webp",
   },
-  // The owner will send a "Best in Listing" certificate (Dec 3, 2026): add it here with its file.
+  {
+    name: "Best in Listing, Certificate of Recognition",
+    issuer: "Alpha Premier Group",
+    date: "Given October 30, 2026",
+    image: "/ojt/certificates/best-in-listing.webp",
+  },
 ];
