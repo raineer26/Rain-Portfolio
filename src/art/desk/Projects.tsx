@@ -10,6 +10,13 @@ import { screens } from "../catalog";
 import { pauseScroll } from "../lib/motion";
 import { CAP, CAP_LILAC, CAP_PAPER, Kicker, OJT, Sticker, useTheme } from "./kit";
 
+/** A screenshot with its 800px copy (made by `npm run shot:images`), so a phone loads the small one. */
+const SHOT_DIRS = /^\/(ojt\/web-|ojt\/systems\/|art\/web\/)[^/]+\.webp$/;
+function shotSet(src: string, sizes: string) {
+  if (!SHOT_DIRS.test(src) || src.endsWith("-full.webp")) return { src };
+  return { src, srcSet: `${src.replace(/\.webp$/, "-800.webp")} 800w, ${src} 1440w`, sizes };
+}
+
 export type Project = {
   id: string;
   name: string;
@@ -87,7 +94,7 @@ function Card({ p, lazy = true, inert = false }: { p: Project; lazy?: boolean; i
   const body = (
     <>
       <span className="relative block aspect-[16/10] overflow-hidden rounded-lg border border-hair bg-wall transition-[translate,border-color] duration-300 group-hover:-translate-y-0.5 group-hover:border-lilac">
-        <img src={p.shot} alt="" loading={lazy ? "lazy" : "eager"} decoding="async" className="absolute inset-0 size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]" />
+        <img {...shotSet(p.shot, "(min-width: 1024px) 34vw, (min-width: 640px) 46vw, 90vw")} alt="" loading={lazy ? "lazy" : "eager"} decoding="async" className="absolute inset-0 size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]" />
         {p.video && !inert && (
           <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-white">
             <Play className="size-3" aria-hidden="true" /> Video
@@ -236,7 +243,7 @@ function Media({ p }: { p: Project }) {
                 onClick={() => setAt(j)}
                 className={`relative block h-12 w-20 overflow-hidden rounded-md border transition-colors duration-150 sm:h-14 sm:w-24 ${j === at ? "border-lilac" : "border-hair hover:border-lilac/60"}`}
               >
-                <img src={s.kind === "video" ? p.shot : s.src} alt="" loading="lazy" className="size-full bg-black object-cover object-top" />
+                <img {...shotSet(s.kind === "video" ? p.shot : s.src, "96px")} alt="" loading="lazy" className="size-full bg-black object-cover object-top" />
                 {s.kind === "video" && (
                   <span className="absolute inset-0 grid place-items-center bg-black/55 text-white">
                     <Play className="size-5" aria-hidden="true" />
@@ -413,7 +420,7 @@ function Shot({ p, lp }: { p: Project; lp: MotionValue<number> }) {
             className="absolute inset-x-0 top-0 h-auto w-full"
           />
         ) : (
-          <img src={p.shot} alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-top" />
+          <img {...shotSet(p.shot, "(min-width: 1024px) 60vw, 92vw")} alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-top" />
         )}
       </div>
     </div>

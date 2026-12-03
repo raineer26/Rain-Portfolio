@@ -94,7 +94,6 @@ export default function Storyboard() {
                         key={pg.id}
                         src={pg.src}
                         alt=""
-                        eager
                         sizes="(min-width: 1024px) 52vw, 92vw"
                         className={`absolute inset-0 size-full object-contain transition-opacity duration-150 ${i === at ? "opacity-100" : "opacity-0"}`}
                       />

@@ -457,7 +457,7 @@ function Desk({
         <span className={`relative block aspect-[3/4] rounded-r-md rounded-l-sm bg-[#17161b] ring-1 ring-white/10 ${SHADOW}`}>
           <span className="absolute inset-y-[4%] left-[2.5%] w-[6%] bg-[repeating-linear-gradient(180deg,#a8a5ae_0_3px,#55525c_3px_4px,transparent_4px_10px)]" />
           <span className="absolute inset-[12%] left-[16%] block overflow-hidden rounded-sm bg-[#ece7dc] p-[5%]">
-            {sketches[0] && <img src={pic(sketches[0].src).src} alt="" draggable={false} className="size-full object-cover" />}
+            {sketches[0] && <img src={pic(sketches[0].src).thumb} alt="" draggable={false} className="size-full object-cover" />}
           </span>
           <span className="absolute inset-y-0 right-[9%] w-[2.5%] bg-lilac/70" />
         </span>
@@ -484,7 +484,7 @@ function Desk({
               className="absolute block w-[58%] bg-[#ece7dc] p-[3%] shadow-[0_14px_30px_rgb(0_0_0/0.45)] transition-transform duration-300 group-hover:[translate:var(--fan)]"
               style={{ left: `${i * 20}%`, top: `${[6, 0, 12][i]}%`, rotate: `${[-9, 3, 11][i]}deg`, "--fan": `${[-10, 0, 10][i]}% 0` } as CSSProperties}
             >
-              <img src={pic(x.src).src} alt="" loading="lazy" draggable={false} className="aspect-[4/5] w-full object-cover grayscale" />
+              <img src={pic(x.src).thumb} alt="" loading="lazy" draggable={false} className="aspect-[4/5] w-full object-cover grayscale" />
               <span className="absolute -top-[4%] left-[36%] h-[7%] w-[30%] -rotate-3 bg-lilac/55" />
             </span>
           ))}
@@ -529,7 +529,7 @@ function Desk({
       )}
       {a.stickers.map((s, i) => (
         <Loose key={`${i}${home}`} spot={s} stage={stage} canDrag={canDrag} rotate={i ? -10 : 12}>
-          <img src={pic(`/cute-icon-${i + 1}.png`).src} alt="" draggable={false} className="block h-auto w-full [filter:drop-shadow(0_6px_8px_rgb(0_0_0/0.35))]" />
+          <img src={pic(`/cute-icon-${i + 1}.png`).thumb} alt="" draggable={false} className="block h-auto w-full [filter:drop-shadow(0_6px_8px_rgb(0_0_0/0.35))]" />
         </Loose>
       ))}
 
