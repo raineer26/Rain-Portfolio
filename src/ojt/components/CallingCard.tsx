@@ -6,7 +6,6 @@ import { useRef, useState } from "react";
 import { T } from "@/components/tbd";
 import { str, type Text } from "@/content/tbd";
 import { profile } from "@/content/profile";
-import { internship } from "@/content/ojt";
 import { Floor, FloorHeader } from "./kit";
 import { useProgress } from "../lib/motion";
 import { BtnGlass } from "./Glass";
@@ -21,7 +20,8 @@ function vcardHref() {
     "VERSION:3.0",
     `N:${rest.join(" ")};${first};;;`,
     `FN:${profile.name}`,
-    `TITLE:${internship.role}`,
+    `TITLE:${profile.cardTitle}`,
+    `URL:${profile.site}`,
     email && `EMAIL:${email}`,
     phone && !phone.includes("X") && `TEL:${phone}`,
     ...profile.socials.map((s) => str(s.href)).filter(Boolean).map((href) => `URL:${href}`),
@@ -48,13 +48,13 @@ function Card({ flipped }: { flipped: boolean }) {
       <div className={FACE} aria-hidden={flipped}>
         <div className={`${INK} flex`}>
           <div className="flex min-w-0 flex-1 flex-col justify-between py-[5.2cqw] pl-[6.4cqw] pr-[4cqw]">
-            <p className="font-mono text-[1.8cqw] uppercase tracking-[0.28em] text-gold/80">Alpha Premier Group</p>
+            <p className="font-mono text-[1.8cqw] uppercase tracking-[0.28em] text-gold/80">{profile.brand}</p>
             <div>
               <p className="foil font-display text-[7.2cqw] font-bold leading-[0.95] tracking-tight">{profile.name}</p>
-              <p className="accent mt-[1.6cqw] text-[3.8cqw] leading-tight text-paper/90">{internship.role}</p>
+              <p className="accent mt-[1.6cqw] text-[3.8cqw] leading-tight text-paper/90">{profile.cardTitle}</p>
               <span aria-hidden="true" className="mt-[3cqw] block h-px w-[10cqw] bg-[linear-gradient(90deg,#f1dc9a,#8a6420)]" />
               <p className="mt-[2.2cqw] font-mono text-[1.8cqw] uppercase tracking-[0.2em] text-muted">
-                {internship.department} · OJT 2026
+                Design · Code · Illustration
               </p>
             </div>
           </div>
@@ -66,7 +66,7 @@ function Card({ flipped }: { flipped: boolean }) {
             <span className="grid size-[17cqw] place-items-center rounded-full bg-[conic-gradient(from_200deg,#f1dc9a,#8a6420,#c9a14a,#f1dc9a)] p-[0.45cqw] shadow-[0_0_6cqw_rgb(241_220_154/0.12)]">
               <img src="/ojt/mark.webp" alt="" width={160} height={160} className="size-full rounded-full bg-[#f1ece1] p-[0.8cqw]" />
             </span>
-            <p className="font-mono text-[1.6cqw] uppercase tracking-[0.32em] text-gold/80">Art of Rain</p>
+            <p className="font-mono text-[1.6cqw] tracking-[0.08em] text-gold/80">{profile.site.replace("https://", "")}</p>
           </div>
         </div>
       </div>

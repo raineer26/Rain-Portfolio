@@ -6,6 +6,9 @@ export const profile = {
   name: "Raineer Rosado",
   brand: "Art of Rain",
   headline: "Creative Designer",
+  // The calling card is a personal card, not the company's (owner, Dec 3, 2026): its title comes from the career objective.
+  cardTitle: "UI/UX Designer & Front-End Developer",
+  site: "https://art-of-rain.vercel.app",
   photo: "/hero_photo.webp",
   careerObjective: draft(
     "I design interfaces, build them for the web and test them until they hold up. I want to grow into a UI/UX and front-end role where design, code and storytelling meet.",
