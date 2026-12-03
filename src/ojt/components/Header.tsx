@@ -6,6 +6,10 @@ import { FLOORS, pauseScroll, scrollToId, useFloor } from "../lib/scroll";
 import { BtnGlass } from "./Glass";
 import ScrollLine from "./ScrollLine";
 import ResumeMenu from "./Resume";
+import { ArrowLeft } from "lucide-react";
+
+/** The personal portfolio: the same site, one level up from /ojt/ (so it also works on preview deploys). */
+const HOME = "/";
 
 /** A regular hexagon, so a 60° turn lands exactly where it started. */
 const RING = "43,22 32.5,40.19 11.5,40.19 1,22 11.5,3.81 32.5,3.81";
@@ -46,7 +50,7 @@ export function Readout({ compact = false }: { compact?: boolean }) {
   const { floor, dir } = useFloor();
   return (
     <div
-      className="flex items-center gap-2.5 rounded-md border border-line bg-black/70 px-3 py-1.5 max-[379px]:hidden"
+      className="flex items-center gap-2.5 rounded-md border border-line bg-black/70 px-3 py-1.5 max-[459px]:hidden"
       // Decorative: the same information is in the floor links.
       aria-hidden="true"
     >
@@ -115,6 +119,11 @@ export default function Header() {
         <Badge />
         <div className="flex items-center gap-2 sm:gap-3">
           <Readout />
+          {/* The way back to the personal portfolio (the desk), on every screen: an icon until there is room for words (lg). */}
+          <a href={HOME} className="btn btn-line max-lg:size-11 max-lg:px-0 lg:px-4" aria-label="Back to my main portfolio"><BtnGlass />
+            <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+            <span className="max-lg:hidden">Main portfolio</span>
+          </a>
           <div className="hidden md:block">
             <ResumeMenu className="btn btn-line" glass={<BtnGlass />} />
           </div>
@@ -152,8 +161,11 @@ export default function Header() {
                     </li>
                   ))}
                 </ul>
-                <div className="mt-8">
+                <div className="mt-8 grid gap-3">
                   <ResumeMenu className="btn btn-gold" label="My resume" glass={<BtnGlass gold />} up wide />
+                  <a href={HOME} className="btn btn-line w-full"><BtnGlass />
+                    <ArrowLeft className="size-4" aria-hidden="true" /> Back to my main portfolio
+                  </a>
                 </div>
               </Dialog.Content>
             </Dialog.Portal>
