@@ -410,3 +410,80 @@ export const portraitPhoto = "/ojt/portrait.webp";
 export const heroLede: Text = draft(
   "486 hours inside a real estate and virtual office group: brand websites redesigned and built, an admin console tested, attendance system releases shipped, and lead roles in the company's ads.",
 );
+
+/**
+ * The internship in photos (owner, Dec 3, 2026), on the experience floor, grouped by theme. Each photo is
+ * `/ojt/journey/<file>.webp` (up to 1800px, metadata stripped) with a "-720" copy for the small sizes.
+ * The coworkers in them said yes. Left out: a photo with a readable cheque, and one showing the office unit number.
+ * Captions are written from what each photo shows, so they stay on the review list.
+ */
+export type JourneyPhoto = { file: string; caption: string; portrait?: boolean };
+export type JourneyTheme = { id: string; title: string; blurb: string; photos: JourneyPhoto[] };
+
+export const journey: JourneyTheme[] = [
+  {
+    id: "shoots",
+    title: "Behind the camera",
+    blurb: draft("Acting in and helping on the company's ad shoots."),
+    photos: [
+      { file: "shoots-01", caption: draft("A lounge scene for a company ad, between takes."), portrait: true },
+      { file: "shoots-02", caption: draft("The crew lighting and filming in the lounge.") },
+      { file: "shoots-03", caption: draft("On the lounge set, under the softbox.") },
+      { file: "shoots-04", caption: draft("A reception scene in front of the company sign.") },
+      { file: "shoots-06", caption: draft("Filming a boardroom scene through the glass.") },
+      { file: "shoots-07", caption: draft("In frame: a boardroom scene on the camera's screen."), portrait: true },
+      { file: "shoots-08", caption: draft("Under the lights for a scene in the office.") },
+      { file: "shoots-09", caption: draft("Blocking a scene for a promo ad shoot, November 10.") },
+    ],
+  },
+  {
+    id: "desk",
+    title: "At my desk",
+    blurb: draft("Design, code, printouts and the front desk."),
+    photos: [
+      { file: "desk-01", caption: draft("Going over designs at the intern desks.") },
+      { file: "desk-02", caption: draft("Cutting printouts while covering the front desk.") },
+      { file: "desk-03", caption: draft("At the front desk.") },
+      { file: "desk-04", caption: draft("Getting the front desk ready.") },
+      { file: "desk-05", caption: draft("Working on a design at my desk.") },
+      { file: "desk-06", caption: draft("Editing at my workstation.") },
+      { file: "desk-07", caption: draft("Taking notes at my desk.") },
+      { file: "desk-08", caption: draft("Writing code at my workstation.") },
+      { file: "desk-09", caption: draft("Checking a website on my laptop.") },
+      { file: "desk-10", caption: draft("Cutting printed materials with a fellow intern.") },
+    ],
+  },
+  {
+    id: "meetings",
+    title: "Meetings and read-throughs",
+    blurb: draft("Team meetings, presentations and script read-throughs in the boardroom."),
+    photos: [
+      { file: "meetings-01", caption: draft("A team meeting in the boardroom.") },
+      { file: "meetings-02", caption: draft("Showing work on the boardroom screen."), portrait: true },
+      { file: "meetings-03", caption: draft("A presentation in the boardroom.") },
+      { file: "meetings-04", caption: draft("Reading through a script before a video shoot.") },
+    ],
+  },
+  {
+    id: "fixing",
+    title: "Fixing things",
+    blurb: draft("The IT side: setting up rooms, printers and laptops."),
+    photos: [
+      { file: "fixing-01", caption: draft("Setting up a room, ladder and all.") },
+      { file: "fixing-02", caption: draft("Fixing the office printer.") },
+      { file: "fixing-03", caption: draft("Opening up a laptop to repair it.") },
+    ],
+  },
+  {
+    id: "milestones",
+    title: "Milestones",
+    blurb: draft("An award, a birthday and the Halloween party."),
+    photos: [
+      { file: "milestones-01", caption: draft("Best in Listing for October, under the company sign.") },
+      { file: "milestones-02", caption: draft("A shared birthday cake with Sir Deign.") },
+      { file: "milestones-03", caption: draft("A group selfie at the Halloween party, October 29.") },
+      { file: "milestones-04", caption: draft("In costume at the Halloween party.") },
+      { file: "milestones-05", caption: draft("Everyone together at the Halloween party.") },
+    ],
+  },
+];
