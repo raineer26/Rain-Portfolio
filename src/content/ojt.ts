@@ -179,7 +179,7 @@ export const webProjects: WebProject[] = [
     contribution: draft(
       "Redesigned and updated the site based on recommendations from the CEO and the IT Department head.",
     ),
-    credits: [{ role: "Started the redesign", name: "Kizziah", github: "ishixxvi" }],
+    credits: [{ role: "Started the redesign", name: "Kizziah Ishi C. De Guerto", github: "ishixxvi" }],
   },
   {
     name: "Swift Clear",
@@ -192,7 +192,7 @@ export const webProjects: WebProject[] = [
     contribution: draft(
       "Took the light-mode version, which was hard to read and static, and made it more lively: improved readability, added animations and completed the content.",
     ),
-    credits: [{ role: "Started the redesign", name: "Narciso", github: "shishoop" }],
+    credits: [{ role: "Started the redesign", name: "Narciso Jose B. Lontoc", github: "shishoop" }],
   },
   {
     name: "APG Onboard",
