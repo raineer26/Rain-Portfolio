@@ -352,11 +352,11 @@ export const feedbackNotes: { kind: "Pubmat" | "Video"; note: Text }[] = [
   { kind: "Video", note: draft("Hold the on-screen text a little longer. It leaves before a viewer can finish reading it.") },
 ];
 
-/** The OJT demo reel. Until the video exists, the screen shows a title card. */
+/** The OJT demo reel ("486 hours", made with HyperFrames in videos/ojt-highlights-reel). Its title card is the poster. */
 export const demoReel = {
-  video: tbd("OJT demo reel video (we'll make this with HyperFrames)") as Text,
+  video: "/ojt/reel/ojt-highlights-reel.mp4" as Text,
   title: "OJT Highlights",
-  runtime: tbd("Reel length", "1:00") as Text,
+  runtime: "1:01" as Text,
 };
 
 export const reflections: { prompt: string; answer: Text }[] = [

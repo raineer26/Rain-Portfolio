@@ -1,7 +1,7 @@
-// Floor 04 · Screens & Scenes: sample OJT works. A screening room for the demo reel, the websites on workstation monitors,
+// Floor 04 Ã‚Â· Screens & Scenes: sample OJT works. A screening room for the demo reel, the websites on workstation monitors,
 // "now showing" posters for the ads, the QA log and the design-feedback board.
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Play } from "lucide-react";
+import { ArrowUpRight, Play, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { T } from "@/components/tbd";
 import { isEmpty, str, type Text } from "@/content/tbd";
@@ -32,14 +32,101 @@ function ScreeningRoom() {
             <span key={i} className="bulb size-1.5 rounded-full bg-gold-hi shadow-[0_0_8px_#f1dc9a]" style={{ animationDelay: `${((i + 1) % 3) * 0.4}s` }} />
           ))}
         </div>
-        <div className="relative aspect-video overflow-hidden rounded-md bg-black">
-          {video ? (
-            <VideoPlayer video={video} title={`${demoReel.title} (demo reel)`} poster={<ReelCard />} />
-          ) : (
-            <ReelCard />
-          )}
-        </div>
+        <div className="relative aspect-video overflow-hidden rounded-md bg-black">{video ? <ReelPlayer video={video} /> : <ReelCard />}</div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The reel plays by itself, muted, once most of the screen is in view, and pauses when it leaves (browsers only allow
+ * sound after a tap, so a button turns it on). Nothing downloads before that, and it streams: 1080p on a computer,
+ * 720p on a phone. With reduced motion, or when the visitor's browser asks to save data, it waits for play instead.
+ */
+function ReelPlayer({ video }: { video: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const el = useRef<HTMLVideoElement>(null);
+  const inView = useInView(box, { amount: 0.6 });
+  const reduce = useReducedMotion();
+  const [file] = useState(() => (window.matchMedia("(max-width: 900px)").matches ? video.replace(/\.mp4$/, "-720.mp4") : video));
+  const [auto] = useState(() => !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+  const [go, setGo] = useState(false);
+  const [muted, setMuted] = useState(true);
+  // Paused or watched to the end by the visitor: it is left alone until they press play again.
+  const held = useRef(false);
+  const ours = useRef(false);
+
+  useEffect(() => {
+    const v = el.current;
+    if (!v) return;
+    // Only scrolling in and out starts and stops it; whether it is muted stays the visitor's choice.
+    if (inView && auto && !reduce && !held.current) {
+      setGo(true);
+      v.play().catch(() => {
+        // Sound was turned on but the browser won't start it with sound by itself: muted, then.
+        v.muted = true;
+        v.play().catch(() => {});
+      });
+    } else if (!v.paused) {
+      ours.current = true;
+      v.pause();
+    }
+  }, [inView, auto, reduce]);
+
+  const play = () => {
+    const v = el.current;
+    if (!v) return;
+    held.current = false;
+    setGo(true);
+    // A tap or click: sound is allowed.
+    v.muted = false;
+    setMuted(false);
+    v.play().catch(() => {});
+  };
+  const sound = () => {
+    const v = el.current;
+    if (!v) return;
+    v.muted = false;
+    setMuted(false);
+  };
+
+  return (
+    <div ref={box} className="absolute inset-0">
+      <video
+        ref={el}
+        src={file}
+        muted
+        playsInline
+        controls={go}
+        preload="none"
+        aria-label={`${demoReel.title} (demo reel)`}
+        className="absolute inset-0 size-full bg-black"
+        onPlay={() => (held.current = false)}
+        onPause={() => {
+          // The browser pauses it by itself in a hidden tab; only a pause the visitor makes holds it.
+          if (!ours.current && document.visibilityState === "visible") held.current = true;
+          ours.current = false;
+        }}
+        onEnded={() => (held.current = true)}
+        onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
+      />
+      {!go && (
+        <button type="button" onClick={play} className="group absolute inset-0 block size-full text-left" aria-label={`Play ${demoReel.title} (demo reel)`}>
+          <ReelCard />
+          <span className="absolute left-1/2 top-[72%] grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-gold-hi text-ink shadow-[0_0_40px_rgb(241_220_154/0.45)] transition-transform duration-200 group-hover:scale-110 sm:size-16">
+            <Play className="ml-1 size-6 sm:size-7" aria-hidden="true" />
+          </span>
+        </button>
+      )}
+      {go && muted && (
+        <button
+          type="button"
+          onClick={sound}
+          className="absolute left-1/2 top-3 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/70 px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-hi ring-1 ring-gold/50 backdrop-blur-sm transition-colors hover:bg-black/90 sm:text-xs"
+        >
+          <VolumeX className="size-4" aria-hidden="true" /> Sound on
+        </button>
+      )}
     </div>
   );
 }
@@ -55,7 +142,7 @@ function ReelCard() {
               </div>
               <div className="absolute inset-0 bg-[radial-gradient(70%_70%_at_50%_50%,rgb(9_9_10/0.7),#09090a)]" />
               <div className="relative flex h-full flex-col items-center justify-center p-6 text-center">
-                <p className="eyebrow text-[10px] sm:text-xs">Now showing · {str(demoReel.runtime)}</p>
+                <p className="eyebrow text-[10px] sm:text-xs">Now showing Ã‚Â· {str(demoReel.runtime)}</p>
                 <p className="display mt-3 text-[clamp(2.2rem,7vw,5.5rem)]">
                   {demoReel.title.split(" ")[0]} <span className="accent font-normal">{demoReel.title.split(" ").slice(1).join(" ")}</span>
                 </p>
@@ -124,7 +211,7 @@ function Poster({ ad, i, onScreen, onShow }: { ad: Ad; i: number; onScreen: bool
               "In the edit"
             ) : (
               <>
-                {video ? "Reel · " : ""}
+                {video ? "Reel Ã‚Â· " : ""}
                 <T value={ad.runtime} />
               </>
             )}
@@ -182,7 +269,7 @@ function Projection({ ad, i }: { ad: Ad; i: number }) {
           </div>
           <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-2.5">
             <p className="min-w-0 truncate font-serif text-sm italic text-gold-hi">
-              {ad.title} <span className="not-italic text-dim">·</span>{" "}
+              {ad.title} <span className="not-italic text-dim">Ã‚Â·</span>{" "}
               {!video && ad.premieres ? `Posts ${ad.premieres.day}, ${ad.premieres.date}` : <T value={ad.runtime} />}
             </p>
             {host && (
@@ -224,11 +311,11 @@ function AdCard({ ad, i }: { ad: Ad; i: number }) {
       {!thumb &&
         (!str(ad.video) && ad.premieres ? (
           <p className="relative self-start -rotate-3 rounded-md border-2 border-current px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.2em]">
-            Coming soon · Posts {ad.premieres.day}, {ad.premieres.date}
+            Coming soon Ã‚Â· Posts {ad.premieres.day}, {ad.premieres.date}
           </p>
         ) : (
           <p className="relative font-mono text-[10px] uppercase tracking-[0.18em] opacity-75">
-            Now projecting · <T value={ad.runtime} />
+            Now projecting Ã‚Â· <T value={ad.runtime} />
           </p>
         ))}
       <div className="relative mt-auto">
@@ -246,7 +333,7 @@ function AdCard({ ad, i }: { ad: Ad; i: number }) {
           <T value={ad.cast} />
           {ad.credits
             .filter((c) => !isEmpty(c.name))
-            .map((c) => ` · ${c.role} ${str(c.name)}`)
+            .map((c) => ` Ã‚Â· ${c.role} ${str(c.name)}`)
             .join("")}
         </p>
       </div>
@@ -319,7 +406,7 @@ function QaRow({ row, i }: { row: (typeof qaLog)[number]; i: number }) {
             done ? "bg-gold/20 text-gold-hi" : "bg-white/5 text-dim"
           }`}
         >
-          {done ? `✓ ${row.status}` : "Open"}
+          {done ? `Ã¢Å“â€œ ${row.status}` : "Open"}
         </span>
       </span>
     </li>
@@ -335,7 +422,7 @@ function QaLog() {
           <span aria-hidden="true" className="size-2.5 rounded-full bg-white/15" />
           <span aria-hidden="true" className="size-2.5 rounded-full bg-white/15" />
           <span aria-hidden="true" className="size-2.5 rounded-full bg-gold/70" />
-          <span className="ml-3 text-dim">qa-log · bugs I found and checked after the fix</span>
+          <span className="ml-3 text-dim">qa-log Ã‚Â· bugs I found and checked after the fix</span>
         </div>
         <ol>
           {qaLog.map((row, i) => (
