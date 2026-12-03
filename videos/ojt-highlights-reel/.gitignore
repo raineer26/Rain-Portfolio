@@ -1,0 +1,9 @@
+# HyperFrames working state, snapshots, checks and Studio caches
+.hyperframes/
+.thumbnails/
+.waveform-cache/
+.media/
+# Renders (the clips in assets/video are sources and stay committed)
+renders/
+# Scratch audio
+assets/audio/*.wav
