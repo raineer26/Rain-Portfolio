@@ -116,7 +116,7 @@ export default function Lobby() {
       </div>
 
       <div className="mt-20 grid gap-10 md:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)]">
-        <Label className="mb-0">Work experience</Label>
+        <Label className="mb-0">Experience</Label>
         <ol className="grid gap-4">
           {experience.map((job, i) => (
             <Reveal as="li" key={i} delay={i * 0.08} className="grid gap-2 border-l border-gold/60 pl-6 sm:grid-cols-[1fr_auto] sm:gap-6">

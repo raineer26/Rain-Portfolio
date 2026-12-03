@@ -10,9 +10,8 @@ import { draft, tbd, type Tbd, type Text } from "./tbd";
 // Settled (Dec 1, 2026): the team approved showing the company name, logo, website and system screenshots, the ads
 // (with the coworkers who act in them), the company ID and the office portrait. The photo pages of the weekly reports
 // are not used on the site, so they need no one's consent.
-export const permissions: Record<string, Tbd> = {
-  supervisorName: tbd("OK to name your site supervisor (the reports list Ms. Jean Ashley S. Chico)?"),
-};
+// Settled (Dec 3, 2026): the supervisor, Ms. Jean Ashley S. Chico, may be named; she signs the permission letter.
+export const permissions: Record<string, Tbd> = {};
 
 /** Company ID, with the QR code and signature blurred (made from Downloads/rosado id.png). */
 export const idCard = {
@@ -32,7 +31,7 @@ export const internship = {
   start: "June 29, 2026",
   end: "November 19, 2026",
   hours: 486,
-  supervisor: tbd("Supervisor's name and title, only if they agree to be named (see permissions.supervisorName)", "Site internship supervisor") as Text,
+  supervisor: "Ms. Jean Ashley S. Chico, HR Officer" as Text,
   // From the weekly reports.
   responsibilities: [
     draft("Designed revision prototypes for the Luxe Prime Realty and Dynamic Tree websites, built them in code and formally presented them"),
@@ -282,9 +281,9 @@ export const ads: Ad[] = [
   {
     title: "Trust Fall",
     roles: ["Actor", "Scriptwriter"],
-    logline: tbd("One line about the ad", "One trust fall, and an office team that always catches you."),
+    logline: draft("One trust fall, and an office team that always catches you."),
     runtime: "1:03",
-    cast: tbd("Co-actors (with their consent)", "With the APG team"),
+    cast: "With the APG team",
     video: "https://www.instagram.com/reel/Dfl0aSOzEFM/",
     // Stills taken from the edited videos (the moment of the trust fall; "Is it legal? Yes!"; the duo pose).
     thumb: "/ojt/ads/trust-fall.webp",
@@ -294,9 +293,9 @@ export const ads: Ad[] = [
   {
     title: "Virtual Office",
     roles: ["Actor"],
-    logline: tbd("One line about the ad", "A business address and a front desk, without the rent."),
+    logline: draft("A business address and a front desk, without the rent."),
     runtime: "1:51",
-    cast: tbd("Co-actors (with their consent)", "With Ma'am Tel"),
+    cast: "With Ma'am Tel",
     video: "https://www.instagram.com/reel/DeIyjDyTEyV/",
     thumb: "/ojt/ads/virtual-office.webp",
     credits: [editedBy()],
@@ -308,7 +307,7 @@ export const ads: Ad[] = [
     // then, and remove `premieres`.
     logline: draft("The next virtual office promo, shot and now in the edit."),
     runtime: tbd("Length"),
-    cast: tbd("Co-actors (with their consent)", "With Ma'am Bea and Ma'am Tel"),
+    cast: "With Ma'am Bea and Ma'am Tel",
     video: tbd("Promo with Ma'am Bea and Ma'am Tel: video link (posts Monday, Dec 7)"),
     premieres: { day: "Monday", date: "Dec 7" },
     credits: [editedBy()],
@@ -316,7 +315,7 @@ export const ads: Ad[] = [
   {
     title: "The 20-Second Reel",
     roles: ["Actor"],
-    logline: tbd("One line about the ad", "Twenty seconds, one message: your business, professionally addressed."),
+    logline: draft("Twenty seconds, one message: your business, professionally addressed."),
     runtime: "0:20",
     cast: tbd("Co-actors (with their consent)", "With Sir Lord"),
     video: "https://www.instagram.com/reel/DfrGUfjBiM2/",
@@ -359,40 +358,34 @@ export const demoReel = {
 export const reflections: { prompt: string; answer: Text }[] = [
   {
     prompt: "What I learned",
-    answer: tbd(
-      "What did you learn during the OJT?",
-      "Design on a live website is a conversation. I learned to take feedback from the CEO and the IT head, turn it into a change by the next review, and explain how each change helps the visitor.",
-    ),
+    // The reflections are the owner's own answers (Dec 3, 2026), tidied but kept in their words.
+    answer:
+      "I got better at using different tools to make what I had in mind, and what our supervisors asked of me. I also learned to communicate more: there are a lot of people in the office, and working together and joining meetings came with almost every task.",
   },
   {
     prompt: "My biggest challenge",
-    answer: tbd(
-      "Your biggest challenge, and how you handled it",
-      "Finishing redesigns that other interns had started. I listed what to keep, what to fix and what to finish, checked it with the team, and only then changed anything.",
-    ),
+    answer:
+      "Talking with people I had only just met. I'm an introvert, so socializing could tire me out, but over time we grew close and became like a family at work. Deadlines were the other one: our supervisors weren't strict about them, but I set my own, because I wanted every system, website and task given to me to turn out the way they needed.",
   },
   {
     prompt: "What I'm proudest of",
-    answer: tbd(
-      "What you're proudest of",
-      "Four websites I redesigned are live under real brands, and the team kept asking for my opinion before a pubmat or a video went out.",
-    ),
+    answer:
+      "Getting past my fear of socializing, and picking up new skills. I was an IT/Marketing intern, so besides IT work I did office and marketing tasks, and I acted in five or six marketing video shoots (some aren't posted yet). Acting was new to me and I enjoyed it; it showed me I can do this too. I'm also proud of the friends I made, of the four websites I redesigned that the company uses live, and of the two systems I proposed for its daily work.",
   },
   {
     prompt: "Where I'm headed",
-    answer: tbd(
-      "How the OJT shaped your career goals",
-      "Toward UI/UX and front-end work where I design something and build it myself. The OJT showed me I enjoy the whole path: the sketch, the code, the testing and even the camera.",
-    ),
+    answer:
+      "It made me think about what I really want to do. I don't have a clear picture of my career yet, but the internship showed me I can take more than one path, and that I still enjoy what I did before it: designing websites and illustrating, and now acting in front of the camera too.",
   },
 ];
 
 // Tentative: kept out of the site until confirmed, so no unfinished section ships.
 export const tentative = {
-  photoshoots: tbd("Photoshoots: can you get copies, and who took them?"),
+  // Dropped (owner, Dec 3, 2026): no copies of the photoshoots, and no unedited clips.
+  photoshoots: null,
   // Settled (Dec 1, 2026): APG Onboard and APG Certify are on the site with their videos, and the four ads above are
   // the ones the owner chose.
-  uneditedClips: tbd("Unedited clips: include or drop?"),
+  uneditedClips: null,
 };
 
 // Footer line (permission confirmed by the team, Dec 1, 2026).
