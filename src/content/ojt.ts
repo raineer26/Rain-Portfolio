@@ -39,7 +39,7 @@ export const internship = {
     draft("Audited the website admin console and its user manual, tested ten admin pages and wrote up each bug with a fix"),
     draft("Revised the APG Attendance System's interface across three releases, and resolved merge conflicts for a teammate's feature"),
     draft("Acted in the company's marketing videos, including the lead in \"Trust Fall\", and helped with scripts, voice-overs and edit reviews"),
-    draft("Posted property and hiring listings daily, answered client inquiries and set up group chats for new clients"),
+    draft("Found and posted property and hiring listings daily, securing the most listings in October (Best in Listing award), answered client inquiries and set up group chats for new clients"),
     draft("Onboarded two new IT interns, documented the interns' duties for the weeks ahead and co-led the IT team's daily stand-ups"),
     draft("Office support: company IDs and their registration, an official business card, a poster and guest reception"),
   ] as Text[],
@@ -91,7 +91,8 @@ export const roles: Role[] = [
   },
   {
     title: "Listings and front desk",
-    summary: draft("Posted property and hiring listings daily, answered client inquiries, and welcomed guests and applicants."),
+    // Best in Listing, October 2026: the most listings secured that month (owner, Dec 3, 2026).
+    summary: draft("Found and posted high-quality property listings daily (named Best in Listing for October), answered client inquiries, and welcomed guests and applicants."),
     at: "contact",
     floor: "02",
     icon: "bell",
@@ -371,7 +372,7 @@ export const reflections: { prompt: string; answer: Text }[] = [
   {
     prompt: "What I'm proudest of",
     answer:
-      "Getting past my fear of socializing, and picking up new skills. I was an IT/Marketing intern, so besides IT work I did office and marketing tasks, and I acted in five or six marketing video shoots (some aren't posted yet). Acting was new to me and I enjoyed it; it showed me I can do this too. I'm also proud of the friends I made, of the four websites I redesigned that the company uses live, and of the two systems I proposed for its daily work.",
+      "Getting past my fear of socializing, and picking up new skills. I was an IT/Marketing intern, so besides IT work I did office and marketing tasks, and I acted in five or six marketing video shoots (some aren't posted yet). Acting was new to me and I enjoyed it; it showed me I can do this too. I'm also proud of the friends I made, of the four websites I redesigned that the company uses live, and of the two systems I proposed for its daily work. And even as an IT intern, I was named Best in Listing for October: I looked for high-quality property listings, and secured the most listings of anyone in the office that month.",
   },
   {
     prompt: "Where I'm headed",
@@ -399,7 +400,8 @@ export const credits = [
   "Liquid-glass buttons: quickLiquid by Amarnath (MIT License)",
 ];
 
-export const callingCardPhoto = "/ojt/photo-card.webp";
+/** The calling card photo: the owner's 1x1 studio portrait (Dec 3, 2026). */
+export const callingCardPhoto = "/ojt/photo-id.webp";
 
 /** Floor 01 portrait: a mirror shot in the office, cropped to leave out the company sign and unit number. Approved by the team (Dec 1, 2026). */
 export const portraitPhoto = "/ojt/portrait.webp";

@@ -30,7 +30,10 @@ function vcardHref() {
   return `data:text/vcard;charset=utf-8,${encodeURIComponent(lines.join("\r\n"))}`;
 }
 
-const FACE = "calling-card-face overflow-hidden rounded-xl bg-[linear-gradient(135deg,#f1dc9a,#8a6420_45%,#c9a14a_70%,#f1dc9a)] p-[2px] shadow-2xl shadow-black/70";
+// The card is sized in container units (cqw), so it keeps the same proportions from a phone to a wide screen.
+const FACE =
+  "calling-card-face overflow-hidden rounded-[2.2cqw] bg-[linear-gradient(135deg,#f1dc9a,#8a6420_45%,#c9a14a_70%,#f1dc9a)] p-[2px] shadow-2xl shadow-black/70";
+const INK = "relative size-full overflow-hidden rounded-[calc(2.2cqw-2px)] bg-[radial-gradient(120%_90%_at_100%_0%,#1d1a14,#0b0b0c_60%)]";
 
 function Card({ flipped }: { flipped: boolean }) {
   const rows: [string, Text][] = [
@@ -39,34 +42,56 @@ function Card({ flipped }: { flipped: boolean }) {
     ["Based in", profile.contact.city],
   ];
   return (
-    <div className="calling-card-inner aspect-[7/4] w-full" data-flipped={flipped}>
+    <div className="calling-card-inner @container aspect-[7/4] w-full" data-flipped={flipped}>
+      {/* Front: the studio portrait on its own white panel, the name set in gold foil beside it. */}
       <div className={FACE} aria-hidden={flipped}>
-        <div className="relative flex size-full items-center gap-4 rounded-[10px] bg-[#0d0d0e] p-5 sm:gap-7 sm:p-8">
-          <img
-            src={callingCardPhoto}
-            alt={profile.name}
-            width={582}
-            height={720}
-            className="hex aspect-square w-[26%] shrink-0 bg-panel-2 object-cover object-top"
-          />
-          <div className="min-w-0">
-            <p className="font-display text-[clamp(1.25rem,4.6vw,2.4rem)] font-bold leading-none tracking-tight">{profile.name}</p>
-            <p className="accent mt-1.5 text-[clamp(1rem,3vw,1.5rem)]">{internship.role}</p>
-            <p className="eyebrow mt-3 text-[9px] text-muted sm:text-[11px]">{internship.department} · OJT 2026</p>
+        <div className={`${INK} flex`}>
+          <div className="relative h-full w-[37%] shrink-0 bg-white">
+            <img
+              src={callingCardPhoto}
+              alt={profile.name}
+              width={720}
+              height={720}
+              className="size-full object-cover object-[50%_35%]"
+            />
+            <span aria-hidden="true" className="absolute inset-y-0 right-0 w-[0.5cqw] bg-[linear-gradient(180deg,#f1dc9a,#8a6420_50%,#f1dc9a)]" />
           </div>
-          <span aria-hidden="true" className="eyebrow absolute bottom-3 right-4 text-[9px] text-gold/70 sm:text-[10px]">
-            Art of Rain
-          </span>
+          <div className="flex min-w-0 flex-1 flex-col justify-between px-[5cqw] py-[4.6cqw]">
+            <div className="flex items-center justify-between gap-[2cqw]">
+              <p className="font-mono text-[1.75cqw] uppercase tracking-[0.24em] text-gold/80">Alpha Premier Group</p>
+              <img src="/ojt/mark.webp" alt="" width={160} height={160} className="size-[5.2cqw] rounded-full bg-[#f1ece1] p-[0.4cqw]" />
+            </div>
+            <div>
+              <p className="foil font-display text-[6.4cqw] font-bold leading-[0.95] tracking-tight">{profile.name}</p>
+              <p className="accent mt-[1.4cqw] text-[3.4cqw] leading-tight text-paper/90">{internship.role}</p>
+              <span aria-hidden="true" className="mt-[2.6cqw] block h-px w-[9cqw] bg-gold/70" />
+              <p className="mt-[2cqw] font-mono text-[1.75cqw] uppercase tracking-[0.18em] text-muted">
+                {internship.department} · OJT 2026
+              </p>
+            </div>
+            <p className="truncate font-mono text-[1.9cqw] tracking-[0.04em] text-paper/75">
+              <T value={profile.contact.email} />
+            </p>
+          </div>
         </div>
       </div>
+      {/* Back: the contact details, with my mark as a watermark. */}
       <div className={`${FACE} calling-card-back`} aria-hidden={!flipped}>
-        <div className="flex size-full flex-col justify-center rounded-[10px] bg-[#0d0d0e] p-5 sm:p-8">
-          <p className="eyebrow mb-3 text-[10px] sm:mb-5">Contact</p>
-          <dl className="grid gap-1.5 text-sm sm:gap-3 sm:text-base">
+        <div className={`${INK} flex flex-col justify-center px-[7cqw]`}>
+          <img
+            src="/ojt/mark.webp"
+            alt=""
+            width={160}
+            height={160}
+            className="pointer-events-none absolute -right-[6cqw] top-1/2 size-[46cqw] -translate-y-1/2 rounded-full opacity-[0.06] grayscale"
+          />
+          <p className="font-mono text-[1.9cqw] uppercase tracking-[0.24em] text-gold">Contact</p>
+          <p className="foil mt-[1cqw] font-display text-[4.2cqw] font-bold leading-none tracking-tight">{profile.name}</p>
+          <dl className="mt-[4cqw] grid gap-[2.2cqw]">
             {rows.map(([k, v]) => (
-              <div key={k} className="grid grid-cols-[4.8rem_minmax(0,1fr)] gap-3">
-                <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-gold sm:text-xs">{k}</dt>
-                <dd className="min-w-0 break-words text-paper">
+              <div key={k} className="grid grid-cols-[15cqw_minmax(0,1fr)] items-baseline gap-[2.5cqw] border-b border-gold/15 pb-[1.6cqw]">
+                <dt className="font-mono text-[1.8cqw] uppercase tracking-[0.16em] text-gold">{k}</dt>
+                <dd className="min-w-0 break-words text-[3cqw] text-paper">
                   <T value={v} />
                 </dd>
               </div>

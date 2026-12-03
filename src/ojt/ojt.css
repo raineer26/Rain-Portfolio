@@ -286,3 +286,20 @@ p { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   .peek-in { animation: none; }
 }
+
+/* Gold foil type on the calling card: a gold gradient with a slow sheen passing over it. */
+.foil {
+  background: linear-gradient(100deg, #c9a14a 0%, #f1dc9a 22%, #b08a3e 40%, #f7e7b4 50%, #b08a3e 60%, #e8cf86 80%, #c9a14a 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: foil 7s ease-in-out infinite;
+}
+@keyframes foil {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .foil { animation: none; }
+}
