@@ -268,6 +268,9 @@ export type Ad = {
   thumb?: string;
   /** Which part of the still the 4:5 poster card keeps (CSS object-position), when the middle isn't the best crop. */
   thumbAt?: string;
+  /** For an ad that hasn't aired yet: when it does. Until the video link is in, the poster and the screen say
+   *  "Coming soon" with this date instead of a runtime. */
+  premieres?: { day: string; date: string };
   credits: Credit[];
 };
 
@@ -301,10 +304,13 @@ export const ads: Ad[] = [
   {
     title: "Virtual Office II",
     roles: ["Actor"],
-    logline: tbd("One line about the ad", "Two clients, one address, and a day that runs itself."),
-    runtime: tbd("Length", "1:10"),
+    // Shot, still being edited; the company posts it on Monday, Dec 7, 2026 (owner, Dec 3). Add the link and runtime
+    // then, and remove `premieres`.
+    logline: draft("The next virtual office promo, shot and now in the edit."),
+    runtime: tbd("Length"),
     cast: tbd("Co-actors (with their consent)", "With Ma'am Bea and Ma'am Tel"),
-    video: tbd("Promo with Ma'am Bea and Ma'am Tel: video link"),
+    video: tbd("Promo with Ma'am Bea and Ma'am Tel: video link (posts Monday, Dec 7)"),
+    premieres: { day: "Monday", date: "Dec 7" },
     credits: [editedBy()],
   },
   {

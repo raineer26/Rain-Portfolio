@@ -77,6 +77,7 @@ function Poster({ ad, i, onScreen, onShow }: { ad: Ad; i: number; onScreen: bool
   const s = POSTER_STYLES[i % POSTER_STYLES.length]!;
   const thumb = ad.thumb;
   const video = str(ad.video);
+  const soon = !video && ad.premieres;
   return (
     <li className="group">
       <button
@@ -104,13 +105,29 @@ function Poster({ ad, i, onScreen, onShow }: { ad: Ad; i: number; onScreen: bool
             <Play className="ml-0.5 size-4.5" />
           </span>
         )}
-        <span className="relative mt-auto block font-display text-[clamp(1.35rem,2.1vw,2.1rem)] font-extrabold uppercase leading-[0.88] tracking-tight [font-stretch:75%]">
+        {/* Not aired yet: a "coming soon" stamp, like the one-sheets in a cinema lobby. */}
+        {soon && (
+          <span className="relative my-auto flex -rotate-6 flex-col items-center self-center whitespace-nowrap rounded-md border-2 border-current px-2.5 py-1.5 text-center font-mono uppercase sm:px-3 sm:py-2">
+            <span className="text-[10px] font-semibold tracking-[0.18em] sm:text-[11px] sm:tracking-[0.2em]">Coming soon</span>
+            <span className="mt-0.5 text-[9px] tracking-[0.14em] opacity-75 sm:mt-1">
+              <span className="max-sm:hidden">Posts {ad.premieres!.day}, </span>
+              {ad.premieres!.date}
+            </span>
+          </span>
+        )}
+        <span className={`relative block font-display ${soon ? "" : "mt-auto"} text-[clamp(1.35rem,2.1vw,2.1rem)] font-extrabold uppercase leading-[0.88] tracking-tight [font-stretch:75%]`}>
           {ad.title}
         </span>
         <span className="relative mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em]">
           <span className="whitespace-nowrap opacity-70">
-            {video ? "Reel · " : ""}
-            <T value={ad.runtime} />
+            {soon ? (
+              "In the edit"
+            ) : (
+              <>
+                {video ? "Reel · " : ""}
+                <T value={ad.runtime} />
+              </>
+            )}
           </span>
           {onScreen && <span className="rounded-full bg-gold-hi px-1.5 py-px text-[9px] font-semibold text-ink">On screen</span>}
         </span>
@@ -165,7 +182,8 @@ function Projection({ ad, i }: { ad: Ad; i: number }) {
           </div>
           <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-2.5">
             <p className="min-w-0 truncate font-serif text-sm italic text-gold-hi">
-              {ad.title} <span className="not-italic text-dim">·</span> <T value={ad.runtime} />
+              {ad.title} <span className="not-italic text-dim">·</span>{" "}
+              {!video && ad.premieres ? `Posts ${ad.premieres.day}, ${ad.premieres.date}` : <T value={ad.runtime} />}
             </p>
             {host && (
               <a
@@ -203,11 +221,16 @@ function AdCard({ ad, i }: { ad: Ad; i: number }) {
         </>
       )}
       {/* Over a still, the video's own captions take the top of the frame. */}
-      {!thumb && (
-        <p className="relative font-mono text-[10px] uppercase tracking-[0.18em] opacity-75">
-          Now projecting · <T value={ad.runtime} />
-        </p>
-      )}
+      {!thumb &&
+        (!str(ad.video) && ad.premieres ? (
+          <p className="relative self-start -rotate-3 rounded-md border-2 border-current px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.2em]">
+            Coming soon · Posts {ad.premieres.day}, {ad.premieres.date}
+          </p>
+        ) : (
+          <p className="relative font-mono text-[10px] uppercase tracking-[0.18em] opacity-75">
+            Now projecting · <T value={ad.runtime} />
+          </p>
+        ))}
       <div className="relative mt-auto">
         <p className={`font-serif text-lg italic ${thumb ? "text-gold-hi" : s.accent}`}>
           {profile.name} as the {ad.roles.join(" & ").toLowerCase()}
