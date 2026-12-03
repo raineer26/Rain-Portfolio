@@ -1,5 +1,6 @@
 // Smooth scrolling (Lenis) plus the "which floor am I on" store shared by the header and the elevator panel.
 import Lenis from "lenis";
+import type { Scroller } from "@/lib/sideways";
 import { useSyncExternalStore } from "react";
 
 // Each floor is named after what's on it, and together they follow one workday: clock in, meet the intern,
@@ -42,6 +43,15 @@ export function scrollToId(id: string) {
   if (lenis && !instant) lenis.scrollTo(el, { duration: 1.4 });
   else el.scrollIntoView({ behavior: "instant" });
 }
+
+/** The page's scroller, for sideways gestures (src/lib/sideways.ts). */
+export const ojtScroller: Scroller = {
+  y: () => (lenis ? lenis.targetScroll : window.scrollY),
+  to: (y, smooth) => {
+    if (lenis) lenis.scrollTo(y, smooth && !reducedMotion() ? { duration: 0.7 } : { immediate: true });
+    else window.scrollTo({ top: y, behavior: smooth && !reducedMotion() ? "smooth" : "instant" });
+  },
+};
 
 /** Scroll to a position on the page: a short smooth ride, or instant with reduced motion. */
 export function scrollToY(y: number) {

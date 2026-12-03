@@ -10,7 +10,8 @@ import { isEmpty, str } from "@/content/tbd";
 import { webProjects, type WebProject } from "@/content/ojt";
 import { Label } from "./kit";
 import { Reveal, useLayerWhile, useMediaQuery, useProgress } from "../lib/motion";
-import { pauseScroll } from "../lib/scroll";
+import { ojtScroller, pauseScroll } from "../lib/scroll";
+import { sceneY, useSideways } from "@/lib/sideways";
 import { BtnGlass } from "./Glass";
 import VideoPlayer from "./Video";
 
@@ -202,6 +203,11 @@ function Track({ toggle, onOpen }: { toggle: React.ReactNode; onOpen: (i: number
   const slideP = useTransform(p, [0.06, 0.94], [0, 1]);
   const x = useTransform(slideP, [0, 1], [0, -dist]);
   const sliding = useLayerWhile(p, 0.05, 0.95);
+  // Sideways swipes move along the row: one site per finger swipe, and a trackpad swipe scrolls through them.
+  useSideways(ref, () => {
+    const el = ref.current;
+    return el ? Array.from({ length: N }, (_, j) => sceneY(el, 0.06 + (0.88 * j) / (N - 1))) : null;
+  }, ojtScroller);
   useMotionValueEvent(slideP, "change", (v) => {
     const next = Math.round(v * (N - 1));
     if (next !== active) setActive(next);

@@ -2,6 +2,7 @@
 // IntersectionObserver; never read layout on scroll; respect reduced motion.
 import Lenis from "lenis";
 import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import type { Scroller } from "@/lib/sideways";
 import { useScroll, useTransform, type MotionValue } from "framer-motion";
 import { ROOMS, type RoomId } from "../site";
 
@@ -22,6 +23,15 @@ export function startSmoothScroll() {
 }
 
 export const pauseScroll = (paused: boolean) => (paused ? lenis?.stop() : lenis?.start());
+
+/** The page's scroller, for sideways gestures (src/lib/sideways.ts): through the smooth scroller when it's on. */
+export const deskScroller: Scroller = {
+  y: () => (lenis ? lenis.targetScroll : window.scrollY),
+  to: (y, smooth) => {
+    if (lenis) lenis.scrollTo(y, smooth ? { duration: 0.7 } : { immediate: true });
+    else window.scrollTo({ top: y, behavior: smooth && !reducedMotion() ? "smooth" : "instant" });
+  },
+};
 
 export function scrollToId(id: string) {
   const el = document.getElementById(id);

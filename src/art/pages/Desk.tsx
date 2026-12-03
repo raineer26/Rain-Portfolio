@@ -11,7 +11,8 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSP
 import { works } from "../catalog";
 import { pic } from "../pic";
 import { site } from "../site";
-import { jumpToId, pauseScroll, scrollToId, useMediaQuery, useProgress } from "../lib/motion";
+import { deskScroller, jumpToId, pauseScroll, scrollToId, useMediaQuery, useProgress } from "../lib/motion";
+import { sceneY, useSideways } from "@/lib/sideways";
 import { CAP, CAP_LILAC, CAP_PAPER, DAY_VARS, Mark, NIGHT_VARS, OJT, SHADOW, Sticker, Tag, ThemeProvider, CAP_FLASH } from "../desk/kit";
 import { CaseStudies, PROJECT_COUNT, ProjectsMore, ProjectsTop, ProjectsTour, SITES, ViewToggle, type View } from "../desk/Projects";
 
@@ -590,6 +591,12 @@ function DeskScene({ day, onLamp, view, onView }: { day: boolean; onLamp: () => 
   // 0 on the first project, 1 on the last: it starts once the camera has arrived.
   const arrived = ZOOM_SVH * (ARRIVE + 0.03);
   const tp = useTransform(smooth, (p01) => (tour ? Math.min(1, Math.max(0, (p01 * total - arrived) / (total - arrived))) : 0));
+  // Sideways swipes in the tour: one project per finger swipe, and a trackpad swipe scrolls through them.
+  useSideways(ref, () => {
+    const el = ref.current;
+    if (!tour || !el) return null;
+    return Array.from({ length: PROJECT_COUNT }, (_, j) => sceneY(el, (arrived + j * SLIDE_SVH) / total));
+  }, deskScroller);
   // Switching between the tour and the grid changes how long the scene is, so the same scroll position would mean a
   // different moment of it. Before the switch, the camera's spring is put where it will be at the start of the
   // projects in the new length; the page is then moved there before it is drawn again (in DeskPage). Nothing swings.
@@ -732,6 +739,12 @@ function SketchbookScene({ day }: { day: boolean }) {
   const strips = useMediaQuery("(hover: hover) and (pointer: fine)") ? STRIPS.mouse : STRIPS.touch;
   // Five sheets: with the title page and the last page, that's all eleven sketches.
   const n = 5;
+  // Swipe the book sideways to turn a page: the resting points between the sheets' turns (see Leaf).
+  useSideways(ref, () => {
+    const el = ref.current;
+    if (reduce || !el) return null;
+    return Array.from({ length: n + 1 }, (_, k) => sceneY(el, 0.066 + k * (0.84 / n)));
+  }, deskScroller);
   return (
     <div id="sketchbook" ref={ref} className="relative" style={{ height: reduce ? "auto" : "400svh" }}>
       <div
@@ -758,7 +771,7 @@ function SketchbookScene({ day }: { day: boolean }) {
           {/* The spiral binding down the middle. */}
           <span aria-hidden="true" className="pointer-events-none absolute inset-y-[3%] left-1/2 z-20 w-[1.6%] -translate-x-1/2 bg-[repeating-linear-gradient(180deg,#b9b6bf_0_4px,#55525c_4px_5px,transparent_5px_14px)]" />
         </div>
-        <p className="kicker mt-6 text-dim">Scroll · turn the page</p>
+        <p className="kicker mt-6 text-dim">Scroll or swipe · turn the page</p>
       </div>
     </div>
   );
