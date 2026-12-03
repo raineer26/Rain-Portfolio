@@ -8,6 +8,7 @@ import { str, type Text } from "@/content/tbd";
 import { idCard, internship, roles, timeline, type Role } from "@/content/ojt";
 import { profile } from "@/content/profile";
 import { Floor, FloorHeader, Label } from "./kit";
+import Journey from "./Journey";
 import { Reveal, useProgress } from "../lib/motion";
 import { scrollToY } from "../lib/scroll";
 
@@ -449,6 +450,8 @@ export default function Experience() {
           </div>
         </div>
       </div>
+
+      <Journey />
     </Floor>
   );
 }
