@@ -331,63 +331,74 @@ function CertificateViewer({ index, onChange }: { index: number | null; onChange
   const c = index === null ? null : certifications[index];
   const [side, setSide] = useState<"certificate" | "photo">("certificate");
   useEffect(() => setSide("certificate"), [index]);
-  const src = c ? (side === "photo" && c.photo ? c.photo : c.image) : undefined;
+  const showPhoto = side === "photo" && !!c?.photo;
+  const src = c ? (showPhoto ? c.photo : c.image) : undefined;
   return (
     <Dialog.Root open={Boolean(c?.image)} onOpenChange={(o) => !o && onChange(null)}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/95 backdrop-blur-sm" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[radial-gradient(60%_55%_at_50%_52%,#1c1913,#080808_75%)]" />
         <Dialog.Content
           data-lenis-prevent
-          className="fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-8"
+          className="fixed inset-0 z-50 flex h-svh flex-col px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-8"
         >
           {c && src && (
             <>
-              <div className="mx-auto flex w-full max-w-6xl items-start justify-between gap-4">
+              {/* Title on the left, the switch in the middle (under the title on phones), close on the right. */}
+              <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center">
                 <div className="min-w-0">
-                  <Dialog.Title className="font-display text-lg font-semibold leading-snug sm:text-2xl">
+                  <Dialog.Title className="font-display text-lg font-semibold leading-snug sm:text-xl">
                     <T value={c.name} />
                   </Dialog.Title>
-                  <Dialog.Description className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-gold">
+                  <Dialog.Description className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-gold sm:text-[11px]">
                     <T value={c.issuer} /> · <T value={c.date} />
                   </Dialog.Description>
                 </div>
-                <Dialog.Close className="btn btn-line size-11 shrink-0 p-0" aria-label="Close the certificate">
+                {c.photo && (
+                  <div
+                    role="group"
+                    aria-label="What to show"
+                    className="col-span-2 row-start-2 mx-auto flex rounded-full border border-gold/40 bg-black/40 p-1 lg:col-span-1 lg:col-start-2 lg:row-start-1"
+                  >
+                    {(["certificate", "photo"] as const).map((k) => (
+                      <button
+                        key={k}
+                        type="button"
+                        aria-pressed={side === k}
+                        onClick={() => setSide(k)}
+                        className={`relative min-h-10 rounded-full px-5 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${side === k ? "text-ink" : "text-paper/80 hover:text-gold-hi"}`}
+                      >
+                        {side === k && <motion.span layoutId="cert-side" className="absolute inset-0 rounded-full bg-linear-to-b from-gold-hi to-gold" transition={{ type: "spring", bounce: 0.2, duration: 0.4 }} />}
+                        <span className="relative">{k === "certificate" ? "Certificate" : "Me holding it"}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <Dialog.Close className="btn btn-line col-start-2 row-start-1 size-11 justify-self-end p-0 lg:col-start-3" aria-label="Close the certificate">
                   <BtnGlass />
                   <X className="size-5" aria-hidden="true" />
                 </Dialog.Close>
               </div>
-              {c.photo && (
-                <div className="mx-auto mt-4 grid w-full max-w-sm grid-cols-2 gap-2" role="group" aria-label="What to show">
-                  {(["certificate", "photo"] as const).map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      aria-pressed={side === k}
-                      onClick={() => setSide(k)}
-                      className={`min-h-11 rounded-full border text-xs uppercase tracking-[0.14em] ${side === k ? "border-gold bg-gold text-ink" : "border-line text-paper hover:border-gold"}`}
-                    >
-                      {k === "certificate" ? "Certificate" : "Me holding it"}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <div className="flex flex-1 items-center justify-center py-5">
+              {/* The picture always fits the screen: the stage takes what's left and the picture fits inside it. */}
+              <div className="flex min-h-0 flex-1 items-center justify-center py-4 sm:py-6">
                 <img
                   key={src}
                   src={src}
-                  alt={side === "photo" ? `Raineer holding the ${str(c.name)}` : `${str(c.name)}, presented to Raineer C. Rosado by ${str(c.issuer)}`}
-                  className="peek-in max-h-[calc(100svh-9.5rem)] w-auto max-w-full rounded-sm object-contain shadow-[0_30px_70px_rgb(0_0_0/0.6)]"
+                  alt={showPhoto ? `Raineer holding the ${str(c.name)} under the Alpha Premier sign` : `${str(c.name)}, presented to Raineer C. Rosado by ${str(c.issuer)}`}
+                  className={`peek-in max-h-full max-w-full object-contain shadow-[0_30px_80px_rgb(0_0_0/0.7)] ${showPhoto ? "rounded-lg ring-1 ring-gold/40" : "rounded-sm bg-[#f6f3ec] p-[6px] ring-1 ring-gold/50 sm:p-2"}`}
                 />
               </div>
-              <a
-                href={src}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mx-auto mb-1 inline-flex min-h-11 items-center gap-1.5 text-xs text-muted underline-offset-4 hover:text-gold-hi hover:underline"
-              >
-                Open full size to zoom in <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
+              <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-hair pt-2 text-xs text-muted">
+                <p>{showPhoto ? "Holding it in the office, under the company sign." : "The certificate as issued."}</p>
+                <a
+                  href={src}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:text-gold-hi hover:underline"
+                >
+                  Open full size to zoom in <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </div>
             </>
           )}
         </Dialog.Content>
