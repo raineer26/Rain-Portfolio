@@ -59,6 +59,9 @@ export default function ReelScreen({ on, near, manual = false, onDone }: { on: b
   // Paused by the visitor during the first showing: the hold is over.
   const [took, setTook] = useState(false);
   const [nudge, setNudge] = useState(false);
+  // Where it stopped, for the button: at the end it starts over (Replay); part-way it carries on (Play).
+  const [over, setOver] = useState(false);
+  const [mid, setMid] = useState(false);
   const ran = useRef(false);
   const done = useRef(onDone);
   done.current = onDone;
@@ -258,10 +261,18 @@ export default function ReelScreen({ on, near, manual = false, onDone }: { on: b
         onClick={pause}
         onPlay={() => {
           setPlaying(true);
+          setOver(false);
           if (on) ran.current = true;
         }}
-        onPause={() => setPlaying(false)}
-        onEnded={finish}
+        onPause={(e) => {
+          setPlaying(false);
+          setMid(e.currentTarget.currentTime > 0.5 && !e.currentTarget.ended);
+        }}
+        onEnded={() => {
+          setOver(true);
+          setMid(false);
+          finish();
+        }}
         onTimeUpdate={(e) => {
           const v = e.currentTarget;
           if (bar.current && v.duration) bar.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
@@ -277,16 +288,16 @@ export default function ReelScreen({ on, near, manual = false, onDone }: { on: b
                 type="button"
                 onClick={again}
                 className={`grid size-24 place-items-center rounded-full bg-[oklch(0.89_0.065_274)] text-[#0c0b10] shadow-[0_0_50px_rgb(0_0_0/0.5)] transition-transform hover:scale-105`}
-                aria-label={seen ? "Watch the demo reel again" : "Play the demo reel"}
+                aria-label={over ? "Watch the demo reel again" : mid ? "Carry on watching the demo reel" : "Play the demo reel"}
               >
-                {seen ? <RotateCcw className="size-10" aria-hidden="true" /> : <Play className="ml-1.5 size-11" aria-hidden="true" />}
+                {over ? <RotateCcw className="size-10" aria-hidden="true" /> : <Play className="ml-1.5 size-11" aria-hidden="true" />}
               </button>
             ) : (
               <span className={`grid size-24 place-items-center rounded-full bg-[oklch(0.89_0.065_274)] text-[#0c0b10] shadow-[0_0_50px_rgb(0_0_0/0.5)]`} aria-hidden="true">
                 <Play className="ml-1.5 size-11" />
               </span>
             )}
-            <span className={CHIP}>Demo reel · {REEL.runtime}</span>
+            <span className={CHIP}>{over ? "Watch again" : mid ? "Carry on watching" : `Demo reel · ${REEL.runtime}`}</span>
           </div>
         </div>
       )}
