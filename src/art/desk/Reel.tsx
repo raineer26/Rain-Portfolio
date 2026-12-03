@@ -1,15 +1,19 @@
 // The demo reel on the laptop's screen. The camera rides into the laptop and lands on it: it plays first, before
-// Featured Projects, like an ad with a Skip button. Skipping it, or letting it end, carries on to the projects.
-// Nothing downloads until the camera starts moving in; it plays with sound when the browser allows it (the
-// visitor has already clicked or tapped the page), otherwise muted with a button to turn the sound on.
+// Featured Projects, like an ad with a Skip button. Skipping it, or letting it end, goes to the project grid.
+// Nothing downloads until the camera starts moving in, and it streams (it starts before it has all arrived): 8 MB at
+// 1080p on a computer, 4 MB at 720p on a phone. It plays with sound when the browser allows it (the visitor has
+// already clicked or tapped the page), otherwise muted with a button to turn the sound on.
 import { Maximize, Play, RotateCcw, SkipForward, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 export const REEL = {
   src: "/reel/art-of-rain-reel.mp4",
+  small: "/reel/art-of-rain-reel-720.mp4",
   poster: "/reel/art-of-rain-reel-poster.webp",
   runtime: "0:45",
 };
+/** The 720p copy for small screens, where 1080p would only cost data. */
+const reelFile = () => (window.matchMedia("(max-width: 900px)").matches ? REEL.small : REEL.src);
 
 const CHIP = "inline-flex items-center gap-2 rounded-full bg-black/60 px-4 py-2 font-mono text-xs uppercase tracking-[0.16em] text-[#f2ece1] ring-1 ring-white/15 backdrop-blur-sm";
 
@@ -21,6 +25,7 @@ const CHIP = "inline-flex items-center gap-2 rounded-full bg-black/60 px-4 py-2 
 export default function ReelScreen({ on, near, manual = false, onDone }: { on: boolean; near: boolean; manual?: boolean; onDone: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
+  const [file] = useState(reelFile);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
   // Once skipped or watched to the end, coming back shows it ready to play again instead of starting by itself.
@@ -80,7 +85,7 @@ export default function ReelScreen({ on, near, manual = false, onDone }: { on: b
     <div className="absolute inset-0 overflow-hidden bg-[#09080c]">
       <video
         ref={video}
-        src={near || manual ? REEL.src : undefined}
+        src={near || manual ? file : undefined}
         poster={REEL.poster}
         preload={manual ? "none" : "auto"}
         playsInline

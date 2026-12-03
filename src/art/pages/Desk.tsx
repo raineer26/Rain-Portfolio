@@ -561,7 +561,7 @@ function Desk({
 }
 
 /** Scroll 1: from the whole desk into the laptop's screen. A light spring keeps the camera gliding. */
-function DeskScene({ day, onLamp, view, onView }: { day: boolean; onLamp: () => void; view: View; onView: (v: View) => void }) {
+function DeskScene({ day, onLamp, view, onView }: { day: boolean; onLamp: () => void; view: View; onView: (v: View, keep?: boolean) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const pin = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -626,6 +626,13 @@ function DeskScene({ day, onLamp, view, onView }: { day: boolean; onLamp: () => 
     onView(v);
   };
   const toggle = <ViewToggle view={view} onChange={change} />;
+  // Skipping the reel (or watching it to the end) goes straight to the project grid, for this visit only: the
+  // visitor's own choice of tour or grid is left as it was.
+  const skip = () => {
+    if (!tour) return scrollToId("projects");
+    smooth.jump((ZOOM_SVH * (ARRIVE + 0.04) + REEL_SVH) / (ZOOM_SVH + REEL_SVH));
+    onView("grid", false);
+  };
 
   const side = (i: number) => SITES.slice(i * 3, i * 3 + 3);
   const preview = (
@@ -647,7 +654,7 @@ function DeskScene({ day, onLamp, view, onView }: { day: boolean; onLamp: () => 
       {/* The demo reel, over the projects until it gives way (with reduced motion it has a section of its own). */}
       {!reduce && (
         <motion.div className="absolute inset-0" style={{ opacity: reelShown, pointerEvents: reelEvents }}>
-          <ReelScreen near={reel.near} on={reel.on} onDone={() => scrollToId("projects")} />
+          <ReelScreen near={reel.near} on={reel.on} onDone={skip} />
         </motion.div>
       )}
     </div>
@@ -942,9 +949,10 @@ export default function DeskPage() {
   });
   const view: View = chosen ?? (wide ? "tour" : "grid");
   const switched = useRef(false);
-  const [onView] = useState(() => (v: View) => {
+  const [onView] = useState(() => (v: View, keep = true) => {
     switched.current = true;
     setChosen(v);
+    if (!keep) return;
     try {
       localStorage.setItem(VIEW_KEY, v);
     } catch {
