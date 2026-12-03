@@ -8,6 +8,10 @@ import { str } from "@/content/tbd";
 import { certifications } from "@/content/profile";
 import { reflections } from "@/content/ojt";
 import { Floor, FloorHeader, ScrollWords } from "./kit";
+import type { PeekKind } from "./Peek";
+
+// The few words in the reflections that show the work they mention, on hover or tap (kept to three, on purpose).
+const PEEKS: Record<string, PeekKind> = { websites: "websites", shoots: "ads", systems: "systems" };
 import Skyline from "./Skyline";
 import TowerB from "./TowerB";
 import { Reveal, useProgress } from "../lib/motion";
@@ -132,6 +136,7 @@ export function Reflections() {
               <div className="mt-5" data-tbd={typeof r.answer === "string" ? undefined : r.answer.note}>
                 <ScrollWords
                   text={str(r.answer) || "(answer to come)"}
+                  peeks={PEEKS}
                   className="font-display text-[clamp(1.4rem,2.4vw,2.1rem)] font-semibold leading-[1.24] tracking-tight"
                 />
               </div>

@@ -277,3 +277,12 @@ p { text-wrap: pretty; }
   .calling-card-inner, .door-leaf, .frame-swing, .btn, .card-lift, .zoom-img, .link-draw { transition: none; }
   .door-leaf { display: none; }
 }
+
+/* The peek card (Peek.tsx): a short rise and fade as it opens. */
+@keyframes peek-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+}
+.peek-in { animation: peek-in 180ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .peek-in { animation: none; }
+}

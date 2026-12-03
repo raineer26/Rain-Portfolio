@@ -1,4 +1,5 @@
 // Shared building blocks for the floors: the section shell, its elevator-door heading, scroll-lit text and a split-flap board.
+import { Peek, type PeekKind } from "./Peek";
 import { motion, useInView, useMotionValueEvent, useReducedMotion, useTransform } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -148,7 +149,18 @@ export function Label({ children, className }: { children: ReactNode; className?
  * Cheap on phones: one --lit counter on the paragraph changes only when the next word is reached (never per frame),
  * and CSS lights every word whose --i is below it (see .scroll-words in ojt.css).
  */
-export function ScrollWords({ text, accentWords = [], className }: { text: string; accentWords?: string[]; className?: string }) {
+export function ScrollWords({
+  text,
+  accentWords = [],
+  peeks = {},
+  className,
+}: {
+  text: string;
+  accentWords?: string[];
+  /** Words (lower case, without punctuation) that show a peek card on hover or tap: the first time each appears. */
+  peeks?: Record<string, PeekKind>;
+  className?: string;
+}) {
   const ref = useRef<HTMLParagraphElement>(null);
   const reduce = useReducedMotion();
   const p = useProgress(ref, ["start 0.85", "end 0.45"]);
@@ -167,11 +179,16 @@ export function ScrollWords({ text, accentWords = [], className }: { text: strin
     <p ref={ref} className={cn("scroll-words", className)}>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
-        {words.map((w, i) => (
-          <span key={i} className={cn("w", accentWords.some((a) => w.toLowerCase().includes(a)) && "text-gold-hi")} style={{ ["--i" as string]: i }}>
-            {w}{" "}
-          </span>
-        ))}
+        {words.map((w, i) => {
+          const bare = w.toLowerCase().replace(/[^a-z]/g, "");
+          const kind = peeks[bare];
+          const first = kind && words.findIndex((x) => x.toLowerCase().replace(/[^a-z]/g, "") === bare) === i;
+          return (
+            <span key={i} className={cn("w", accentWords.some((a) => w.toLowerCase().includes(a)) && "text-gold-hi")} style={{ ["--i" as string]: i }}>
+              {first ? <Peek kind={kind}>{w}</Peek> : w}{" "}
+            </span>
+          );
+        })}
       </span>
     </p>
   );
