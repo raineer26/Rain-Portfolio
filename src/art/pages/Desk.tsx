@@ -278,6 +278,7 @@ function Badge({ spot, tilt, stage, short, big }: { spot: Spot; tilt: number; st
   const rotate = useMotionValue(tilt);
   const [out, setOut] = useState(false);
   const moved = useRef(false);
+  const dragging = useRef(false);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const pin = { x: spot.x + spot.w / 2, y: spot.y - spot.w * 0.34 };
@@ -285,25 +286,37 @@ function Badge({ spot, tilt, stage, short, big }: { spot: Spot; tilt: number; st
   const y2 = useTransform(() => spot.y + y.get() + 2 - (scale.get() - 1) * spot.w * 0.78);
   const grab = () => {
     moved.current = true;
+    dragging.current = true;
     window.clearTimeout(timer.current);
+    timer.current = 0;
     setOut(true);
     animate(scale, big, { type: "spring", stiffness: 240, damping: 17 });
     animate(rotate, 0, { type: "spring", stiffness: 200, damping: 14 });
   };
+  // The lanyard pulls it home, overshooting a little before it settles.
+  const goHome = () => {
+    timer.current = 0;
+    const home = { type: "spring", stiffness: 150, damping: 11, mass: 0.9 } as const;
+    animate(x, 0, home);
+    animate(y, 0, home);
+    animate(scale, 1, { type: "spring", stiffness: 170, damping: 15 });
+    animate(rotate, [rotate.get(), tilt + 14, tilt - 8, tilt + 3, tilt], { duration: 1.2, ease: "easeOut" });
+    setOut(false);
+    window.setTimeout(() => (moved.current = false), 700);
+  };
   const release = () => {
-    // Flicked: a small dip and a light swing that dies away...
+    dragging.current = false;
+    // Flicked: a small dip and a light swing that dies away, then home.
     animate(scale, [big, big * 0.97, big * 1.01, big], { duration: 0.5, ease: "easeOut" });
     animate(rotate, [0, -3.5, 2.5, -1, 0], { duration: 0.95, ease: "easeOut" });
-    // ...then the lanyard pulls it home, overshooting a little before it settles.
-    timer.current = window.setTimeout(() => {
-      const home = { type: "spring", stiffness: 150, damping: 11, mass: 0.9 } as const;
-      animate(x, 0, home);
-      animate(y, 0, home);
-      animate(scale, 1, { type: "spring", stiffness: 170, damping: 15 });
-      animate(rotate, [0, tilt + 14, tilt - 8, tilt + 3, tilt], { duration: 1.2, ease: "easeOut" });
-      setOut(false);
-      window.setTimeout(() => (moved.current = false), 700);
-    }, 1150);
+    timer.current = window.setTimeout(goHome, 1150);
+  };
+  // Pressing the ID stops its spring home (that's how drag takes hold of it). A press that never becomes a drag
+  // fires no drag end, and framer then "resumes" it with a zero-velocity glide that keeps it where it is, so it would
+  // stay frozen: send it on home just after that (the next task, once framer's own pointerup handler has run).
+  const settle = () => {
+    if (dragging.current || timer.current) return;
+    if (x.get() !== 0 || y.get() !== 0 || scale.get() !== 1) timer.current = window.setTimeout(goHome, 0);
   };
   return (
     <>
@@ -321,6 +334,8 @@ function Badge({ spot, tilt, stage, short, big }: { spot: Spot; tilt: number; st
         style={{ ...place(spot), x, y, scale, rotate, touchAction: "none" }}
         onDragStart={grab}
         onDragEnd={release}
+        onPointerUp={settle}
+        onPointerCancel={settle}
         onClick={(e) => {
           // A pull is not a click: only a plain tap opens the OJT portfolio.
           if (moved.current) e.preventDefault();
