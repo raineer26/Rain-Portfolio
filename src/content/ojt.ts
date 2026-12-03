@@ -402,8 +402,7 @@ export const credits = [
   "Liquid-glass buttons: quickLiquid by Amarnath (MIT License)",
 ];
 
-/** The calling card photo: the owner's 1x1 studio portrait (Dec 3, 2026). */
-export const callingCardPhoto = "/ojt/photo-id.webp";
+// The calling card is text and logo only (owner, Dec 3, 2026): no photo.
 
 /** Floor 01 portrait: a mirror shot in the office, cropped to leave out the company sign and unit number. Approved by the team (Dec 1, 2026). */
 export const portraitPhoto = "/ojt/portrait.webp";
