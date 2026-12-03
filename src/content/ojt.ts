@@ -317,7 +317,8 @@ export const ads: Ad[] = [
     roles: ["Actor"],
     logline: draft("Twenty seconds, one message: your business, professionally addressed."),
     runtime: "0:20",
-    cast: tbd("Co-actors (with their consent)", "With Sir Lord"),
+    // Credited as "Sir Lord" with his OK (owner, Dec 3, 2026).
+    cast: "With Sir Lord",
     video: "https://www.instagram.com/reel/DfrGUfjBiM2/",
     thumb: "/ojt/ads/twenty-second-reel.webp",
     thumbAt: "50% 0%",
