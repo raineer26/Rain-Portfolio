@@ -389,8 +389,10 @@ function FeedbackBoard() {
   );
 }
 
+// The demo reel shows only once its video exists (until then the floor starts at the websites).
+const HAS_REEL = Boolean(str(demoReel.video));
 const FLOOR_PARTS = [
-  ["reel", "Demo reel"],
+  ...(HAS_REEL ? ([["reel", "Demo reel"]] as const) : []),
   ["websites", "Websites & systems"],
   ["ads", "Reels"],
   ["qa", "QA log"],
@@ -421,9 +423,11 @@ export default function Works() {
             </a>
           ))}
         </nav>
-        <Reveal>
-          <ScreeningRoom />
-        </Reveal>
+        {HAS_REEL && (
+          <Reveal>
+            <ScreeningRoom />
+          </Reveal>
+        )}
       </div>
 
       <div className="mt-16 lg:mt-8">
