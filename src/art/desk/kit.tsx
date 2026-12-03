@@ -44,9 +44,15 @@ export const SHADOW = "shadow-[0_18px_40px_rgb(0_0_0/0.5)]";
 export const INK = "#1b1a1f";
 export const PAPER = "#f1ece1";
 
-/** One of the hand-lettered title cards from the old portfolio (white cut-out stickers). */
+/**
+ * One of the hand-lettered title cards from the old portfolio (white cut-out stickers). By day each uses its
+ * inverted copy, `<name>_day.png` (owner, Dec 3, 2026): the white edges blended into the light desk, so the letters
+ * turn white with black outlines. The copies are made from the originals: the Art of Rain face keeps its own colours,
+ * the "a" in Rain gets a solid hole like the other letters, and stray specks are dropped.
+ */
 export function Sticker({ name, alt, className = "", eager = false }: { name: string; alt: string; className?: string; eager?: boolean }) {
-  const p = pic(`/${name}.png`);
+  const { day } = useTheme();
+  const p = pic(`/${name}${day ? "_day" : ""}.png`);
   return (
     <img
       src={p.src}
@@ -58,7 +64,7 @@ export function Sticker({ name, alt, className = "", eager = false }: { name: st
       loading={eager ? "eager" : "lazy"}
       decoding="async"
       draggable={false}
-      className={`block h-auto [filter:drop-shadow(0_3px_0_rgb(0_0_0/0.25))] ${className}`}
+      className={`block h-auto ${day ? "[filter:drop-shadow(0_3px_0_rgb(0_0_0/0.2))]" : "[filter:drop-shadow(0_3px_0_rgb(0_0_0/0.25))]"} ${className}`}
     />
   );
 }
