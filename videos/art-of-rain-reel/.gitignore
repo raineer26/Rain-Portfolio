@@ -2,11 +2,12 @@
 .hyperframes/
 .thumbnails/
 .waveform-cache/
+.media/
 # Raw website captures (screenshots are staged into assets/img/)
 capture/
 # Renders
 renders/
 *.mp4
 *.mov
-# Generated audio — rebuild with: node scripts/make-audio.mjs
+# Scratch audio
 assets/audio/*.wav

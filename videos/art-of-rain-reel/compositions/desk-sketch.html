@@ -1,0 +1,108 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Caveat"; src: url("assets/fonts/caveat-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; }
+    @font-face { font-family: "Fraunces"; src: url("assets/fonts/fraunces-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #0e0d11; }
+    #ds-whip { position: absolute; inset: 0; }
+    #ds-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    #ds-plate { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+    /* The laptop screen still shows the last project from the tour (the laptop scene's final frame at 0.36x). */
+    #ds-screen { position: absolute; left: 613px; top: 127px; width: 693px; height: 391px; overflow: hidden; background: #131119; }
+    #ds-mini { position: absolute; left: 1px; top: 1px; width: 1920px; height: 1080px; transform: scale(0.35990); transform-origin: 0 0; font-family: "Geist Mono", monospace; }
+    #ds-mini .m-head { position: absolute; left: 196px; top: 92px; width: 440px; height: auto; transform: rotate(-2deg); }
+    #ds-mini .m-browser { position: absolute; left: 196px; top: 220px; width: 1000px; height: 625px; overflow: hidden; border-radius: 14px; background: #0c0b10; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12); }
+    #ds-mini .m-bar { position: absolute; left: 0; top: 0; right: 0; height: 42px; background: #1c1a22; }
+    #ds-mini .m-body { position: absolute; left: 0; top: 42px; width: 1000px; height: 583px; overflow: hidden; background: #fff; }
+    #ds-mini .m-body img { position: absolute; left: 0; top: -1500px; width: 1000px; height: auto; }
+    #ds-mini .m-text { position: absolute; left: 1290px; top: 300px; width: 440px; }
+    #ds-mini .m-kind { font-weight: 600; font-size: 22px; letter-spacing: 0.2em; text-transform: uppercase; color: #aba4b5; }
+    #ds-mini .m-title { margin-top: 18px; font-family: "Fraunces", serif; font-weight: 600; font-size: 68px; line-height: 1.02; color: #f2ece1; }
+    #ds-mini .m-role { display: inline-block; margin-top: 30px; padding: 4px 16px 6px; border-radius: 3px; background: #f1ece1; color: #2a2830; font-family: "Caveat", cursive; font-weight: 700; font-size: 40px; transform: rotate(-1.5deg); }
+    #ds-mini .m-prog { position: absolute; left: 196px; top: 900px; display: flex; gap: 10px; }
+    #ds-mini .m-prog i { width: 96px; height: 6px; border-radius: 3px; background: #a2b3ff; }
+    #ds-mini .m-key { position: absolute; left: 1564px; top: 880px; width: 164px; height: 64px; border-radius: 12px; background: #ece7dc; color: #1b1a1f; font-weight: 600; font-size: 22px; letter-spacing: 0.16em; line-height: 64px; text-align: center; box-shadow: 0 6px 0 #a9a292; }
+    #ds-mini .m-cursor { position: absolute; left: 1610px; top: 790px; width: 40px; height: 52px; }
+
+    /* The sketchbook's page (249x350 at 304.9,447.1 on the plate, turned -6deg, cream paper, 17px margin).
+       Pages are stacked; the top one flips away to the left (the spiral binding) to show the next. */
+    #ds-page { position: absolute; left: 180.4px; top: 272.1px; width: 249px; height: 350px; background: #ece7dc; transform: rotate(-6deg); }
+    .ds-leaf { position: absolute; inset: 0; background: #ece7dc; transform-origin: 0 50%; }
+    .ds-leaf img.g { position: absolute; left: 17px; top: 17px; width: 215px; height: 316px; object-fit: cover; }
+    .ds-leaf .sb { position: absolute; left: 17px; width: 215px; height: 149px; object-fit: cover; box-shadow: 0 0 0 0.6px rgb(42 40 48 / 0.5); }
+    .ds-leaf .sb.a { top: 17px; } .ds-leaf .sb.b { top: 182px; }
+
+    #ds-tag {
+      position: absolute; left: 1088px; top: 818px; padding: 6px 22px 8px; border-radius: 3px; background: #f1ece1; color: #2a2830;
+      font-family: "Caveat", cursive; font-weight: 700; font-size: 44px; line-height: 1.1; white-space: nowrap;
+      box-shadow: 0 6px 16px rgb(0 0 0 / 0.45);
+    }
+  </style>
+  <div id="root" data-composition-id="desk-sketch" data-width="1920" data-height="1080">
+    <div id="ds-whip">
+      <div id="ds-cam">
+        <img id="ds-plate" src="assets/img/desk.webp" alt="" />
+        <div id="ds-screen">
+          <div id="ds-mini">
+            <img class="m-head" src="assets/img/title-featured-projects.webp" alt="" />
+            <div class="m-browser"><div class="m-bar"></div><div class="m-body"><img src="assets/img/web-printhabit-full.webp" alt="" /></div></div>
+            <div class="m-text"><div class="m-kind">Client website</div><div class="m-title">Crafted by Print Habit</div><div class="m-role">UI/UX, front-end developer</div></div>
+            <div class="m-prog"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="m-key">NEXT →</div>
+            <svg class="m-cursor" viewBox="0 0 20 26" aria-hidden="true"><path d="M2 2 L2 21 L7 16.5 L10.5 24 L13.6 22.6 L10.2 15.3 L17 15.3 Z" fill="#f7f4ee" stroke="#111014" stroke-width="1.6" stroke-linejoin="round" /></svg>
+          </div>
+        </div>
+        <div id="ds-page">
+          <!-- Bottom of the pile first. -->
+          <div class="ds-leaf" id="ds-g4"><img class="g" src="assets/img/graphite-4.webp" alt="" /></div>
+          <div class="ds-leaf" id="ds-g3"><img class="g" src="assets/img/graphite-3.webp" alt="" /></div>
+          <div class="ds-leaf" id="ds-s6"><img class="sb a" src="assets/img/story-11.webp" alt="" /><img class="sb b" src="assets/img/story-12.webp" alt="" /></div>
+          <div class="ds-leaf" id="ds-s5"><img class="sb a" src="assets/img/story-09.webp" alt="" /><img class="sb b" src="assets/img/story-10.webp" alt="" /></div>
+          <div class="ds-leaf" id="ds-s4"><img class="sb a" src="assets/img/story-07.webp" alt="" /><img class="sb b" src="assets/img/story-08.webp" alt="" /></div>
+          <div class="ds-leaf" id="ds-s3"><img class="sb a" src="assets/img/story-05.webp" alt="" /><img class="sb b" src="assets/img/story-06.webp" alt="" /></div>
+          <div class="ds-leaf" id="ds-s2"><img class="sb a" src="assets/img/story-03.webp" alt="" /><img class="sb b" src="assets/img/story-04.webp" alt="" /></div>
+          <div class="ds-leaf" id="ds-s1"><img class="sb a" src="assets/img/story-01.webp" alt="" /><img class="sb b" src="assets/img/story-02.webp" alt="" /></div>
+          <div class="ds-leaf" id="ds-g1"><img class="g" src="assets/img/graphite-1.webp" alt="" /></div>
+        </div>
+      </div>
+      <div id="ds-tag">storyboards and graphite</div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const START = 13.2;
+      const END = 6.1;
+      const B = 60 / 84;
+      const beat = (k) => Math.round(k * B * 30) / 30 - START;
+      const S1 = 1920 / 691;
+      const SCREEN = { x: 960 - S1 * 959.5, y: 540 - S1 * 322.5, scale: S1 };
+      const WIDE = { x: 0, y: 0, scale: 1 };
+      // The sketchbook on the left third, the page centred at about (620, 540); the plate's edge stays out of frame.
+      const SK = { x: -20, y: 540 - 2.1 * 447.1, scale: 2.1 };
+      const SK2 = { x: -20 - 0.05 * 620, y: 540 - 2.15 * 447.1, scale: 2.15 };
+
+      const tl = gsap.timeline({ paused: true });
+      // Out of the screen to the whole desk, landing on the drop (beat 19).
+      tl.fromTo("#ds-cam", SCREEN, { ...WIDE, duration: beat(19), ease: "power3.inOut" }, 0);
+      // A held breath on the whole desk, then the glide to the sketchbook.
+      tl.fromTo("#ds-cam", WIDE, { ...SK, duration: 1.0, ease: "power2.inOut", immediateRender: false }, 0.73);
+      tl.fromTo("#ds-cam", SK, { ...SK2, duration: END - 0.22 - 1.73, ease: "none", immediateRender: false }, 1.73);
+
+      // The flipbook: the portrait flips away, then six storyboard sheets flick past (one every 0.13 s).
+      const flicks = ["#ds-g1", "#ds-s1", "#ds-s2", "#ds-s3", "#ds-s4", "#ds-s5"];
+      flicks.forEach((id, i) => {
+        tl.fromTo(id, { scaleX: 1, skewY: 0 }, { scaleX: 0, skewY: -8, duration: 0.11, ease: "power2.in" }, 1.8 + i * 0.13);
+      });
+      // Then the graphite portraits, one page per beat.
+      tl.fromTo("#ds-s6", { scaleX: 1, skewY: 0 }, { scaleX: 0, skewY: -10, duration: 0.3, ease: "power2.in" }, 3.229);
+      tl.fromTo("#ds-g3", { scaleX: 1, skewY: 0 }, { scaleX: 0, skewY: -10, duration: 0.3, ease: "power2.in" }, 3.943);
+
+      tl.fromTo("#ds-tag", { y: 26, rotation: -9, scale: 1.3, opacity: 0 }, { y: 0, rotation: 3, scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2)" }, 2.514);
+
+      // Whip out to the next station.
+      tl.fromTo("#ds-whip", { x: 0, filter: "blur(0px)" }, { x: -1500, filter: "blur(18px)", duration: 0.22, ease: "power2.in" }, END - 0.22);
+      window.__timelines["desk-sketch"] = tl;
+    })();
+  </script>
+</template>

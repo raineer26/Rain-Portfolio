@@ -1,0 +1,47 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #0e0d11; }
+    /* The camera: the live site's night desk (a 2x screenshot), moved with transform-origin 0 0. */
+    #do-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    #do-plate { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    /* The laptop screen (614,128 691x389 on the plate), asleep until the lamp comes on. */
+    #do-screen { position: absolute; left: 613px; top: 127px; width: 693px; height: 391px; background: #060509; }
+    #do-screen-on { position: absolute; inset: 0; background: #131119; opacity: 0; }
+    /* Moonlight: a cool veil over the whole desk. The lamp opens a hole in it from the lamp head (180,140). */
+    #do-veil {
+      position: absolute; left: -400px; top: -400px; width: 2720px; height: 1880px; background: #03040a; opacity: 0.74;
+      --r: 0px;
+      -webkit-mask-image: radial-gradient(circle at 580px 540px, transparent var(--r), #000 calc(var(--r) + 560px));
+      mask-image: radial-gradient(circle at 580px 540px, transparent var(--r), #000 calc(var(--r) + 560px));
+    }
+  </style>
+  <div id="root" data-composition-id="desk-open" data-width="1920" data-height="1080">
+    <div id="do-cam">
+      <img id="do-plate" src="assets/img/desk.webp" alt="" />
+      <div id="do-screen"><div id="do-screen-on"></div></div>
+      <div id="do-veil"></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const B = 60 / 84;
+      const beat = (k) => Math.round(k * B * 30) / 30; // this scene starts at 0
+      // Camera framings (origin 0 0): wide, a push toward the laptop, and the laptop screen filling the frame.
+      const WIDE = { x: 0, y: 0, scale: 1 };
+      const PUSH = { x: 960 - 1.12 * 959.5, y: 540 - 1.12 * 392, scale: 1.12 };
+      const SCREEN = { x: 960 - (1920 / 691) * 959.5, y: 540 - (1920 / 691) * 322.5, scale: 1920 / 691 };
+
+      const tl = gsap.timeline({ paused: true });
+      tl.set("#do-cam", WIDE, 0);
+      // The lamp clicks on (beat 1): the warm light spreads out from the lamp head.
+      tl.fromTo("#do-veil", { "--r": "0px" }, { "--r": "2900px", duration: 0.75, ease: "power2.out" }, beat(1));
+      tl.fromTo("#do-veil", { opacity: 0.74 }, { opacity: 0, duration: 0.5, ease: "power1.in" }, beat(1) + 0.45);
+      // The laptop wakes a moment later.
+      tl.fromTo("#do-screen-on", { opacity: 0 }, { opacity: 1, duration: 0.22, ease: "power2.out" }, beat(1) + 0.32);
+      // The camera leans in, then dives through the screen (fastest on the cut).
+      tl.fromTo("#do-cam", WIDE, { ...PUSH, duration: beat(4) - beat(1.5), ease: "power2.inOut" }, beat(1.5));
+      tl.fromTo("#do-cam", PUSH, { ...SCREEN, duration: 3.5667 - beat(4), ease: "power3.in", immediateRender: false }, beat(4));
+      window.__timelines["desk-open"] = tl;
+    })();
+  </script>
+</template>

@@ -2,61 +2,30 @@
 workflow: general-video
 flow: automation
 storyboard: no
-message: "Art of Rain — a designer whose illustration, branding and UI work is rooted in Filipino culture and built with playful craft"
-destination: youtube
+message: "One person who builds websites and draws, at his own desk: open art-of-rain.vercel.app"
+destination: portfolio site, YouTube
 aspect: 1920x1080
 language: en
 audience: portfolio visitors, recruiters, potential clients
-length: 40s
-angle: demo reel
+length: 44.6s
+angle: demo reel, "After hours at the desk"
 ---
+
+## Status
+
+Rebuilt Dec 3, 2026 as "After hours at the desk" (STORYLINES.md, SPEC.md). Built and checked; waiting on the
+owner's review of the Studio preview. Do not render the delivery file before that.
 
 ## Intent
 
-A fast-paced demo reel for Raineer Rosado's "Art of Rain" design portfolio. It lives on the
-portfolio site and gets posted to YouTube and Instagram highlights. Upbeat, hyper, drum-heavy
-music; no voiceover — motion and short on-screen words carry it (must read with sound off,
-since site autoplay is muted). Lead with the most distinctive work (Filipino folklore game
-cards), end on the cleverest moment (logo hidden-meaning reveals). Rain is the through-line:
-raindrop / ripple transitions, the rain mascot popping in between sections.
+The site's own night desk, top view. The lamp clicks on, the camera dives into the laptop for the Featured
+Projects tour, pulls back out on the drop, then visits the desk's stations: the sketchbook, the folklore cards,
+the Friize can, the Art of Rain mark under a loupe. It ends on the desk with the sticker title, the two tabs,
+the line from the site and the address being typed. Music only, no voice; it must read with the sound off.
 
-Apply the 12 principles of animation (Thomas & Johnston, "The Illusion of Life"; Lasseter's
-1987 SIGGRAPH paper for computer animation), then run two review passes against them.
+## Sources
 
-## Assets
-
-- ../../public/cards/*_CARD.webp, mythical_*.webp — folklore game cards; the hook section.
-- ../../public/poster_*.webp, PARIS.png, gora_na_explorer_banner.webp — posters section.
-- ../../public/{grape,lemon,lime,orange}_friize.webp, product_mockup.webp — Friize color swap.
-- ../../public/maps/MAP_gora_na_explorer.webp, map_pixel_gora_na_explorer.webp — map pixelate.
-- ../../public/storyboard_*.webp — storyboard flipbook.
-- ../../public/rain_logo.png, logos/LOGO_mathpulse_ai.webp, logos/LOGO_gora_na_explorer.webp,
-  logo_friize.png, logo_xandata_studios.png — logo finale.
-- ../../public/cute-icon-*.png, art_of_rain.png — mascot / brand marks.
-
-## Customizations
-
-- Music generated in code (user choice): ~40s drum-heavy electronic track, copyright-safe.
-- Rain-themed transitions; mascot as a section connector.
-- Role captions on team web projects.
-- 9:16 cut for IG highlights after the 16:9 main cut is approved.
-
-## Notes
-
-- Cut: 3D models, toolkit icons, moodboards, wireframe, separate title scene.
-- No layered source files exist; no animated-short video file.
-- Every artwork holds still at full size ≥ ~0.6s — fast but readable.
-- Brand: warm dark bg oklch(0.26 0 0), lavender accent oklch(0.785 0.115 274),
-  blue oklch(0.6 0.1 250), Plus Jakarta Sans, halftone dot grid, glass panels.
-- Machine: C: drive nearly full (2.2 GB free), low free RAM — render at 30fps.
-
-## Status (2026-10-14)
-
-- Built and checked (`npx hyperframes check`: 0 errors, 0 warnings); two principle review passes done.
-- NOT rendered — the user wants to come back to it later. Render only after they approve.
-- Before resuming: run `node scripts/make-audio.mjs` (audio WAVs are gitignored), then
-  `npx hyperframes preview --background` and let the user review.
-- Open items for the user: listen to the generated music; review the headline copy and the
-  "Creative designer" title; confirm the A·O·R ring placement on the logo.
-- Next after approval: render 1920×1080 at 30fps (free disk space first), then the 9:16 cut for
-  Instagram highlights.
+- assets/img/desk.webp: a 2x screenshot of the live site's night desk (title removed, screen covered in the film).
+- Project screenshots, sketchbook pages, cards, can labels and logos: copied from ../../public (see SPEC.md).
+- Music: assets/audio/music.mp3, a track from the HeyGen music catalog (84 BPM), turned down 5 dB and limited to -1 dBFS.
+- Sound effects: assets/sfx/*.mp3 from the same catalog.

@@ -1,0 +1,144 @@
+<template>
+  <style>
+    @font-face { font-family: "Caveat"; src: url("assets/fonts/caveat-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Fraunces"; src: url("assets/fonts/fraunces-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #0e0d11; }
+    #fz-whip { position: absolute; inset: 0; }
+    #fz-desk {
+      position: absolute; left: -200px; top: -200px; width: 2320px; height: 1480px;
+      background:
+        repeating-linear-gradient(91deg, rgba(255, 255, 255, 0.014) 0 2px, transparent 2px 11px),
+        radial-gradient(ellipse 1500px 1100px at 280px 120px, #4a433f 0%, #2a2529 30%, #0e0d11 66%, #080709 100%);
+    }
+    /* The flavour's colour glowing behind the can (a soft gradient, as on the site). */
+    .fz-glow { position: absolute; left: 170px; top: 90px; width: 900px; height: 900px; border-radius: 50%; opacity: 0; }
+
+    /* The can, as on the site: the flat label cut into 28 upright strips set in a ring. 330 wide, 1.6395x as tall. */
+    #fz-can { position: absolute; left: 455px; top: 268px; width: 330px; height: 541px; perspective: 1700px; transform-origin: 50% 100%; }
+    #fz-tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-13deg); }
+    #fz-idle, #fz-turn { position: absolute; inset: 0; transform-style: preserve-3d; }
+    .fz-cyl { position: absolute; inset: 0; transform-style: preserve-3d; }
+    .fz-cyl span { position: absolute; left: 50%; top: 0; height: 100%; backface-visibility: hidden; background-size: 2800% 100%; }
+    .fz-lid { position: absolute; left: 0; top: 0; width: 330px; height: 330px; border-radius: 50%;
+      background: radial-gradient(circle, #f1f1f4 0 18%, #b9bcc4 19% 55%, #8c8f98 56% 78%, #d9dbe0 79% 100%); transform: translateY(-50%) rotateX(90deg); }
+    .fz-base { position: absolute; left: 0; bottom: 0; width: 330px; height: 330px; border-radius: 50%; background: #55575e; transform: translateY(50%) rotateX(90deg); }
+    #fz-shine { position: absolute; left: -1%; right: -1%; top: 1.5%; bottom: 1.5%; border-radius: 6% / 3%;
+      background: linear-gradient(90deg, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0) 18%, rgb(255 255 255 / 0.22) 30%, rgb(255 255 255 / 0) 46%, rgb(0 0 0 / 0) 66%, rgb(0 0 0 / 0.55)); }
+    #fz-shadow { position: absolute; left: 405px; top: 790px; width: 430px; height: 50px; border-radius: 50%;
+      background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0)); transform-origin: 50% 50%; }
+
+    #fz-info { position: absolute; left: 1060px; top: 230px; width: 680px; }
+    #fz-kicker { font-family: "Geist Mono", monospace; font-weight: 600; font-size: 24px; letter-spacing: 0.2em; text-transform: uppercase; color: #aba4b5; }
+    #fz-logo { display: block; margin-top: 22px; width: 520px; height: auto; }
+    #fz-names { position: relative; margin-top: 34px; height: 92px; }
+    .fz-name { position: absolute; left: 0; top: 0; font-family: "Fraunces", serif; font-weight: 600; font-size: 78px; line-height: 1.1; color: #f2ece1; white-space: nowrap; opacity: 0; }
+    #fz-line { margin-top: 14px; font-family: "Caveat", cursive; font-weight: 700; font-size: 46px; line-height: 1.1; color: #f2ece1; }
+    #fz-dots { display: flex; gap: 18px; margin-top: 30px; }
+    .fz-dot { width: 30px; height: 30px; border-radius: 50%; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.18); }
+    #fz-ring { position: absolute; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #f2ece1; }
+  </style>
+  <div id="root" data-composition-id="friize" data-width="1920" data-height="1080">
+    <div id="fz-whip">
+      <div id="fz-desk"></div>
+      <div class="fz-glow" id="fz-glow-0" style="background: radial-gradient(circle, #7a5cff 0%, transparent 62%)"></div>
+      <div class="fz-glow" id="fz-glow-1" style="background: radial-gradient(circle, #f2d230 0%, transparent 62%)"></div>
+      <div class="fz-glow" id="fz-glow-2" style="background: radial-gradient(circle, #8fd13a 0%, transparent 62%)"></div>
+      <div class="fz-glow" id="fz-glow-3" style="background: radial-gradient(circle, #ff8a2a 0%, transparent 62%)"></div>
+      <div id="fz-shadow"></div>
+      <div id="fz-can">
+        <div id="fz-tilt">
+          <div id="fz-idle">
+            <div id="fz-turn">
+              <div class="fz-cyl" id="fz-cyl-0" data-label="assets/img/can-grape.webp"></div>
+              <div class="fz-cyl" id="fz-cyl-1" data-label="assets/img/can-lemon.webp"></div>
+              <div class="fz-cyl" id="fz-cyl-2" data-label="assets/img/can-lime.webp"></div>
+              <div class="fz-cyl" id="fz-cyl-3" data-label="assets/img/can-orange.webp"></div>
+              <span class="fz-lid"></span>
+              <span class="fz-base"></span>
+            </div>
+          </div>
+        </div>
+        <span id="fz-shine"></span>
+      </div>
+
+      <div id="fz-info">
+        <div id="fz-kicker">Brand and packaging</div>
+        <img id="fz-logo" src="assets/img/logo-friize.webp" alt="Friize" />
+        <div id="fz-names">
+          <div class="fz-name" id="fz-name-0">Galactic Grape</div>
+          <div class="fz-name" id="fz-name-1">Lunar Lemonade</div>
+          <div class="fz-name" id="fz-name-2">Cosmic Lime</div>
+          <div class="fz-name" id="fz-name-3">Solar Orange</div>
+        </div>
+        <div id="fz-line">A soda from outer space.</div>
+        <div id="fz-dots" style="position: relative">
+          <span class="fz-dot" style="background: #7a5cff"></span><span class="fz-dot" style="background: #f2d230"></span>
+          <span class="fz-dot" style="background: #8fd13a"></span><span class="fz-dot" style="background: #ff8a2a"></span>
+          <span id="fz-ring" style="left: -7px; top: -7px"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      // Build each can wall: 28 strips, each a slice of the label, turned to its place and pushed out by the radius.
+      const N = 28, D = 330;
+      const strip = D * Math.tan(Math.PI / N) * 1.03;
+      document.querySelectorAll("#fz-can .fz-cyl").forEach((cyl) => {
+        const label = cyl.getAttribute("data-label");
+        for (let i = 0; i < N; i++) {
+          const s = document.createElement("span");
+          s.style.width = `${strip}px`;
+          s.style.marginLeft = `${-strip / 2}px`;
+          s.style.backgroundImage = `url(${label})`;
+          s.style.backgroundPosition = `${(i / (N - 1)) * 100}% 0`;
+          s.style.transform = `rotateY(${(i * 360) / N}deg) translateZ(${D / 2}px)`;
+          cyl.appendChild(s);
+        }
+      });
+
+      const START = 25;
+      const END = 5.7;
+      const B = 60 / 84;
+      const beat = (k) => Math.round(k * B * 30) / 30 - START;
+      const STEP = 48; // px between the flavour dots
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#fz-whip", { x: 1500, filter: "blur(18px)" }, { x: 0, filter: "blur(0px)", duration: 0.3, ease: "power3.out" }, 0);
+
+      // The can turns slowly by itself the whole time (22.5 degrees a second), logo towards us to start.
+      tl.fromTo("#fz-idle", { rotationY: -150 }, { rotationY: -150 + 22.5 * END, duration: END, ease: "none" }, 0);
+      // It drops onto the desk and lands with a squash on beat 36.
+      const LAND = beat(36);
+      tl.fromTo("#fz-can", { y: -980 }, { y: 0, duration: 0.5, ease: "power2.in" }, LAND - 0.5);
+      tl.fromTo("#fz-shadow", { scaleX: 0.3, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.5, ease: "power2.in" }, LAND - 0.5);
+      tl.fromTo("#fz-can", { scaleX: 1.07, scaleY: 0.92 }, { scaleX: 1, scaleY: 1, duration: 0.5, ease: "elastic.out(1, 0.45)", immediateRender: false }, LAND);
+      tl.set("#fz-can", { scaleX: 1, scaleY: 1 }, 0);
+
+      // Grape first: its glow and name come up as it lands.
+      for (const n of [1, 2, 3]) { tl.set(`#fz-cyl-${n}`, { opacity: 0 }, 0); }
+      tl.set("#fz-cyl-0", { opacity: 1 }, 0);
+      tl.fromTo("#fz-glow-0", { opacity: 0 }, { opacity: 0.45, duration: 0.6, ease: "power2.out" }, LAND);
+      tl.fromTo("#fz-name-0", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, LAND + 0.1);
+      tl.fromTo("#fz-info", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 0.2);
+      tl.set("#fz-ring", { x: 0 }, 0);
+
+      // A turn per flavour on beats 37, 39 and 41: one quick spin, the label changing while the back faces us.
+      [37, 39, 41].forEach((k, i) => {
+        const t = beat(k);
+        tl.fromTo("#fz-turn", { rotationY: i * 360 }, { rotationY: (i + 1) * 360, duration: 0.9, ease: "power2.out", immediateRender: false }, t);
+        tl.set(`#fz-cyl-${i}`, { opacity: 0 }, t + 0.26);
+        tl.set(`#fz-cyl-${i + 1}`, { opacity: 1 }, t + 0.26);
+        tl.fromTo(`#fz-glow-${i}`, { opacity: 0.45 }, { opacity: 0, duration: 0.5, ease: "power1.out", immediateRender: false }, t + 0.2);
+        tl.fromTo(`#fz-glow-${i + 1}`, { opacity: 0 }, { opacity: 0.45, duration: 0.6, ease: "power1.out", immediateRender: false }, t + 0.2);
+        tl.fromTo(`#fz-name-${i}`, { opacity: 1 }, { opacity: 0, duration: 0.12, ease: "power1.in", immediateRender: false }, t + 0.18);
+        tl.fromTo(`#fz-name-${i + 1}`, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out", immediateRender: false }, t + 0.3);
+        tl.fromTo("#fz-ring", { x: i * STEP }, { x: (i + 1) * STEP, duration: 0.35, ease: "power3.inOut", immediateRender: false }, t + 0.2);
+      });
+
+      tl.fromTo("#fz-whip", { x: 0, filter: "blur(0px)" }, { x: -1500, filter: "blur(18px)", duration: 0.22, ease: "power2.in", immediateRender: false }, END - 0.22);
+      window.__timelines["friize"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,125 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Caveat"; src: url("assets/fonts/caveat-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; }
+    @font-face { font-family: "Fraunces"; src: url("assets/fonts/fraunces-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+    /* The laptop screen, filling the frame: the site's Featured Projects tour, one project per screen. */
+    #root { position: absolute; inset: 0; overflow: hidden; background: #131119; font-family: "Geist", sans-serif; }
+    #lp-world { position: absolute; inset: 0; transform-origin: 960px 540px; }
+    #lp-head { position: absolute; left: 196px; top: 92px; width: 440px; height: auto; }
+    #lp-track { position: absolute; left: 0; top: 0; width: 9600px; height: 1080px; }
+    .lp-card { position: absolute; top: 0; width: 1920px; height: 1080px; }
+    .lp-browser {
+      position: absolute; left: 196px; top: 220px; width: 1000px; height: 625px; overflow: hidden;
+      border-radius: 14px; background: #0c0b10; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 24px 60px rgb(0 0 0 / 0.55);
+    }
+    .lp-bar { position: absolute; left: 0; top: 0; right: 0; height: 42px; background: #1c1a22; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
+    .lp-bar i { position: absolute; top: 15px; width: 12px; height: 12px; border-radius: 50%; background: #3a3742; }
+    .lp-bar i:nth-child(1) { left: 18px; } .lp-bar i:nth-child(2) { left: 38px; } .lp-bar i:nth-child(3) { left: 58px; }
+    .lp-body { position: absolute; left: 0; top: 42px; width: 1000px; height: 583px; overflow: hidden; background: #fff; }
+    .lp-body img { position: absolute; left: 0; top: 0; width: 1000px; height: auto; display: block; }
+    .lp-text { position: absolute; left: 1290px; top: 300px; width: 440px; }
+    .lp-kind { font-family: "Geist Mono", monospace; font-weight: 600; font-size: 22px; letter-spacing: 0.2em; text-transform: uppercase; color: #aba4b5; }
+    .lp-title { margin-top: 18px; font-family: "Fraunces", serif; font-weight: 600; font-size: 68px; line-height: 1.02; letter-spacing: -0.01em; color: #f2ece1; }
+    .lp-role {
+      display: inline-block; margin-top: 30px; padding: 4px 16px 6px; border-radius: 3px; background: #f1ece1; color: #2a2830;
+      font-family: "Caveat", cursive; font-weight: 700; font-size: 40px; line-height: 1.1; transform: rotate(-1.5deg);
+      box-shadow: 0 6px 16px rgb(0 0 0 / 0.45);
+    }
+    #lp-progress { position: absolute; left: 196px; top: 900px; display: flex; gap: 10px; }
+    .lp-seg { position: relative; width: 96px; height: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.14); overflow: hidden; }
+    .lp-seg b { position: absolute; inset: 0; background: #a2b3ff; transform-origin: 0 50%; }
+    #lp-key {
+      position: absolute; left: 1564px; top: 880px; width: 164px; height: 64px; border-radius: 12px; background: #ece7dc; color: #1b1a1f;
+      font-family: "Geist Mono", monospace; font-weight: 600; font-size: 22px; letter-spacing: 0.16em; line-height: 64px; text-align: center;
+      box-shadow: 0 6px 0 #a9a292, 0 12px 20px rgb(0 0 0 / 0.45);
+    }
+    #lp-cursor { position: absolute; left: 0; top: 0; width: 40px; height: 52px; transform-origin: 4px 4px; }
+  </style>
+  <div id="root" data-composition-id="laptop" data-width="1920" data-height="1080">
+    <div id="lp-world">
+      <img id="lp-head" src="assets/img/title-featured-projects.webp" alt="Featured Projects" />
+      <div id="lp-track" data-layout-allow-overflow>
+        <div class="lp-card" style="left: 0px">
+          <div class="lp-browser"><div class="lp-bar"><i></i><i></i><i></i></div>
+            <div class="lp-body" data-layout-allow-overflow><img id="lp-img-1" src="assets/img/web-mathpulse.webp" alt="" /></div></div>
+          <div class="lp-text"><div class="lp-kind">Capstone project</div><div class="lp-title">MathPulse AI</div>
+            <div class="lp-role">design lead, front-end developer</div></div>
+        </div>
+        <div class="lp-card" style="left: 1920px">
+          <div class="lp-browser"><div class="lp-bar"><i></i><i></i><i></i></div>
+            <div class="lp-body" data-layout-allow-overflow><img id="lp-img-2" src="assets/img/web-barangay-full.webp" alt="" /></div></div>
+          <div class="lp-text"><div class="lp-kind">Web application</div><div class="lp-title">Barangay Equipment Borrowing</div>
+            <div class="lp-role">scrum master, UI/UX and developer</div></div>
+        </div>
+        <div class="lp-card" style="left: 3840px">
+          <div class="lp-browser"><div class="lp-bar"><i></i><i></i><i></i></div>
+            <div class="lp-body" data-layout-allow-overflow><img id="lp-img-3" src="assets/img/web-vserve.webp" alt="" /></div></div>
+          <div class="lp-text"><div class="lp-kind">Web application</div><div class="lp-title">V-Serve</div>
+            <div class="lp-role">UI/UX designer</div></div>
+        </div>
+        <div class="lp-card" style="left: 5760px">
+          <div class="lp-browser"><div class="lp-bar"><i></i><i></i><i></i></div>
+            <div class="lp-body" data-layout-allow-overflow><img id="lp-img-4" src="assets/img/web-cinesense-full.webp" alt="" /></div></div>
+          <div class="lp-text"><div class="lp-kind">UI design</div><div class="lp-title">CineSense</div>
+            <div class="lp-role">UI/UX designer</div></div>
+        </div>
+        <div class="lp-card" style="left: 7680px">
+          <div class="lp-browser"><div class="lp-bar"><i></i><i></i><i></i></div>
+            <div class="lp-body" data-layout-allow-overflow><img id="lp-img-5" src="assets/img/web-printhabit-full.webp" alt="" /></div></div>
+          <div class="lp-text"><div class="lp-kind">Client website</div><div class="lp-title">Crafted by Print Habit</div>
+            <div class="lp-role">UI/UX, front-end developer</div></div>
+        </div>
+      </div>
+      <div id="lp-progress">
+        <div class="lp-seg"><b id="lp-seg-1"></b></div><div class="lp-seg"><b id="lp-seg-2"></b></div><div class="lp-seg"><b id="lp-seg-3"></b></div>
+        <div class="lp-seg"><b id="lp-seg-4"></b></div><div class="lp-seg"><b id="lp-seg-5"></b></div>
+      </div>
+      <div id="lp-key">NEXT →</div>
+      <svg id="lp-cursor" viewBox="0 0 20 26" aria-hidden="true">
+        <path d="M2 2 L2 21 L7 16.5 L10.5 24 L13.6 22.6 L10.2 15.3 L17 15.3 Z" fill="#f7f4ee" stroke="#111014" stroke-width="1.6" stroke-linejoin="round" />
+      </svg>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const START = 3.5667; // this scene's start in the film
+      const B = 60 / 84;
+      const beat = (k) => Math.round(k * B * 30) / 30 - START; // beat k of the film, in this scene's time
+      const END = 9.6333;
+      const SLIDES = [beat(8.5), beat(11), beat(13.5), beat(16)]; // the tour moves to cards 2..5 on these
+      const REST = { x: 1610, y: 790 };
+      const KEY = { x: 1646, y: 912 };
+
+      const tl = gsap.timeline({ paused: true });
+      // Still travelling from the zoom: the screen settles.
+      tl.fromTo("#lp-world", { scale: 1.07 }, { scale: 1, duration: 0.4, ease: "power3.out" }, 0);
+      // The sticker title slaps on.
+      tl.fromTo("#lp-head", { scale: 1.55, rotation: -9, opacity: 0 }, { scale: 1, rotation: -2, opacity: 1, duration: 0.5, ease: "back.out(2.2)" }, 0.12);
+      tl.fromTo("#lp-seg-1", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power2.out" }, 0.3);
+      for (const n of [2, 3, 4, 5]) tl.set(`#lp-seg-${n}`, { scaleX: 0 }, 0);
+      tl.set("#lp-track", { x: 0 }, 0);
+      tl.set("#lp-key", { y: 0 }, 0);
+      // The cursor comes in from the right, then clicks NEXT before each move of the tour.
+      tl.fromTo("#lp-cursor", { x: 1960, y: 860, opacity: 1 }, { x: REST.x, y: REST.y, duration: 0.6, ease: "power3.out" }, 1.4);
+      SLIDES.forEach((s, i) => {
+        tl.fromTo("#lp-cursor", { x: REST.x, y: REST.y }, { x: KEY.x, y: KEY.y, duration: 0.42, ease: "power2.inOut", immediateRender: false }, s - 0.56);
+        tl.fromTo("#lp-key", { y: 0, boxShadow: "0 6px 0 #a9a292, 0 12px 20px rgba(0,0,0,0.45)" },
+          { y: 5, boxShadow: "0 1px 0 #a9a292, 0 4px 10px rgba(0,0,0,0.45)", duration: 0.06, ease: "power2.in", immediateRender: false }, s - 0.11);
+        tl.fromTo("#lp-cursor", { scale: 1 }, { scale: 0.86, duration: 0.06, ease: "power2.in", immediateRender: false }, s - 0.11);
+        tl.fromTo("#lp-key", { y: 5, boxShadow: "0 1px 0 #a9a292, 0 4px 10px rgba(0,0,0,0.45)" },
+          { y: 0, boxShadow: "0 6px 0 #a9a292, 0 12px 20px rgba(0,0,0,0.45)", duration: 0.12, ease: "power2.out", immediateRender: false }, s - 0.04);
+        tl.fromTo("#lp-cursor", { scale: 0.86 }, { scale: 1, duration: 0.12, ease: "power2.out", immediateRender: false }, s - 0.04);
+        tl.fromTo("#lp-track", { x: -i * 1920 }, { x: -(i + 1) * 1920, duration: 0.52, ease: "power3.inOut", immediateRender: false }, s);
+        tl.fromTo(`#lp-seg-${i + 2}`, { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power2.out", immediateRender: false }, s + 0.3);
+        tl.fromTo("#lp-cursor", { x: KEY.x, y: KEY.y }, { x: REST.x, y: REST.y, duration: 0.5, ease: "power2.inOut", immediateRender: false }, s + 0.2);
+      });
+      // Long pages scroll while they're on screen (constant speed is the point of a scroll).
+      tl.fromTo("#lp-img-2", { y: 0 }, { y: -1500, duration: SLIDES[1] - SLIDES[0] - 0.75, ease: "sine.inOut" }, SLIDES[0] + 0.6);
+      tl.fromTo("#lp-img-4", { y: 0 }, { y: -1100, duration: SLIDES[3] - SLIDES[2] - 0.75, ease: "sine.inOut" }, SLIDES[2] + 0.6);
+      tl.fromTo("#lp-img-5", { y: 0 }, { y: -1500, duration: END - SLIDES[3] - 0.7, ease: "sine.inOut" }, SLIDES[3] + 0.6);
+      window.__timelines["laptop"] = tl;
+    })();
+  </script>
+</template>

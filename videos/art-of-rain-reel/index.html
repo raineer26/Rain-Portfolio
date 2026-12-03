@@ -1,77 +1,87 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=1920, height=1080">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Art of Rain: After hours at the desk</title>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
     <style>
-      @font-face {
-        font-family: "Plus Jakarta Sans";
-        src: url("assets/fonts/plus-jakarta-sans-latin-400-normal.woff2") format("woff2");
-        font-weight: 400;
-      }
-      @font-face {
-        font-family: "Plus Jakarta Sans";
-        src: url("assets/fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2");
-        font-weight: 800;
-      }
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-      html,
-      body {
-        width: 1920px;
-        height: 1080px;
-        overflow: hidden;
-        background: #24232a;
-      }
-      #root {
-        position: relative;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        background: #24232a;
-        font-family: "Plus Jakarta Sans", sans-serif;
-      }
-      [data-composition-id="main"] > div[data-composition-src] {
-        position: absolute;
-        inset: 0;
-      }
-      /* Later scenes stack above earlier ones so each can open over the last. */
-      #el-s0 { z-index: 1; }
-      #el-s1 { z-index: 2; }
-      #el-s2 { z-index: 3; }
-      #el-s3 { z-index: 4; }
-      #el-s4 { z-index: 5; }
-      #el-s5 { z-index: 6; }
-      #el-s6 { z-index: 7; }
-      #el-s7 { z-index: 8; }
-      #el-s8 { z-index: 9; }
-      #el-fx { z-index: 50; pointer-events: none; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0e0d11; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      #ground { position: absolute; inset: 0; background: #0e0d11; }
     </style>
   </head>
   <body>
-    <div data-hf-id="hf-9ds7" id="root" data-composition-id="main" data-start="0" data-duration="41.6" data-width="1920" data-height="1080">
-      <!-- Scenes alternate lanes 1/2 so each 0.45s reveal overlap reads clearly in Studio. -->
-      <div data-hf-id="hf-77g2" id="el-s0" data-composition-id="s0-intro" data-composition-src="compositions/frames/s0-intro.html" data-start="0" data-duration="3.65" data-track-index="1" data-width="1920" data-height="1080"></div>
-      <div data-hf-id="hf-9ebg" id="el-s1" data-composition-id="s1-cards" data-composition-src="compositions/frames/s1-cards.html" data-start="3.2" data-duration="6.85" data-track-index="2" data-width="1920" data-height="1080"></div>
-      <div data-hf-id="hf-ygcf" id="el-s2" data-composition-id="s2-posters" data-composition-src="compositions/frames/s2-posters.html" data-start="9.6" data-duration="5.25" data-track-index="1" data-width="1920" data-height="1080"></div>
-      <div data-hf-id="hf-l6w3" id="el-s3" data-composition-id="s3-friize" data-composition-src="compositions/frames/s3-friize.html" data-start="14.4" data-duration="5.25" data-track-index="2" data-width="1920" data-height="1080"></div>
-      <div data-hf-id="hf-uuww" id="el-s4" data-composition-id="s4-gora" data-composition-src="compositions/frames/s4-gora.html" data-start="19.2" data-duration="5.25" data-track-index="1" data-width="1920" data-height="1080"></div>
-      <div data-hf-id="hf-qjsa" id="el-s5" data-composition-id="s5-pencil" data-composition-src="compositions/frames/s5-pencil.html" data-start="24" data-duration="5.25" data-track-index="2" data-width="1920" data-height="1080"></div>
-      <div data-hf-id="hf-hwy8" id="el-s6" data-composition-id="s6-web" data-composition-src="compositions/frames/s6-web.html" data-start="28.8" data-duration="3.65" data-track-index="1" data-width="1920" data-height="1080"></div>
-      <div data-hf-id="hf-nst9" id="el-s7" data-composition-id="s7-logos" data-composition-src="compositions/frames/s7-logos.html" data-start="32" data-duration="5.25" data-track-index="2" data-width="1920" data-height="1080"></div>
-      <div data-hf-id="hf-y2c9" id="el-s8" data-composition-id="s8-end" data-composition-src="compositions/frames/s8-end.html" data-start="36.8" data-duration="4.8" data-track-index="1" data-width="1920" data-height="1080"></div>
+    <!--
+      Art of Rain, "After hours at the desk" (SPEC.md). Music 84 BPM: beat k = k x 0.7143 s.
+      Scenes run back to back on lane 1; music on lane 2; sound effects on lanes 3 to 6 (a new lane only where two overlap).
+    -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="44.6" data-width="1920" data-height="1080">
+      <div id="ground"></div>
 
-      <!-- Full-length overlay: falling drops, impact rings and rain streaks for every transition. -->
-      <div data-hf-id="hf-cv1t" id="el-fx" data-composition-id="rain-fx" data-composition-src="compositions/rain-fx.html" data-start="0" data-duration="41.6" data-track-index="3" data-width="1920" data-height="1080"></div>
+      <div id="desk-open" data-composition-id="desk-open" data-composition-src="compositions/desk-open.html"
+        data-start="0" data-duration="3.5667" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="laptop" data-composition-id="laptop" data-composition-src="compositions/laptop.html"
+        data-start="3.5667" data-duration="9.6333" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="desk-sketch" data-composition-id="desk-sketch" data-composition-src="compositions/desk-sketch.html"
+        data-start="13.2" data-duration="6.1" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="cards" data-composition-id="cards" data-composition-src="compositions/cards.html"
+        data-start="19.3" data-duration="5.7" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="friize" data-composition-id="friize" data-composition-src="compositions/friize.html"
+        data-start="25" data-duration="5.7" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="loupe" data-composition-id="loupe" data-composition-src="compositions/loupe.html"
+        data-start="30.7" data-duration="5.7333" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="end" data-composition-id="end" data-composition-src="compositions/end.html"
+        data-start="36.4333" data-duration="8.1667" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
 
-      <audio data-hf-id="hf-iq4d" id="music" src="assets/audio/music.wav" data-start="0" data-duration="41.6" data-track-index="10" data-volume="0.78"></audio>
-      <audio data-hf-id="hf-lcgv" id="sfx" src="assets/audio/sfx.wav" data-start="0" data-duration="41.6" data-track-index="11" data-volume="0.6"></audio>
+      <!-- Music: quiet until the drums come in at 13.57 s; dips under the loupe, back up for the end card. -->
+      <audio id="music" class="clip" src="assets/audio/music.mp3" data-start="0" data-duration="44.6" data-track-index="2"
+        data-volume="0.72" data-fade-out="1.6"
+        data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":1},{"t":30.55,"v":1},{"t":30.95,"v":0.3},{"t":36.2,"v":0.3},{"t":36.55,"v":1},{"t":44.6,"v":1}]}]}'></audio>
+
+      <!-- Sound effects: each placed so its peak lands a frame after the picture. -->
+      <audio id="sfx-lamp" class="clip" src="assets/sfx/lamp-click.mp3" data-start="0.647" data-duration="0.264" data-track-index="3" data-volume="0.9"></audio>
+      <audio id="sfx-zoom" class="clip" src="assets/sfx/whoosh-1.mp3" data-start="3.02" data-duration="1.423" data-track-index="3" data-volume="0.45"></audio>
+      <audio id="sfx-head" class="clip" src="assets/sfx/pop.mp3" data-start="3.98" data-duration="0.576" data-track-index="4" data-volume="0.45"></audio>
+      <audio id="sfx-click-1" class="clip" src="assets/sfx/click.mp3" data-start="5.96" data-duration="0.288" data-track-index="3" data-volume="0.8"></audio>
+      <audio id="sfx-click-2" class="clip" src="assets/sfx/click.mp3" data-start="7.75" data-duration="0.288" data-track-index="3" data-volume="0.8"></audio>
+      <audio id="sfx-click-3" class="clip" src="assets/sfx/click.mp3" data-start="9.53" data-duration="0.288" data-track-index="3" data-volume="0.8"></audio>
+      <audio id="sfx-click-4" class="clip" src="assets/sfx/click.mp3" data-start="11.32" data-duration="0.288" data-track-index="3" data-volume="0.8"></audio>
+      <audio id="sfx-pullout" class="clip" src="assets/sfx/whoosh-2.mp3" data-start="12.95" data-duration="1.580" data-track-index="3" data-volume="0.5"></audio>
+      <audio id="sfx-glide" class="clip" src="assets/sfx/whoosh-soft.mp3" data-start="14.05" data-duration="1.056" data-track-index="4" data-volume="0.35"></audio>
+      <audio id="sfx-flip" class="clip" src="assets/sfx/page-turn.mp3" data-start="14.85" data-duration="1.008" data-track-index="3" data-volume="0.6"></audio>
+      <audio id="sfx-turn-1" class="clip" src="assets/sfx/page-turn.mp3" data-start="15.99" data-duration="1.008" data-track-index="3" data-volume="0.6"></audio>
+      <audio id="sfx-turn-2" class="clip" src="assets/sfx/page-turn.mp3" data-start="16.7" data-duration="1.008" data-track-index="4" data-volume="0.6"></audio>
+      <audio id="sfx-whip-cards" class="clip" src="assets/sfx/whoosh-3.mp3" data-start="18.99" data-duration="1.285" data-track-index="3" data-volume="0.5"></audio>
+      <audio id="sfx-deal-1" class="clip" src="assets/sfx/card-deal.mp3" data-start="19.25" data-duration="1.104" data-track-index="4" data-volume="0.5"></audio>
+      <audio id="sfx-deal-2" class="clip" src="assets/sfx/card-deal.mp3" data-start="19.61" data-duration="1.104" data-track-index="5" data-volume="0.5"></audio>
+      <audio id="sfx-deal-3" class="clip" src="assets/sfx/card-deal.mp3" data-start="19.97" data-duration="1.104" data-track-index="6" data-volume="0.5"></audio>
+      <audio id="sfx-deal-4" class="clip" src="assets/sfx/card-deal.mp3" data-start="20.32" data-duration="1.104" data-track-index="3" data-volume="0.5"></audio>
+      <audio id="sfx-flip-1" class="clip" src="assets/sfx/swish.mp3" data-start="22.05" data-duration="0.408" data-track-index="3" data-volume="0.5"></audio>
+      <audio id="sfx-flip-2" class="clip" src="assets/sfx/swish.mp3" data-start="22.76" data-duration="0.408" data-track-index="3" data-volume="0.5"></audio>
+      <audio id="sfx-gora" class="clip" src="assets/sfx/pop.mp3" data-start="23.58" data-duration="0.576" data-track-index="3" data-volume="0.45"></audio>
+      <audio id="sfx-star" class="clip" src="assets/sfx/pop.mp3" data-start="24.0" data-duration="0.576" data-track-index="4" data-volume="0.35"></audio>
+      <audio id="sfx-whip-can" class="clip" src="assets/sfx/whoosh-1.mp3" data-start="24.5" data-duration="1.423" data-track-index="3" data-volume="0.5"></audio>
+      <audio id="sfx-can-land" class="clip" src="assets/sfx/can-pop.mp3" data-start="25.06" data-duration="1.308" data-track-index="4" data-volume="0.55"></audio>
+      <audio id="sfx-fizz" class="clip" src="assets/sfx/fizz.mp3" data-start="25.45" data-duration="2.984" data-track-index="5" data-volume="0.18" data-fade-out="0.8"></audio>
+      <audio id="sfx-turn-lemon" class="clip" src="assets/sfx/whoosh-soft.mp3" data-start="26.33" data-duration="1.056" data-track-index="3" data-volume="0.35"></audio>
+      <audio id="sfx-turn-lime" class="clip" src="assets/sfx/whoosh-soft.mp3" data-start="27.76" data-duration="1.056" data-track-index="3" data-volume="0.35"></audio>
+      <audio id="sfx-turn-orange" class="clip" src="assets/sfx/whoosh-soft.mp3" data-start="29.19" data-duration="1.056" data-track-index="3" data-volume="0.35"></audio>
+      <audio id="sfx-whip-loupe" class="clip" src="assets/sfx/whoosh-2.mp3" data-start="30.2" data-duration="1.580" data-track-index="4" data-volume="0.5"></audio>
+      <audio id="sfx-loupe" class="clip" src="assets/sfx/swish.mp3" data-start="31.6" data-duration="0.408" data-track-index="3" data-volume="0.45"></audio>
+      <audio id="sfx-ring-a" class="clip" src="assets/sfx/pop.mp3" data-start="32.53" data-duration="0.576" data-track-index="3" data-volume="0.4"></audio>
+      <audio id="sfx-ring-o" class="clip" src="assets/sfx/pop.mp3" data-start="33.25" data-duration="0.576" data-track-index="3" data-volume="0.4"></audio>
+      <audio id="sfx-ring-r" class="clip" src="assets/sfx/pop.mp3" data-start="33.96" data-duration="0.576" data-track-index="3" data-volume="0.4"></audio>
+      <audio id="sfx-riser" class="clip" src="assets/sfx/riser.mp3" data-start="35.35" data-duration="4.364" data-track-index="3" data-volume="0.5"></audio>
+      <audio id="sfx-whip-end" class="clip" src="assets/sfx/whoosh-3.mp3" data-start="36.13" data-duration="1.285" data-track-index="4" data-volume="0.4"></audio>
+      <audio id="sfx-slap" class="clip" src="assets/sfx/card-deal.mp3" data-start="37.44" data-duration="1.104" data-track-index="4" data-volume="0.8"></audio>
+      <audio id="sfx-boom" class="clip" src="assets/sfx/boom.mp3" data-start="37.84" data-duration="2.044" data-track-index="5" data-volume="0.5"></audio>
+      <audio id="sfx-tabs" class="clip" src="assets/sfx/pop.mp3" data-start="38.58" data-duration="0.576" data-track-index="4" data-volume="0.4"></audio>
+      <audio id="sfx-type" class="clip" src="assets/sfx/keys.mp3" data-start="40.0" data-duration="1.0" data-track-index="3" data-volume="0.45" data-fade-out="0.2"></audio>
     </div>
     <script>
+      window.__timelines = window.__timelines || {};
       window.__timelines["main"] = gsap.timeline({ paused: true });
     </script>
   </body>
