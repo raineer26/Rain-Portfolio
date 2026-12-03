@@ -1,0 +1,90 @@
+<template>
+  <style>
+    @font-face { font-family: "Bricolage"; src: url("assets/fonts/bricolage-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; }
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); font-style: italic; font-weight: 400; }
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #09090a; color: #f6f3ec; font-family: "Geist", sans-serif; }
+    #wb-move { position: absolute; inset: 0; }
+    .kicker { font-family: "Geist Mono", monospace; font-weight: 600; font-size: 24px; letter-spacing: 0.2em; color: #c9a14a; }
+    #wb-head { position: absolute; left: 192px; top: 112px; }
+    #wb-sub { margin-top: 8px; font-family: "Instrument Serif", serif; font-style: italic; font-size: 44px; color: #b9b3a6; }
+    #wb-browser { position: absolute; left: 192px; top: 250px; width: 1040px; height: 640px; border-radius: 14px; overflow: hidden; background: #131315;
+      box-shadow: 0 0 0 1.5px rgb(201 161 74 / 0.35), 0 30px 70px rgb(0 0 0 / 0.6); }
+    #wb-bar { position: absolute; left: 0; top: 0; right: 0; height: 44px; background: #1a1a1d; }
+    #wb-bar i { position: absolute; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: #3a3730; }
+    #wb-view { position: absolute; left: 0; top: 44px; width: 1040px; height: 596px; overflow: hidden; background: #fff; }
+    .wb-page { position: absolute; left: 0; top: 0; width: 1040px; }
+    .wb-page img { display: block; width: 1040px; height: auto; }
+    #wb-info { position: absolute; left: 1310px; top: 330px; width: 418px; height: 480px; }
+    .wb-text { position: absolute; left: 0; top: 0; width: 418px; opacity: 0; }
+    .wb-n { font-family: "Geist Mono", monospace; font-weight: 600; font-size: 20px; letter-spacing: 0.2em; color: #8f897e; }
+    .wb-kind { margin-top: 18px; font-family: "Geist Mono", monospace; font-weight: 600; font-size: 21px; letter-spacing: 0.18em; color: #c9a14a; text-transform: uppercase; }
+    .wb-name { margin-top: 12px; font-family: "Bricolage", sans-serif; font-weight: 700; font-size: 62px; line-height: 1; letter-spacing: -0.015em; }
+    .wb-line { margin-top: 22px; font-size: 28px; line-height: 1.32; color: #b9b3a6; }
+    /* Then the boardroom: presented to the company. */
+    #wb-present { position: absolute; inset: 0; clip-path: inset(0 0 0 100%); }
+    #wb-present img { position: absolute; left: 0; top: -60px; width: 1920px; height: 1200px; object-fit: cover; }
+    #wb-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(9 9 10 / 0) 40%, rgb(9 9 10 / 0.88) 100%); }
+    #wb-cap { position: absolute; left: 192px; top: 790px; }
+    #wb-cap b { display: block; margin-top: 10px; font-family: "Bricolage", sans-serif; font-weight: 700; font-size: 80px; line-height: 1; letter-spacing: -0.02em; }
+  </style>
+  <div id="root" data-composition-id="web" data-width="1920" data-height="1080">
+    <div id="wb-move">
+      <div id="wb-head"><div class="kicker">Four websites</div><div id="wb-sub">a prototype, then the code, then a presentation</div></div>
+      <div id="wb-browser">
+        <div id="wb-bar"><i style="left: 18px"></i><i style="left: 38px"></i><i style="left: 58px"></i></div>
+        <div id="wb-view">
+          <div class="wb-page" id="wb-p1" data-layout-allow-overflow><img src="assets/img/web-dynamic-tree.webp" alt="Dynamic Tree Multimedia Services website" /></div>
+          <div class="wb-page" id="wb-p2" data-layout-allow-overflow><img src="assets/img/web-luxe-prime.webp" alt="Luxe Prime Realty website" /></div>
+          <div class="wb-page" id="wb-p3" data-layout-allow-overflow><img src="assets/img/web-alpha-premier-realty.webp" alt="Alpha Premier Realty website" /></div>
+          <div class="wb-page" id="wb-p4" data-layout-allow-overflow><img src="assets/img/web-swift-clear.webp" alt="Swift Clear website" /></div>
+        </div>
+      </div>
+      <div id="wb-info">
+        <div class="wb-text" id="wb-t1"><div class="wb-n">01 / 04</div><div class="wb-kind">Full redesign</div><div class="wb-name">Dynamic Tree Multimedia Services</div>
+          <div class="wb-line">A prototype, then the code, then a presentation to the company.</div></div>
+        <div class="wb-text" id="wb-t2"><div class="wb-n">02 / 04</div><div class="wb-kind">Full redesign</div><div class="wb-name">Luxe Prime Realty</div>
+          <div class="wb-line">Rebuilt to match the revised main site, then refined in November.</div></div>
+        <div class="wb-text" id="wb-t3"><div class="wb-n">03 / 04</div><div class="wb-kind">Redesign, co-designed</div><div class="wb-name">Alpha Premier Realty</div>
+          <div class="wb-line">Redesigned on the recommendations of the CEO and the IT Department head.</div></div>
+        <div class="wb-text" id="wb-t4"><div class="wb-n">04 / 04</div><div class="wb-kind">Polish and completion</div><div class="wb-name">Swift Clear</div>
+          <div class="wb-line">A hard-to-read light-mode site, made readable and lively, and its content finished.</div></div>
+      </div>
+      <div id="wb-present">
+        <img src="assets/img/meetings-03.webp" alt="A presentation in the boardroom" />
+        <div id="wb-shade"></div>
+        <div id="wb-cap"><div class="kicker">August</div><b>Presented to the company</b></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const START = 8.4375, END = 13.125;
+      const beat = (k) => Math.round(k * 0.46875 * 30) / 30 - START;
+      const SITE = [beat(18), beat(24), beat(30), beat(36)]; // one site per 6 beats
+      const PRESENT = beat(42);
+      const SCROLL = [1500, 1400, 1500, 1200];
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#wb-move", { x: 160, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 0);
+      [2, 3, 4].forEach((n) => tl.set(`#wb-p${n}`, { y: 600 }, 0));
+      SITE.forEach((s, i) => {
+        const n = i + 1;
+        const next = i < 3 ? SITE[i + 1] : PRESENT;
+        // The page arrives from below (not the first), then scrolls while it is on screen.
+        if (i) tl.fromTo(`#wb-p${n}`, { y: 600 }, { y: 0, duration: 0.42, ease: "power3.inOut", immediateRender: false }, s - 0.14);
+        tl.fromTo(`#wb-p${n}`, { y: 0 }, { y: -SCROLL[i], duration: next - s - 0.55, ease: "sine.inOut", immediateRender: false }, s + 0.4);
+        // Its name and what was done, swapped on the beat (held still while read).
+        tl.fromTo(`#wb-t${n}`, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, s + (i ? 0.06 : 0.15));
+        if (i < 3) tl.fromTo(`#wb-t${n}`, { opacity: 1 }, { opacity: 0, duration: 0.12, ease: "power1.in", immediateRender: false }, next - 0.1);
+      });
+      // The boardroom wipes in from the right on beat 42 and pushes in slowly.
+      tl.fromTo("#wb-present", { clipPath: "inset(0px 0px 0px 100%)" }, { clipPath: "inset(0px 0px 0px 0%)", duration: 0.45, ease: "power3.inOut" }, PRESENT - 0.2);
+      tl.fromTo("#wb-present img", { scale: 1.08 }, { scale: 1, duration: END - PRESENT + 0.2, ease: "power1.out" }, PRESENT - 0.2);
+      tl.fromTo("#wb-cap", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, PRESENT + 0.15);
+      tl.fromTo("#wb-move", { x: 0, opacity: 1 }, { x: -160, opacity: 0, duration: 0.2, ease: "power2.in", immediateRender: false }, END - 0.2);
+      window.__timelines["web"] = tl;
+    })();
+  </script>
+</template>

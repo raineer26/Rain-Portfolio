@@ -1,0 +1,83 @@
+<template>
+  <style>
+    @font-face { font-family: "Bricolage"; src: url("assets/fonts/bricolage-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; }
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); font-style: italic; font-weight: 400; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #09090a; color: #f6f3ec; }
+    #cm-move { position: absolute; inset: 0; }
+    .kicker { font-family: "Geist Mono", monospace; font-weight: 600; font-size: 24px; letter-spacing: 0.2em; color: #c9a14a; }
+
+    /* The slate, over the crew lighting a scene. */
+    #cm-open { position: absolute; inset: 0; }
+    #cm-set { position: absolute; left: 0; top: -60px; width: 1920px; height: 1200px; object-fit: cover; }
+    #cm-veil { position: absolute; inset: 0; background: rgb(9 9 10 / 0.6); }
+    #cm-slate { position: absolute; left: 590px; top: 270px; width: 740px; height: 520px; }
+    #cm-stick { position: absolute; left: 0; top: 0; width: 740px; height: 92px; border-radius: 10px 10px 0 0; transform-origin: 18px 92px;
+      background: repeating-linear-gradient(120deg, #f6f3ec 0 46px, #111 46px 92px); box-shadow: 0 0 0 3px #111 inset; }
+    #cm-board { position: absolute; left: 0; top: 98px; width: 740px; height: 422px; border-radius: 0 0 14px 14px; background: #111; box-shadow: 0 0 0 3px #c9a14a inset, 0 30px 70px rgb(0 0 0 / 0.7); }
+    #cm-board .kicker { position: absolute; left: 44px; top: 40px; }
+    #cm-board b { position: absolute; left: 40px; top: 108px; font-family: "Bricolage", sans-serif; font-weight: 800; font-size: 120px; line-height: 1; letter-spacing: -0.02em; color: #f1dc9a; white-space: nowrap; }
+    #cm-board span { position: absolute; left: 44px; top: 300px; right: 44px; display: flex; justify-content: space-between; font-family: "Geist Mono", monospace; font-weight: 600; font-size: 24px; letter-spacing: 0.18em; color: #b9b3a6; border-top: 2px solid #3a3730; padding-top: 24px; }
+
+    /* Then the ads, one vertical card at a time. */
+    .cm-card { position: absolute; left: 330px; top: 108px; width: 486px; height: 864px; border-radius: 20px; overflow: hidden; background: #131315;
+      box-shadow: 0 0 0 2px #8a6420, 0 34px 80px rgb(0 0 0 / 0.65); }
+    .cm-card video { position: absolute; left: 0; top: 0; width: 486px; height: 864px; object-fit: cover; }
+    #cm-info { position: absolute; left: 980px; top: 380px; width: 748px; height: 420px; }
+    .cm-text { position: absolute; left: 0; top: 0; width: 748px; opacity: 0; }
+    .cm-title { margin-top: 16px; font-family: "Bricolage", sans-serif; font-weight: 700; font-size: 104px; line-height: 0.98; letter-spacing: -0.02em; }
+    .cm-line { margin-top: 26px; font-family: "Instrument Serif", serif; font-style: italic; font-size: 48px; line-height: 1.12; color: #b9b3a6; }
+  </style>
+  <div id="root" data-composition-id="camera" data-width="1920" data-height="1080">
+    <div id="cm-move">
+      <div id="cm-open">
+        <img id="cm-set" src="assets/img/shoots-02.webp" alt="The crew lighting and filming in the lounge" />
+        <div id="cm-veil"></div>
+        <div id="cm-slate">
+          <div id="cm-stick"></div>
+          <div id="cm-board"><div class="kicker">APG marketing</div><b>On camera</b><span><i>SEP 7 – OCT 11</i><i>TAKE 1</i></span></div>
+        </div>
+      </div>
+      <div class="cm-card" id="cm-c1"><video id="cm-v1" class="clip" src="assets/video/ad-trust-fall.mp4" data-start="0.8375" data-duration="3.1" data-track-index="1" muted playsinline></video></div>
+      <div class="cm-card" id="cm-c2"><video id="cm-v2" class="clip" src="assets/video/ad-virtual-office.mp4" data-start="3.6375" data-duration="3.1" data-track-index="2" muted playsinline></video></div>
+      <div class="cm-card" id="cm-c3"><video id="cm-v3" class="clip" src="assets/video/ad-twenty-second.mp4" data-start="6.4708" data-duration="2.9042" data-track-index="1" muted playsinline></video></div>
+      <div id="cm-info">
+        <div class="cm-text" id="cm-t1"><div class="kicker">Lead actor · scriptwriter</div><div class="cm-title">Trust Fall</div>
+          <div class="cm-line">One trust fall, and an office team that always catches you.</div></div>
+        <div class="cm-text" id="cm-t2"><div class="kicker">Actor · with Ma'am Tel</div><div class="cm-title">Virtual Office</div>
+          <div class="cm-line">A business address and a front desk, without the rent.</div></div>
+        <div class="cm-text" id="cm-t3"><div class="kicker">Actor · with Sir Lord</div><div class="cm-title">The 20-Second Reel</div>
+          <div class="cm-line">Twenty seconds, one message: your business, professionally addressed.</div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const START = 21.5625, END = 9.375;
+      const beat = (k) => Math.round(k * 0.46875 * 30) / 30 - START;
+      const AD = [beat(48), beat(54), beat(60)];
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#cm-move", { x: 160, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 0);
+      tl.fromTo("#cm-slate", { y: 40, scale: 0.94 }, { y: 0, scale: 1, duration: 0.35, ease: "power3.out" }, 0);
+      // The clapstick snaps shut on beat 47.
+      tl.fromTo("#cm-stick", { rotation: -24 }, { rotation: 0, duration: 0.09, ease: "power3.in" }, beat(47) - 0.09);
+      tl.fromTo("#cm-open", { opacity: 1 }, { opacity: 0, duration: 0.2, ease: "power1.in" }, AD[0] - 0.12);
+      tl.fromTo("#cm-slate", { y: 0 }, { y: -900, duration: 0.3, ease: "power3.in", immediateRender: false }, AD[0] - 0.25);
+
+      // Each ad deals in from the right on its bar; the one before leaves to the left.
+      AD.forEach((s, i) => {
+        const n = i + 1;
+        tl.fromTo(`#cm-c${n}`, { x: 1750, rotation: 10 }, { x: 0, rotation: [-2, 1.5, -1][i], duration: 0.45, ease: "power3.out" }, s - 0.1);
+        tl.fromTo(`#cm-t${n}`, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, s + 0.1);
+        if (i < 2) {
+          const out = AD[i + 1];
+          tl.fromTo(`#cm-c${n}`, { x: 0 }, { x: -1100, rotation: -12, duration: 0.28, ease: "power3.in", immediateRender: false }, out - 0.12);
+          tl.fromTo(`#cm-t${n}`, { opacity: 1 }, { opacity: 0, duration: 0.12, ease: "power1.in", immediateRender: false }, out - 0.1);
+        }
+      });
+      tl.fromTo("#cm-move", { x: 0, opacity: 1 }, { x: -160, opacity: 0, duration: 0.2, ease: "power2.in", immediateRender: false }, END - 0.2);
+      window.__timelines["camera"] = tl;
+    })();
+  </script>
+</template>

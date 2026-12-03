@@ -1,0 +1,45 @@
+<template>
+  <style>
+    @font-face { font-family: "Bricolage"; src: url("assets/fonts/bricolage-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+    /* The one carrier: the hours, from Time in to Time out, and the dates of the stretch on screen. */
+    #root { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    #hd-panel { position: absolute; left: 1440px; top: 108px; width: 288px; height: 104px; border-radius: 12px;
+      background: rgb(9 9 10 / 0.84); box-shadow: 0 0 0 1.5px rgb(201 161 74 / 0.5), 0 12px 30px rgb(0 0 0 / 0.45); transform-origin: 100% 0; }
+    #hd-label { position: absolute; left: 20px; top: 14px; font-family: "Geist Mono", monospace; font-weight: 600; font-size: 15px; letter-spacing: 0.24em; color: #c9a14a; }
+    #hd-num { position: absolute; left: 17px; top: 30px; font-family: "Bricolage", sans-serif; font-weight: 700; font-size: 66px; line-height: 1; color: #f1dc9a; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+    .hd-when { position: absolute; right: 20px; top: 36px; text-align: right; font-family: "Geist Mono", monospace; font-weight: 600; font-size: 17px; line-height: 1.45; letter-spacing: 0.12em; color: #f6f3ec; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="hud" data-width="1920" data-height="1080">
+    <div id="hd-panel">
+      <div id="hd-label">HOURS</div>
+      <div id="hd-num">000</div>
+      <div class="hd-when" id="hd-w0">JUN 29<br />– JUL 11</div>
+      <div class="hd-when" id="hd-w1">JUL 13<br />– SEP 6</div>
+      <div class="hd-when" id="hd-w2">SEP 7<br />– OCT 11</div>
+      <div class="hd-when" id="hd-w3">OCT 12<br />– NOV 1</div>
+      <div class="hd-when" id="hd-w4">NOV 2<br />– NOV 19</div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const START = 2.8125;
+      const num = document.getElementById("hd-num");
+      const show = (v) => { num.textContent = String(Math.round(v)).padStart(3, "0"); };
+      // Film times of each stretch and the hours reached by its end (by calendar, Jun 29 to Nov 19 = 486).
+      const STRETCH = [[2.8125, 8.4375, 0, 41], [8.4375, 21.5625, 41, 235], [21.5625, 30.9375, 235, 353], [30.9375, 40.3125, 353, 425], [40.3125, 47.25, 425, 486]];
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#hd-panel", { scale: 1.25, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.8)" }, 0.05);
+      const count = { v: 0 };
+      STRETCH.forEach(([a, b, from, to], i) => {
+        tl.fromTo(count, { v: from }, { v: to, duration: b - a, ease: "none", immediateRender: false, onUpdate: () => show(count.v) }, a - START);
+        // The dates change with each stretch.
+        tl.fromTo(`#hd-w${i}`, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", immediateRender: false }, a - START + (i ? 0.05 : 0.2));
+        if (i < STRETCH.length - 1) tl.fromTo(`#hd-w${i}`, { opacity: 1 }, { opacity: 0, duration: 0.12, ease: "power1.in", immediateRender: false }, b - START - 0.12);
+      });
+      tl.set("#hd-w0, #hd-w1, #hd-w2, #hd-w3, #hd-w4", { opacity: 0 }, 0);
+      window.__timelines["hud"] = tl;
+    })();
+  </script>
+</template>

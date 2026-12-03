@@ -1,0 +1,52 @@
+<template>
+  <style>
+    @font-face { font-family: "Bricolage"; src: url("assets/fonts/bricolage-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; }
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); font-style: italic; font-weight: 400; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #09090a; color: #f6f3ec; }
+    #ed-all { position: absolute; inset: 0; }
+    .kicker { font-family: "Geist Mono", monospace; font-weight: 600; font-size: 24px; letter-spacing: 0.2em; color: #c9a14a; }
+    #ed-big { position: absolute; left: 186px; top: 150px; height: 330px; white-space: nowrap; }
+    #ed-num { display: inline-block; font-family: "Bricolage", sans-serif; font-weight: 800; font-size: 330px; line-height: 1; letter-spacing: -0.04em;
+      background: linear-gradient(100deg, #c9a14a 0%, #f1dc9a 30%, #b08a3e 52%, #f7e7b4 70%, #c9a14a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; transform-origin: 30% 70%; }
+    #ed-unit { display: inline-block; margin-left: 22px; font-family: "Instrument Serif", serif; font-style: italic; font-size: 140px; line-height: 1; color: #f6f3ec; }
+    #ed-name { position: absolute; left: 192px; top: 540px; font-family: "Bricolage", sans-serif; font-weight: 700; font-size: 84px; line-height: 1; letter-spacing: -0.015em; }
+    #ed-role { position: absolute; left: 194px; top: 652px; font-size: 21px; letter-spacing: 0.14em; white-space: nowrap; }
+    #ed-dates { position: absolute; left: 192px; top: 700px; font-family: "Instrument Serif", serif; font-style: italic; font-size: 48px; color: #b9b3a6; }
+    #ed-url { position: absolute; left: 192px; top: 860px; padding-bottom: 10px; font-family: "Geist Mono", monospace; font-weight: 600; font-size: 34px; letter-spacing: 0.06em; color: #f6f3ec; }
+    #ed-rule { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: #c9a14a; transform-origin: 0 50%; }
+    #ed-photo { position: absolute; left: 1300px; top: 250px; width: 428px; height: 535px; padding: 10px; background: linear-gradient(160deg, #f1dc9a, #8a6420); box-shadow: 0 30px 70px rgb(0 0 0 / 0.6); }
+    #ed-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+    #ed-black { position: absolute; inset: 0; background: #000; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="end" data-width="1920" data-height="1080">
+    <div id="ed-all">
+      <div id="ed-big"><span id="ed-num">486</span><span id="ed-unit">hours</span></div>
+      <div id="ed-name">Raineer Rosado</div>
+      <div id="ed-role" class="kicker">IT/Marketing Associate · IT Department · Alpha Premier Group</div>
+      <div id="ed-dates">June 29 to November 19, 2026</div>
+      <div id="ed-url">art-of-rain.vercel.app/ojt<span id="ed-rule"></span></div>
+      <div id="ed-photo"><img src="assets/img/portrait.webp" alt="Raineer Rosado" /></div>
+    </div>
+    <div id="ed-black"></div>
+  </div>
+  <script>
+    (() => {
+      const START = 55.3125, END = 5.6875;
+      const beat = (k) => Math.round(k * 0.46875 * 30) / 30 - START;
+      const tl = gsap.timeline({ paused: true });
+      // On the downbeat the number lands; the rest follows on the beats after it, then everything holds.
+      tl.fromTo("#ed-num", { scale: 1.35, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.6)" }, 0);
+      tl.fromTo("#ed-unit", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, beat(119) + 0.02);
+      tl.fromTo("#ed-photo", { opacity: 0, y: 40, rotation: 4 }, { opacity: 1, y: 0, rotation: 2, duration: 0.45, ease: "power3.out" }, beat(119));
+      tl.fromTo("#ed-name", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, beat(120));
+      tl.fromTo("#ed-role", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.out" }, beat(120) + 0.15);
+      tl.fromTo("#ed-dates", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.out" }, beat(121));
+      tl.fromTo("#ed-url", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, beat(122));
+      tl.fromTo("#ed-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.inOut" }, beat(122) + 0.2);
+      // The music rings out; the picture fades with it.
+      tl.fromTo("#ed-black", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power1.in" }, END - 0.8);
+      window.__timelines["end"] = tl;
+    })();
+  </script>
+</template>

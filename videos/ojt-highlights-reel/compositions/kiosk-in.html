@@ -1,0 +1,89 @@
+<template>
+  <style>
+    @font-face { font-family: "Bricolage"; src: url("assets/fonts/bricolage-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; }
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+    /* The Alpha Premier Attendance kiosk, rebuilt in its own style (black, gold, a rounded reader panel). */
+    #root { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse 1400px 900px at 50% 42%, #16140f 0%, #09090a 62%); font-family: "Geist", sans-serif; color: #f6f3ec; }
+    #ki-out { position: absolute; inset: 0; }
+    #ki-shake { position: absolute; inset: 0; }
+    #ki-top { position: absolute; left: 120px; right: 120px; top: 56px; height: 60px; }
+    #ki-brand { position: absolute; left: 0; top: 0; font-family: "Bricolage", sans-serif; font-weight: 700; font-size: 28px; letter-spacing: 0.02em; }
+    #ki-brand small { display: block; margin-top: 2px; font-family: "Geist Mono", monospace; font-weight: 600; font-size: 15px; letter-spacing: 0.22em; color: #c9a14a; }
+    #ki-date { position: absolute; right: 0; top: 4px; font-family: "Geist Mono", monospace; font-weight: 600; font-size: 22px; letter-spacing: 0.16em; color: #b9b3a6; }
+    #ki-ready { position: absolute; right: 440px; top: 6px; font-family: "Geist Mono", monospace; font-size: 16px; letter-spacing: 0.2em; color: #c9a14a; }
+
+    #ki-wait { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #ki-icon { position: absolute; left: 900px; top: 236px; width: 120px; height: 120px; border-radius: 30px; border: 2px solid #8a6420; background: #131315; }
+    #ki-icon svg { position: absolute; left: 32px; top: 32px; width: 56px; height: 56px; }
+    #ki-hello { position: absolute; left: 0; right: 0; top: 392px; text-align: center; font-family: "Bricolage", sans-serif; font-weight: 700; font-size: 156px; line-height: 1; letter-spacing: -0.02em; }
+    #ki-hint { position: absolute; left: 0; right: 0; top: 592px; text-align: center; font-size: 32px; color: #b9b3a6; }
+    #ki-reader { position: absolute; left: 560px; top: 680px; width: 800px; height: 120px; border-radius: 18px; border: 1.5px solid #2c2b2e; background: #131315; }
+    #ki-reader-glow { position: absolute; inset: -1.5px; border-radius: 18px; border: 2px solid #f1dc9a; background: rgb(201 161 74 / 0.14); opacity: 0; }
+    #ki-reader b { position: absolute; left: 34px; top: 24px; font-family: "Geist Mono", monospace; font-weight: 600; font-size: 16px; letter-spacing: 0.22em; color: #c9a14a; }
+    #ki-reader span { position: absolute; left: 34px; top: 54px; font-size: 32px; color: #b9b3a6; }
+
+    #ki-done { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0; }
+    #ki-photo { position: absolute; left: 790px; top: 196px; width: 340px; height: 340px; border-radius: 22px; overflow: hidden; border: 3px solid #c9a14a; background: #131315; }
+    #ki-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; }
+    #ki-name { position: absolute; left: 0; right: 0; top: 572px; text-align: center; font-family: "Bricolage", sans-serif; font-weight: 700; font-size: 112px; line-height: 1; letter-spacing: -0.01em; }
+    #ki-said { position: absolute; left: 0; right: 0; top: 704px; text-align: center; font-size: 34px; color: #b9b3a6; }
+    #ki-chips { position: absolute; left: 0; right: 0; top: 778px; display: flex; justify-content: center; gap: 16px; }
+    .ki-chip { padding: 10px 22px; border-radius: 999px; border: 1.5px solid #3a3730; font-family: "Geist Mono", monospace; font-weight: 600; font-size: 22px; letter-spacing: 0.16em; color: #f6f3ec; }
+    .ki-chip.gold { background-color: #c9a14a; background-image: linear-gradient(180deg, #f1dc9a, #c9a14a 62%, #a98232); color: #17130b; border-color: transparent; }
+
+    #ki-stamp { position: absolute; left: 1196px; top: 232px; width: 470px; padding: 18px 0 20px; border: 7px solid #f1dc9a; border-radius: 14px; text-align: center; color: #f1dc9a; background: rgb(9 9 10 / 0.6); }
+    #ki-stamp b { display: block; font-family: "Bricolage", sans-serif; font-weight: 800; font-size: 96px; line-height: 0.95; letter-spacing: 0.02em; }
+    #ki-stamp i { display: block; margin-top: 8px; font-style: normal; font-family: "Geist Mono", monospace; font-weight: 600; font-size: 25px; letter-spacing: 0.2em; }
+  </style>
+  <div id="root" data-composition-id="kiosk-in" data-width="1920" data-height="1080">
+    <div id="ki-out">
+      <div id="ki-shake">
+        <div id="ki-top">
+          <div id="ki-brand">ALPHA PREMIER<small>ATTENDANCE</small></div>
+          <div id="ki-date">MONDAY, JUNE 29, 2026</div>
+          <div id="ki-ready">● READY</div>
+        </div>
+        <div id="ki-wait">
+          <div id="ki-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#c9a14a" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="M3 10h18M7 15h4" /></svg></div>
+          <div id="ki-hello">Good morning</div>
+          <div id="ki-hint">Tap your card on the reader</div>
+          <div id="ki-reader"><div id="ki-reader-glow"></div><b>RFID READER</b><span id="ki-reader-text">Waiting for card…</span></div>
+        </div>
+        <div id="ki-done">
+          <div id="ki-photo"><img src="assets/img/portrait.webp" alt="Raineer Rosado" /></div>
+          <div id="ki-name">Raineer Rosado</div>
+          <div id="ki-said">Time in recorded</div>
+          <div id="ki-chips"><span class="ki-chip">IT DEPARTMENT</span><span class="ki-chip">TIME IN</span><span class="ki-chip gold">DAY 1</span></div>
+        </div>
+        <div id="ki-stamp"><b>TIME IN</b><i>JUNE 29, 2026</i></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const END = 4.6875;
+      const HIT = 2.8125; // the drop: beat 6
+      const tl = gsap.timeline({ paused: true });
+      // The screen breathes while it waits.
+      tl.fromTo("#ki-icon", { scale: 1 }, { scale: 1.06, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0.2);
+      // The card taps the reader.
+      tl.fromTo("#ki-reader-glow", { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "power2.out" }, 2.28);
+      tl.set("#ki-reader-text", { textContent: "Card read" }, 2.3);
+      tl.set("#ki-reader-text", { textContent: "Waiting for card…" }, 0);
+      tl.fromTo("#ki-reader", { scale: 1 }, { scale: 0.985, duration: 0.08, ease: "power2.out", yoyo: true, repeat: 1 }, 2.28);
+      // On the drop: recorded. The waiting screen gives way, the record lands, the stamp slams.
+      tl.fromTo("#ki-wait", { opacity: 1, scale: 1 }, { opacity: 0, scale: 0.97, duration: 0.18, ease: "power2.in", transformOrigin: "50% 50%" }, HIT - 0.16);
+      tl.fromTo("#ki-done", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none" }, HIT);
+      tl.fromTo("#ki-photo", { scale: 0.86 }, { scale: 1, duration: 0.45, ease: "back.out(1.8)" }, HIT);
+      tl.fromTo("#ki-name", { y: 26 }, { y: 0, duration: 0.4, ease: "power3.out" }, HIT + 0.04);
+      tl.fromTo("#ki-chips", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, HIT + 0.16);
+      tl.fromTo("#ki-stamp", { scale: 2.3, rotation: -14, opacity: 0 }, { scale: 1, rotation: -6, opacity: 1, duration: 0.2, ease: "power4.in" }, HIT + 0.27);
+      tl.fromTo("#ki-shake", { x: 0, y: 0 }, { x: 5, y: 4, duration: 0.05, ease: "power2.out" }, HIT + 0.47);
+      tl.fromTo("#ki-shake", { x: 5, y: 4 }, { x: 0, y: 0, duration: 0.3, ease: "elastic.out(1, 0.4)", immediateRender: false }, HIT + 0.52);
+      // Out on the bar line.
+      tl.fromTo("#ki-out", { x: 0, opacity: 1 }, { x: -160, opacity: 0, duration: 0.2, ease: "power2.in" }, END - 0.2);
+      window.__timelines["kiosk-in"] = tl;
+    })();
+  </script>
+</template>

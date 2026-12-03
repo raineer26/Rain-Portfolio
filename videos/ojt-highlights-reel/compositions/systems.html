@@ -1,0 +1,48 @@
+<template>
+  <style>
+    @font-face { font-family: "Bricolage"; src: url("assets/fonts/bricolage-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #09090a; color: #f6f3ec; }
+    #sy-move { position: absolute; inset: 0; }
+    .kicker { font-family: "Geist Mono", monospace; font-weight: 600; font-size: 24px; letter-spacing: 0.2em; color: #c9a14a; }
+    #sy-head { position: absolute; left: 192px; top: 112px; }
+    #sy-head b { display: block; margin-top: 6px; font-family: "Bricolage", sans-serif; font-weight: 700; font-size: 56px; line-height: 1; letter-spacing: -0.015em; }
+    /* Each system's own ad footage, muted, in one screen. */
+    #sy-screen { position: absolute; left: 192px; top: 236px; width: 1440px; height: 810px; border-radius: 16px; overflow: hidden; background: #000;
+      box-shadow: 0 0 0 1.5px rgb(201 161 74 / 0.45), 0 34px 80px rgb(0 0 0 / 0.65); }
+    #sy-screen video { position: absolute; left: 0; top: 0; width: 1440px; height: 810px; object-fit: cover; }
+    .sy-label { position: absolute; left: 36px; bottom: 34px; padding: 18px 26px 20px; border-radius: 12px; background: rgb(9 9 10 / 0.86); box-shadow: 0 0 0 1px rgb(201 161 74 / 0.4); opacity: 0; }
+    .sy-label b { display: block; margin-top: 8px; font-family: "Bricolage", sans-serif; font-weight: 700; font-size: 54px; line-height: 1; letter-spacing: -0.01em; }
+  </style>
+  <div id="root" data-composition-id="systems" data-width="1920" data-height="1080">
+    <div id="sy-move">
+      <div id="sy-head"><div class="kicker">November</div><b>Systems for the office</b></div>
+      <div id="sy-screen">
+        <video id="sy-v1" class="clip" src="assets/video/sys-attendance.mp4" data-start="0" data-duration="2.3542" data-track-index="1" muted playsinline></video>
+        <video id="sy-v2" class="clip" src="assets/video/sys-onboard.mp4" data-start="2.3542" data-duration="2.3333" data-track-index="2" muted playsinline></video>
+        <video id="sy-v3" class="clip" src="assets/video/sys-certify.mp4" data-start="4.6875" data-duration="2.4" data-track-index="1" muted playsinline></video>
+        <div class="sy-label" id="sy-l1"><div class="kicker">UI overhaul · three releases</div><b>Alpha Premier Attendance</b></div>
+        <div class="sy-label" id="sy-l2"><div class="kicker">Built from scratch</div><b>APG Onboard</b></div>
+        <div class="sy-label" id="sy-l3" style="top: 34px; bottom: auto; left: auto; right: 36px"><div class="kicker">Built from scratch</div><b>APG Certify</b></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const START = 40.3125, END = 7.0875;
+      const beat = (k) => Math.round(k * 0.46875 * 30) / 30 - START;
+      const CUT = [0, beat(91), beat(96)]; // 0, 2.3542, 4.6875
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#sy-move", { x: 160, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 0);
+      CUT.forEach((c, i) => {
+        // A small punch on each cut, the label held while it plays.
+        if (i) tl.fromTo("#sy-screen", { scale: 1.035 }, { scale: 1, duration: 0.3, ease: "power3.out", immediateRender: false }, c);
+        tl.fromTo(`#sy-l${i + 1}`, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, c + 0.12);
+        if (i < 2) tl.set(`#sy-l${i + 1}`, { opacity: 0 }, CUT[i + 1]);
+      });
+      // No exit move: the picture cuts to black with the music's stop.
+      window.__timelines["systems"] = tl;
+    })();
+  </script>
+</template>
