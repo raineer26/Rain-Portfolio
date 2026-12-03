@@ -79,5 +79,7 @@ export const certifications: Certification[] = [
     issuer: "Alpha Premier Group",
     date: "Given October 30, 2026",
     image: "/ojt/certificates/best-in-listing.webp",
+    // Holding it under the company sign (owner, Dec 3, 2026); a square "-480" crop sits in the frame's corner.
+    photo: "/ojt/certificates/best-in-listing-held.webp",
   },
 ];

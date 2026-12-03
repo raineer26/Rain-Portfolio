@@ -254,7 +254,7 @@ export function Certifications() {
                       decoding="async"
                       className="block aspect-[842/595] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                     />
-                    <span className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full bg-ink/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-gold-hi transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100">
+                    <span className={`absolute bottom-2 ${c.photo ? "left-2" : "right-2"} flex items-center gap-1.5 rounded-full bg-ink/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-gold-hi transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100`}>
                       <Maximize2 className="size-3" aria-hidden="true" />
                       View
                     </span>
@@ -281,7 +281,7 @@ export function Certifications() {
                   className="absolute -bottom-8 -right-2 w-[30%] rotate-[5deg] bg-[#fbf8f1] p-1.5 pb-5 shadow-[0_10px_24px_rgb(0_0_0/0.5)] transition-transform duration-300 hover:rotate-[2deg] hover:scale-105 sm:-right-5"
                   aria-label={`See me holding the ${str(c.name)}`}
                 >
-                  <img src={c.photo} alt="" loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
+                  <img src={c.photo.replace(/\.webp$/, "-480.webp")} alt="" width={480} height={480} loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
                   <span aria-hidden="true" className="absolute -top-2 left-1/2 h-4 w-10 -translate-x-1/2 -rotate-3 bg-[#f1dc9a]/70" />
                 </button>
               )}
